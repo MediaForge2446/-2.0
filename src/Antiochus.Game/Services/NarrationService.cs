@@ -22,7 +22,6 @@ public sealed class NarrationService : IDisposable
             if (hebrewVoice is null)
             {
                 synthesizer.Dispose();
-                SpeechUnavailable?.Invoke();
                 return;
             }
 
@@ -33,14 +32,20 @@ public sealed class NarrationService : IDisposable
         }
         catch
         {
-            SpeechUnavailable?.Invoke();
+            _synthesizer = null;
         }
     }
 
     public void Speak(string text)
     {
-        if (_disposed || _synthesizer is null)
+        if (_disposed)
             return;
+
+        if (_synthesizer is null)
+        {
+            SpeechUnavailable?.Invoke();
+            return;
+        }
 
         try
         {

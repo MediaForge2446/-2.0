@@ -55,9 +55,14 @@ public sealed class SoundService : IDisposable
         {
             foreach (var player in _players)
             {
-                try { player.Stop(); }
+                try
+                {
+                    player.Stop();
+                    player.Dispose();
+                }
                 catch { }
             }
+            _players.Clear();
         }
     }
 
@@ -67,20 +72,7 @@ public sealed class SoundService : IDisposable
             return;
 
         _disposed = true;
-        lock (_gate)
-        {
-            foreach (var player in _players)
-            {
-                try
-                {
-                    player.Stop();
-                    player.Dispose();
-                }
-                catch { }
-            }
-
-            _players.Clear();
-        }
+        StopAll();
     }
 
     private static void CreateWave(string path, string cue, int baseFrequency, int milliseconds)
@@ -88,7 +80,7 @@ public sealed class SoundService : IDisposable
         const int sampleRate = 44100;
         const short bitsPerSample = 16;
         var sampleCount = sampleRate * milliseconds / 1000;
-        var random = new Random(cue.GetHashCode(StringComparison.Ordinal));
+        var random = new Random(StringComparer.Ordinal.GetHashCode(cue));
         var temporaryPath = path + ".tmp";
 
         using (var stream = File.Create(temporaryPath))
@@ -143,7 +135,7 @@ public sealed class SoundService : IDisposable
                     {
                         var note = progress < 0.25 ? 392 : progress < 0.5 ? 494 : progress < 0.75 ? 587 : 784;
                         signal = Math.Sin(2 * Math.PI * note * t) * 0.42
-                               + Math.sin(2 * Math.PI * (note * 2) * t) * 0.10;
+                               + Math.Sin(2 * Math.PI * (note * 2) * t) * 0.10;
                         break;
                     }
                     case "confirm":
