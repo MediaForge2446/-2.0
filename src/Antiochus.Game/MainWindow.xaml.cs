@@ -371,7 +371,7 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "FIREWALL: DISABLED\nADMIN TOKEN: CAPTURED\nSESSION OWNER: UNKNOWN\nMEMORY MAP: UNLOCKED";
                 TerminalTextB.Text = "TRACE 0x00A1 -> 0xFF92\nKEY EXCHANGE: ACCEPTED\nROOT SHELL: ACTIVE\nRECOVERY: DENIED";
                 ShowOnly(TerminalScene);
-                _sound.Play("impact");
+                _sound.Play("explosion");
                 TriggerFlash(0.85);
                 TriggerShake(3);
                 TriggerGlitch();
