@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private DateTime _started;
     private double _lastFrameElapsed;
     private double _lastTerminalUpdate;
+    private double _lastPayloadUpdate;
     private double _lastGlitchAt;
     private int _lastCue = -1;
     private int _currentAttackStage = -1;
@@ -247,6 +248,7 @@ public partial class MainWindow : Window
         _started = DateTime.UtcNow;
         _lastFrameElapsed = 0;
         _lastTerminalUpdate = 0;
+        _lastPayloadUpdate = 0;
         _lastGlitchAt = -1;
         _telemetryIndex = 0;
         _currentAttackStage = -1;
@@ -304,8 +306,11 @@ public partial class MainWindow : Window
                 var payloadProgress = Math.Clamp((elapsed - 16.6) / 7.2 * 100, 0, 100);
                 PayloadProgress.Value = payloadProgress;
                 PayloadPercent.Text = $"{(int)payloadProgress:00}%";
-                if (elapsed - _lastTerminalUpdate > 0.4)
+                if (elapsed - _lastPayloadUpdate > 0.55)
+                {
+                    _lastPayloadUpdate = elapsed;
                     PayloadLog.Text = MakePayloadLog();
+                }
             }
         }
 
