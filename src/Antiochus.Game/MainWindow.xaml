@@ -79,7 +79,7 @@
                     <StackPanel>
                         <TextBlock Text="🗑" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="סל המיחזור" FontSize="12" Foreground="White"
-                                   HorizontalAlignment="Center" TextShadow="Black"/>
+                                   HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
