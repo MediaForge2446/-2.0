@@ -11,7 +11,23 @@ public sealed class SoundService : IDisposable
     private readonly object _gate = new();
     private bool _disposed;
 
-    public SoundService() => Directory.CreateDirectory(_folder);
+    private static readonly (string Name, int DurationMs)[] Cues =
+    [
+        ("whoosh", 1250), ("static", 1700), ("siren", 2300),
+        ("impact", 1450), ("crash", 2100), ("explosion", 3200),
+        ("reveal", 3900), ("pulse", 750), ("final", 3000), ("confirm", 650)
+    ];
+
+    public SoundService()
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var cue in Cues)
+        {
+            var path = Path.Combine(_folder, cue.Name + ".wav");
+            if (!File.Exists(path))
+                CreateWave(path, cue.Name, cue.DurationMs);
+        }
+    }
 
     public void Play(string cue)
     {
@@ -20,32 +36,29 @@ public sealed class SoundService : IDisposable
 
         try
         {
-            var (frequency, milliseconds) = cue switch
-            {
-                "breach" => (62, 2600),
-                "impact" => (74, 1100),
-                "alarm" => (610, 2200),
-                "final" => (392, 2900),
-                "confirm" => (740, 850),
-                _ => (210, 620)
-            };
-
             var path = Path.Combine(_folder, cue + ".wav");
             if (!File.Exists(path))
-                CreateWave(path, cue, frequency, milliseconds);
+                return;
 
-            // SoundPlayer.Play() is asynchronous. Keep the player alive until the
-            // sequence is reset or the window is closed; disposing it immediately
-            // can truncate playback on some systems.
             var player = new SoundPlayer(path);
             player.Load();
+
             lock (_gate)
+            {
                 _players.Add(player);
+                while (_players.Count > 14)
+                {
+                    var old = _players[0];
+                    _players.RemoveAt(0);
+                    try { old.Stop(); old.Dispose(); } catch { }
+                }
+            }
+
             player.Play();
         }
         catch
         {
-            // Audio is optional; visuals and captions must never stop the experience.
+            // The audiovisual sequence must keep running even if Windows audio is unavailable.
         }
     }
 
@@ -55,12 +68,7 @@ public sealed class SoundService : IDisposable
         {
             foreach (var player in _players)
             {
-                try
-                {
-                    player.Stop();
-                    player.Dispose();
-                }
-                catch { }
+                try { player.Stop(); player.Dispose(); } catch { }
             }
             _players.Clear();
         }
@@ -75,19 +83,20 @@ public sealed class SoundService : IDisposable
         StopAll();
     }
 
-    private static void CreateWave(string path, string cue, int baseFrequency, int milliseconds)
+    private static void CreateWave(string path, string cue, int milliseconds)
     {
         const int sampleRate = 44100;
-        const short bitsPerSample = 16;
-        var sampleCount = sampleRate * milliseconds / 1000;
+        var count = sampleRate * milliseconds / 1000;
         var random = new Random(StringComparer.Ordinal.GetHashCode(cue));
-        var temporaryPath = path + ".tmp";
+        var temp = path + ".tmp";
+        var lowNoise = 0d;
+        var highNoise = 0d;
 
-        using (var stream = File.Create(temporaryPath))
-        using (var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: false))
+        using (var stream = File.Create(temp))
+        using (var writer = new BinaryWriter(stream, Encoding.ASCII))
         {
             writer.Write(Encoding.ASCII.GetBytes("RIFF"));
-            writer.Write(36 + sampleCount * 2);
+            writer.Write(36 + count * 2);
             writer.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
             writer.Write(16);
             writer.Write((short)1);
@@ -95,67 +104,93 @@ public sealed class SoundService : IDisposable
             writer.Write(sampleRate);
             writer.Write(sampleRate * 2);
             writer.Write((short)2);
-            writer.Write(bitsPerSample);
+            writer.Write((short)16);
             writer.Write(Encoding.ASCII.GetBytes("data"));
-            writer.Write(sampleCount * 2);
+            writer.Write(count * 2);
 
-            for (var i = 0; i < sampleCount; i++)
+            for (var i = 0; i < count; i++)
             {
                 var t = i / (double)sampleRate;
-                var progress = i / (double)sampleCount;
-                var noise = random.NextDouble() * 2 - 1;
+                var p = i / (double)count;
+                var white = random.NextDouble() * 2 - 1;
+                lowNoise += (white - lowNoise) * 0.018;
+                highNoise += (white - highNoise) * 0.42;
+                var rumble = Math.Sin(2 * Math.PI * (48 - 20 * p) * t + Math.Sin(t * 4) * 0.7);
+                var snap = Math.Sin(2 * Math.PI * (1500 - 900 * p) * t);
                 double signal;
 
                 switch (cue)
                 {
-                    case "breach":
-                    {
-                        var sweep = 112 - 64 * progress + 10 * Math.Sin(2 * Math.PI * 1.7 * t);
-                        signal = Math.Sin(2 * Math.PI * sweep * t) * 0.48
-                               + Math.Sin(2 * Math.PI * 47 * t) * 0.28
-                               + noise * 0.20 * (1 - progress * 0.6);
-                        break;
-                    }
+                    case "explosion":
+                    case "crash":
                     case "impact":
                     {
-                        var transient = Math.Exp(-t * 5.5);
-                        signal = Math.Sin(2 * Math.PI * 58 * t) * 0.58 * transient
-                               + Math.Sin(2 * Math.PI * 117 * t) * 0.20 * transient
-                               + noise * 0.42 * Math.Exp(-t * 12);
+                        var decay = cue == "explosion" ? 1.75 : cue == "crash" ? 2.8 : 4.8;
+                        var tail = Math.Exp(-t * decay);
+                        var transient = Math.Exp(-t * 13.5);
+                        signal = rumble * 0.72 * tail
+                               + lowNoise * 0.95 * Math.Exp(-t * 2.7)
+                               + highNoise * 0.52 * transient
+                               + snap * 0.18 * transient;
+                        if (cue == "explosion")
+                            signal += Math.Sin(2 * Math.PI * 31 * t) * 0.42 * Math.Exp(-t * 1.1);
                         break;
                     }
-                    case "alarm":
+                    case "whoosh":
                     {
-                        var sweep = baseFrequency + 260 * Math.Sin(2 * Math.PI * 0.82 * t);
-                        signal = Math.Sin(2 * Math.PI * sweep * t) * 0.55
-                               + Math.Sin(2 * Math.PI * (sweep * 1.5) * t) * 0.13;
+                        var swell = Math.Sin(Math.PI * Math.Min(1, p));
+                        var sweep = 520 - 380 * p;
+                        signal = highNoise * 0.85 * swell
+                               + lowNoise * 0.45 * swell
+                               + Math.Sin(2 * Math.PI * sweep * t) * 0.18 * swell;
+                        break;
+                    }
+                    case "static":
+                        signal = white * (0.28 + 0.62 * (random.NextDouble() > 0.76 ? 1 : 0))
+                               + Math.Sign(Math.Sin(t * 83)) * 0.08;
+                        break;
+                    case "siren":
+                    {
+                        var sweep = 510 + 330 * Math.Sin(2 * Math.PI * 0.73 * t);
+                        signal = Math.Sin(2 * Math.PI * sweep * t) * 0.58
+                               + Math.Sin(2 * Math.PI * sweep * 0.5 * t) * 0.16;
+                        break;
+                    }
+                    case "reveal":
+                    {
+                        var swell = Math.Min(1, p * 4) * Math.Min(1, (1 - p) * 3);
+                        signal = Math.Sin(2 * Math.PI * 54 * t) * 0.48
+                               + Math.sin(2 * Math.PI * 81 * t) * 0.22
+                               + Math.sin(2 * Math.PI * 164 * t) * 0.12
+                               + lowNoise * 0.26;
+                        signal *= swell;
                         break;
                     }
                     case "final":
                     {
-                        var note = progress < 0.25 ? 392 : progress < 0.5 ? 494 : progress < 0.75 ? 587 : 784;
+                        var note = p < 0.25 ? 392 : p < 0.5 ? 494 : p < 0.75 ? 587 : 784;
                         signal = Math.Sin(2 * Math.PI * note * t) * 0.42
-                               + Math.Sin(2 * Math.PI * (note * 2) * t) * 0.10;
+                               + Math.Sin(2 * Math.PI * note * 2 * t) * 0.12
+                               + lowNoise * 0.10;
                         break;
                     }
                     case "confirm":
-                        signal = Math.Sin(2 * Math.PI * baseFrequency * t) * 0.42
-                               + Math.Sin(2 * Math.PI * (baseFrequency * 1.5) * t) * 0.12;
+                        signal = Math.Sin(2 * Math.PI * 740 * t) * 0.4
+                               + Math.Sin(2 * Math.PI * 1110 * t) * 0.13;
                         break;
                     default:
-                        signal = Math.Sin(2 * Math.PI * baseFrequency * t) * 0.48
-                               + Math.Sin(2 * Math.PI * (baseFrequency * 1.25) * t) * 0.12;
+                        signal = Math.Sin(2 * Math.PI * 185 * t) * 0.42 + lowNoise * 0.1;
                         break;
                 }
 
-                var attack = Math.Min(1, t / 0.035);
-                var release = Math.Min(1, (milliseconds / 1000d - t) / 0.16);
+                var attack = Math.Min(1, t / 0.018);
+                var release = Math.Min(1, (milliseconds / 1000d - t) / 0.19);
                 var envelope = Math.Max(0, attack) * Math.Max(0, release);
-                var sample = Math.Clamp(signal * envelope * 0.72, -1, 1);
+                var sample = Math.Clamp(signal * envelope * 0.68, -1, 1);
                 writer.Write((short)(sample * short.MaxValue));
             }
         }
 
-        File.Move(temporaryPath, path, overwrite: true);
+        File.Move(temp, path, overwrite: true);
     }
 }

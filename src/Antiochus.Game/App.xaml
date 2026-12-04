@@ -3,54 +3,31 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="AppBackground" Color="#070B13"/>
-        <SolidColorBrush x:Key="PanelBackground" Color="#101927"/>
-        <SolidColorBrush x:Key="PanelBorder" Color="#26384C"/>
-        <SolidColorBrush x:Key="TextPrimary" Color="#F2F6FC"/>
-        <SolidColorBrush x:Key="TextMuted" Color="#91A5BA"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#FF4563"/>
-        <SolidColorBrush x:Key="CyanBrush" Color="#5BE5F0"/>
-
-        <Style x:Key="MatrixCell" TargetType="{x:Type Border}">
-            <Setter Property="Height" Value="56"/>
-            <Setter Property="Margin" Value="3"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Background" Value="#191C2938"/>
-            <Setter Property="BorderBrush" Value="#3C5268"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
+        <SolidColorBrush x:Key="DangerBrush" Color="#FF3658"/>
+        <SolidColorBrush x:Key="CyanBrush" Color="#55E5F2"/>
 
         <Style x:Key="DesktopIcon" TargetType="{x:Type Button}">
-            <Setter Property="Width" Value="154"/>
-            <Setter Property="Height" Value="62"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
-            <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="Foreground" Value="#DCE8F5"/>
-            <Setter Property="Background" Value="#172538"/>
-            <Setter Property="BorderBrush" Value="#354C65"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Width" Value="94"/>
+            <Setter Property="Height" Value="102"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Chrome"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10"
+                        <Border x:Name="Chrome" Background="Transparent" CornerRadius="7"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#22364D"/>
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#6AB6D1"/>
+                                <Setter TargetName="Chrome" Property="Background" Value="#35FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Opacity" Value="0.78"/>
+                                <Setter TargetName="Chrome" Property="Background" Value="#55FFFFFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -58,12 +35,51 @@
             </Setter>
         </Style>
 
+        <Style x:Key="TaskbarButton" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Padding" Value="7"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome" Background="Transparent" CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#45FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#65FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MatrixCell" TargetType="{x:Type Border}">
+            <Setter Property="Height" Value="57"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="#211B2734"/>
+            <Setter Property="BorderBrush" Value="#40556A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
         <Style x:Key="PrimaryAction" TargetType="{x:Type Button}">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#D9294B"/>
-            <Setter Property="BorderBrush" Value="#FF6A83"/>
+            <Setter Property="BorderBrush" Value="#FF728B"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="34,16"/>
+            <Setter Property="Padding" Value="38,17"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="21"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -71,26 +87,23 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Chrome"
-                                Background="{TemplateBinding Background}"
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="13"
-                                Padding="{TemplateBinding Padding}">
+                                CornerRadius="13" Padding="{TemplateBinding Padding}">
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.32" Color="#FF244C"/>
+                                <DropShadowEffect BlurRadius="28" ShadowDepth="0"
+                                                  Opacity="0.5" Color="#FF244C"/>
                             </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#F23B5C"/>
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#FF91A4"/>
+                                <Setter TargetName="Chrome" Property="Background" Value="#F13D5D"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#FF9CAC"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="RenderTransform">
-                                    <Setter.Value><ScaleTransform ScaleX="0.985" ScaleY="0.985"/></Setter.Value>
-                                </Setter>
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.78"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Chrome" Property="Opacity" Value="0.55"/>
@@ -102,29 +115,24 @@
         </Style>
 
         <Style x:Key="SecondaryAction" TargetType="{x:Type Button}">
-            <Setter Property="Foreground" Value="#DCE8F5"/>
-            <Setter Property="Background" Value="#172538"/>
-            <Setter Property="BorderBrush" Value="#3A526B"/>
+            <Setter Property="Foreground" Value="#EAF0F7"/>
+            <Setter Property="Background" Value="#1A2838"/>
+            <Setter Property="BorderBrush" Value="#435B73"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="17,10"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Chrome"
-                                Background="{TemplateBinding Background}"
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="9"
-                                Padding="{TemplateBinding Padding}">
+                                CornerRadius="9" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#22374E"/>
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#6A91B3"/>
+                                <Setter TargetName="Chrome" Property="Background" Value="#2A4057"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
