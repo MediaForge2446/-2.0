@@ -273,7 +273,7 @@ public partial class MainWindow : Window
 
         UpdateCodeRain(delta);
 
-        if (elapsed < 35.5)
+        if (elapsed < 37.0)
         {
             var stageIndex = Array.FindLastIndex(_attackStages, t => elapsed >= t);
             if (stageIndex >= 0 && stageIndex != _currentAttackStage)
