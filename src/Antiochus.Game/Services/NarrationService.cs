@@ -2,26 +2,80 @@ using System.Speech.Synthesis;
 
 namespace Antiochus.Game.Services;
 
-public sealed class NarrationService
+public sealed class NarrationService : IDisposable
 {
-    private readonly SpeechSynthesizer? _synth;
+    private readonly SpeechSynthesizer? _synthesizer;
+    private bool _disposed;
+
     public event Action? SpeechUnavailable;
+
     public NarrationService()
     {
         try
         {
-            _synth = new SpeechSynthesizer();
-            var hebrew = _synth.GetInstalledVoices().FirstOrDefault(v =>
-                v.Enabled && v.VoiceInfo.Culture.Name.StartsWith("he", StringComparison.OrdinalIgnoreCase));
-            if (hebrew is null) { _synth.Dispose(); _synth = null; }
-            else _synth.SelectVoice(hebrew.VoiceInfo.Name);
+            var synthesizer = new SpeechSynthesizer();
+            var hebrewVoice = synthesizer.GetInstalledVoices()
+                .FirstOrDefault(voice =>
+                    voice.Enabled &&
+                    voice.VoiceInfo.Culture.Name.StartsWith("he", StringComparison.OrdinalIgnoreCase));
+
+            if (hebrewVoice is null)
+            {
+                synthesizer.Dispose();
+                SpeechUnavailable?.Invoke();
+                return;
+            }
+
+            synthesizer.SelectVoice(hebrewVoice.VoiceInfo.Name);
+            synthesizer.Rate = -1;
+            synthesizer.Volume = 95;
+            _synthesizer = synthesizer;
         }
-        catch { _synth = null; }
+        catch
+        {
+            SpeechUnavailable?.Invoke();
+        }
     }
+
     public void Speak(string text)
     {
-        if (_synth is null) { SpeechUnavailable?.Invoke(); return; }
-        try { _synth.SpeakAsyncCancelAll(); _synth.SpeakAsync(text); }
-        catch { SpeechUnavailable?.Invoke(); }
+        if (_disposed || _synthesizer is null)
+            return;
+
+        try
+        {
+            _synthesizer.SpeakAsyncCancelAll();
+            _synthesizer.SpeakAsync(text);
+        }
+        catch
+        {
+            SpeechUnavailable?.Invoke();
+        }
+    }
+
+    public void Cancel()
+    {
+        if (_disposed || _synthesizer is null)
+            return;
+
+        try { _synthesizer.SpeakAsyncCancelAll(); }
+        catch { }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        if (_synthesizer is null)
+            return;
+
+        try
+        {
+            _synthesizer.SpeakAsyncCancelAll();
+            _synthesizer.Dispose();
+        }
+        catch { }
     }
 }
