@@ -1,0 +1,99 @@
+<Window x:Class="Antiochus.Game.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ANTIOCHUS 2.0" WindowStyle="None" WindowState="Maximized"
+ Background="#080D18" Foreground="#EAF3FF" FlowDirection="RightToLeft"
+ KeyDown="Window_KeyDown">
+ <Grid x:Name="Root">
+  <Grid x:Name="Desktop" MouseLeftButtonDown="Desktop_MouseLeftButtonDown">
+   <Grid.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+     <GradientStop Color="#142D4B" Offset="0"/><GradientStop Color="#091321" Offset=".55"/><GradientStop Color="#20234A" Offset="1"/>
+    </LinearGradientBrush>
+   </Grid.Background>
+   <Ellipse Width="680" Height="680" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-220,0,0,0" Opacity=".16">
+    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#46D8F0"/><GradientStop Color="#00415B" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+   </Ellipse>
+   <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28" FlowDirection="LeftToRight">
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="This PC"><TextBlock Text="🖥" FontSize="34"/><TextBlock Text="מחשב זה"/></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Recycle Bin"><TextBlock Text="🗑" FontSize="34"/><TextBlock Text="סל מחזור"/></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Browser"><TextBlock Text="🌐" FontSize="34"/><TextBlock Text="דפדפן"/></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Documents"><TextBlock Text="📁" FontSize="34"/><TextBlock Text="מסמכים"/></Button>
+   </StackPanel>
+   <Border VerticalAlignment="Bottom" Background="#D9101725" Height="54">
+    <DockPanel LastChildFill="True" FlowDirection="LeftToRight">
+     <TextBlock Text="◉  ANTIOCHUS SYSTEM" VerticalAlignment="Center" Margin="22,0" Foreground="#B9D4EA" FontSize="13"/>
+     <TextBlock Text="◉  ◉  ◉" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="18" Foreground="#DCEBFA"/>
+     <TextBlock Text="11:08   04/12/2026" VerticalAlignment="Center" Margin="22,0" DockPanel.Dock="Right"/>
+    </DockPanel>
+   </Border>
+   <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,88" Background="#B90A1321" CornerRadius="12" Padding="22,12">
+    <TextBlock Text="בחרו אייקון בשולחן העבודה כדי להמשיך" FontSize="16" Foreground="#D4E9F8"/>
+   </Border>
+  </Grid>
+  <Grid x:Name="Takeover" Visibility="Collapsed" Background="#05070D">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Border BorderBrush="#3A2031" BorderThickness="0,0,0,1" Padding="26,18">
+    <DockPanel>
+     <TextBlock Text="ANTIOCHUS 2.0" FontSize="22" FontWeight="Bold" Foreground="#FF3657" DockPanel.Dock="Left"/>
+     <TextBlock Text="מערכת הגנה · מצב חירום" FontSize="14" Foreground="#91A7BC"/>
+     <TextBlock x:Name="ClockText" Text="00:00" DockPanel.Dock="Right" FontFamily="Consolas" Foreground="#FF5870" FontSize="18"/>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Row="1" Margin="7%,4%,7%,2%">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width=".75*"/></Grid.ColumnDefinitions>
+    <StackPanel VerticalAlignment="Center" Margin="0,0,34,0">
+     <TextBlock x:Name="PhaseLabel" Text="UNAUTHORIZED ACCESS DETECTED" Foreground="#FF4964" FontFamily="Consolas" FontSize="14" LetterSpacing="2"/>
+     <TextBlock x:Name="Headline" Text="המערכת שלך כבר אינה שלך." FontSize="42" FontWeight="Bold" Margin="0,22,0,16" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Narrative" Text="מתבצע ניתוח של מערכות ההגנה..." FontSize="21" Foreground="#C1D0E0" TextWrapping="Wrap" LineHeight="37"/>
+     <TextBlock x:Name="Subtitle" Text="" FontSize="15" Foreground="#7F9BB6" Margin="0,22,0,0" TextWrapping="Wrap"/>
+     <ProgressBar x:Name="Progress" Height="4" Margin="0,34,0,0" Minimum="0" Maximum="100" Value="0" Foreground="#FF3657" Background="#202B3A"/>
+    </StackPanel>
+    <Border Grid.Column="1" BorderBrush="#26384B" BorderThickness="1" Background="#0B111D" CornerRadius="14" Padding="22" VerticalAlignment="Center">
+     <StackPanel>
+      <TextBlock Text="LIVE SYSTEM DIAGNOSTICS" FontFamily="Consolas" Foreground="#52E5F2" FontSize="13" Margin="0,0,0,18"/>
+      <TextBlock x:Name="Log1" Text="[ WAITING ]" FontFamily="Consolas" Foreground="#8EA8C0" Margin="0,7"/>
+      <TextBlock x:Name="Log2" Text="[ WAITING ]" FontFamily="Consolas" Foreground="#8EA8C0" Margin="0,7"/>
+      <TextBlock x:Name="Log3" Text="[ WAITING ]" FontFamily="Consolas" Foreground="#8EA8C0" Margin="0,7"/>
+      <TextBlock x:Name="Log4" Text="[ WAITING ]" FontFamily="Consolas" Foreground="#8EA8C0" Margin="0,7"/>
+      <TextBlock x:Name="Log5" Text="[ WAITING ]" FontFamily="Consolas" Foreground="#8EA8C0" Margin="0,7"/>
+      <Separator Background="#26384B" Margin="0,18"/>
+      <TextBlock Text="DEFENSE MATRIX" FontFamily="Consolas" Foreground="#52E5F2" FontSize="13" Margin="0,0,0,12"/>
+      <UniformGrid Columns="4" Rows="2">
+       <Border x:Name="Cell1" Style="{StaticResource MatrixCell}"/><Border x:Name="Cell2" Style="{StaticResource MatrixCell}"/><Border x:Name="Cell3" Style="{StaticResource MatrixCell}"/><Border x:Name="Cell4" Style="{StaticResource MatrixCell}"/>
+       <Border x:Name="Cell5" Style="{StaticResource MatrixCell}"/><Border x:Name="Cell6" Style="{StaticResource MatrixCell}"/><Border x:Name="Cell7" Style="{StaticResource MatrixCell}"/><Border x:Name="Cell8" Style="{StaticResource MatrixCell}"/>
+      </UniformGrid>
+      <TextBlock Text="8 LOCKED · 0 SECURE" Foreground="#FF4964" FontFamily="Consolas" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+     </StackPanel>
+    </Border>
+   </Grid>
+   <Border Grid.Row="2" BorderBrush="#26384B" BorderThickness="0,1,0,0" Padding="24,16">
+    <DockPanel>
+     <TextBlock Text="LOCAL SESSION · OFFLINE PROTOCOL" Foreground="#607D99" FontFamily="Consolas" VerticalAlignment="Center"/>
+     <TextBlock Text="האזינו להודעה. הישארו יחד. האור הוא המפתח." Foreground="#A8BDD0" HorizontalAlignment="Center"/>
+    </DockPanel>
+   </Border>
+   <Border x:Name="StartPanel" Grid.RowSpan="3" Background="#E605080F" Visibility="Collapsed">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="560">
+     <TextBlock Text="THE LAST LIGHT PROTOCOL" FontFamily="Consolas" Foreground="#FF4964" FontSize="15" HorizontalAlignment="Center"/>
+     <TextBlock Text="נותר לכם סיכוי אחד." FontSize="42" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,20"/>
+     <TextBlock Text="שמונה מנגנוני הגנה. שמונה מנעולים. כל פתרון יחזיר ניצוץ אחד למערכת. רק שיתוף פעולה, חשיבה ואומץ יוכלו להחזיר את האור." FontSize="19" TextAlignment="Center" TextWrapping="Wrap" Foreground="#C4D4E4" LineHeight="32"/>
+     <Button x:Name="StartButton" Content="התחלת המשחק" Click="StartButton_Click" Margin="0,38,0,0" Padding="54,20" FontSize="24" FontWeight="Bold" Background="#C81736" Foreground="White" BorderBrush="#FF6680" BorderThickness="1" Cursor="Hand"/>
+     <TextBlock Text="ANTIOCHUS 2.0  /  FINAL WARNING" FontFamily="Consolas" Foreground="#647D96" FontSize="12" HorizontalAlignment="Center" Margin="0,24"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+  <Border x:Name="SafeExit" Background="#F0000000" Visibility="Collapsed" Panel.ZIndex="99">
+   <Border Background="#121D2D" BorderBrush="#53677D" BorderThickness="1" CornerRadius="16" Padding="30" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <StackPanel>
+     <TextBlock Text="יציאה ממצב המשחק" FontSize="25" FontWeight="Bold"/>
+     <TextBlock Text="האם לסגור את ההרצה ולחזור ל-Windows?" Margin="0,14,0,24" Foreground="#B9C9D9" FontSize="16"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+      <Button Content="חזרה למשחק" Click="Resume_Click" Padding="18,10" Margin="0,0,10,0"/>
+      <Button Content="יציאה בטוחה" Click="Exit_Click" Padding="18,10" Background="#9E2540" Foreground="White"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </Border>
+ </Grid>
+</Window>
