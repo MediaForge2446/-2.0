@@ -7,5 +7,17 @@
   <SolidColorBrush x:Key="Panel" Color="#111A2A"/>
   <SolidColorBrush x:Key="Cyan" Color="#52E5F2"/>
   <SolidColorBrush x:Key="Red" Color="#FF304F"/>
+  <Style x:Key="DesktopIcon" TargetType="Button">
+   <Setter Property="Width" Value="104"/><Setter Property="Height" Value="92"/>
+   <Setter Property="Margin" Value="0,0,0,10"/><Setter Property="Padding" Value="8"/>
+   <Setter Property="Background" Value="#24364A"/><Setter Property="Foreground" Value="#F2F7FC"/>
+   <Setter Property="BorderBrush" Value="#56718C"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style x:Key="MatrixCell" TargetType="Border">
+   <Setter Property="Height" Value="34"/><Setter Property="Margin" Value="3"/>
+   <Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="#351C2938"/>
+   <Setter Property="BorderBrush" Value="#40536A"/><Setter Property="BorderThickness" Value="1"/>
+  </Style>
  </Application.Resources>
 </Application>

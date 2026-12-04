@@ -15,10 +15,10 @@
     <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#46D8F0"/><GradientStop Color="#00415B" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
    </Ellipse>
    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28" FlowDirection="LeftToRight">
-    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="This PC"><TextBlock Text="🖥" FontSize="34"/><TextBlock Text="מחשב זה"/></Button>
-    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Recycle Bin"><TextBlock Text="🗑" FontSize="34"/><TextBlock Text="סל מחזור"/></Button>
-    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Browser"><TextBlock Text="🌐" FontSize="34"/><TextBlock Text="דפדפן"/></Button>
-    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Documents"><TextBlock Text="📁" FontSize="34"/><TextBlock Text="מסמכים"/></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="This PC"><StackPanel><TextBlock Text="🖥" FontSize="34" HorizontalAlignment="Center"/><TextBlock Text="מחשב זה" HorizontalAlignment="Center"/></StackPanel></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Recycle Bin"><StackPanel><TextBlock Text="🗑" FontSize="34" HorizontalAlignment="Center"/><TextBlock Text="סל מחזור" HorizontalAlignment="Center"/></StackPanel></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Browser"><StackPanel><TextBlock Text="🌐" FontSize="34" HorizontalAlignment="Center"/><TextBlock Text="דפדפן" HorizontalAlignment="Center"/></StackPanel></Button>
+    <Button Style="{StaticResource DesktopIcon}" Click="Icon_Click" Tag="Documents"><StackPanel><TextBlock Text="📁" FontSize="34" HorizontalAlignment="Center"/><TextBlock Text="מסמכים" HorizontalAlignment="Center"/></StackPanel></Button>
    </StackPanel>
    <Border VerticalAlignment="Bottom" Background="#D9101725" Height="54">
     <DockPanel LastChildFill="True" FlowDirection="LeftToRight">
@@ -40,10 +40,10 @@
      <TextBlock x:Name="ClockText" Text="00:00" DockPanel.Dock="Right" FontFamily="Consolas" Foreground="#FF5870" FontSize="18"/>
     </DockPanel>
    </Border>
-   <Grid Grid.Row="1" Margin="7%,4%,7%,2%">
+   <Grid Grid.Row="1" Margin="70,40,70,20">
     <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width=".75*"/></Grid.ColumnDefinitions>
     <StackPanel VerticalAlignment="Center" Margin="0,0,34,0">
-     <TextBlock x:Name="PhaseLabel" Text="UNAUTHORIZED ACCESS DETECTED" Foreground="#FF4964" FontFamily="Consolas" FontSize="14" LetterSpacing="2"/>
+     <TextBlock x:Name="PhaseLabel" Text="UNAUTHORIZED ACCESS DETECTED" Foreground="#FF4964" FontFamily="Consolas" FontSize="14"/>
      <TextBlock x:Name="Headline" Text="המערכת שלך כבר אינה שלך." FontSize="42" FontWeight="Bold" Margin="0,22,0,16" TextWrapping="Wrap"/>
      <TextBlock x:Name="Narrative" Text="מתבצע ניתוח של מערכות ההגנה..." FontSize="21" Foreground="#C1D0E0" TextWrapping="Wrap" LineHeight="37"/>
      <TextBlock x:Name="Subtitle" Text="" FontSize="15" Foreground="#7F9BB6" Margin="0,22,0,0" TextWrapping="Wrap"/>
