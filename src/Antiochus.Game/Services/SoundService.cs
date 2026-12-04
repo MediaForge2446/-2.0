@@ -160,8 +160,8 @@ public sealed class SoundService : IDisposable
                     {
                         var swell = Math.Min(1, p * 4) * Math.Min(1, (1 - p) * 3);
                         signal = Math.Sin(2 * Math.PI * 54 * t) * 0.48
-                               + Math.sin(2 * Math.PI * 81 * t) * 0.22
-                               + Math.sin(2 * Math.PI * 164 * t) * 0.12
+                               + Math.Sin(2 * Math.PI * 81 * t) * 0.22
+                               + Math.Sin(2 * Math.PI * 164 * t) * 0.12
                                + lowNoise * 0.26;
                         signal *= swell;
                         break;
