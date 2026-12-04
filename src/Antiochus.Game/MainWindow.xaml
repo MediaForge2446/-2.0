@@ -75,28 +75,28 @@
 
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top"
                         Margin="22,20,0,90">
-                <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
+                <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
                         <TextBlock Text="🗑" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="סל המיחזור" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
+                <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
                         <TextBlock Text="🖥" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="מחשב זה" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
+                <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
                         <TextBlock Text="📁" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="מסמכים" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
+                <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
                         <TextBlock Text="🌐" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="Microsoft Edge" FontSize="12" Foreground="White"
