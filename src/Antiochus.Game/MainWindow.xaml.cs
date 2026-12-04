@@ -343,6 +343,7 @@ public partial class MainWindow : Window
         switch (index)
         {
             case 0:
+                CodeRainCanvas.Opacity = 0.42;
                 TerminalStatus.Text = "HANDSHAKE";
                 TerminalHeroText.Text = "REMOTE HANDSHAKE INITIATED";
                 TerminalSubText.Text = "נוצר חיבור לא מזוהה אל ליבת המערכת...";
@@ -355,6 +356,7 @@ public partial class MainWindow : Window
                 break;
 
             case 1:
+                CodeRainCanvas.Opacity = 0.25;
                 SecurityTitle.Text = "זוהתה פעילות חריגה";
                 SecurityMessage.Text = "תהליך לא מזוהה מנסה לשנות הרשאות מערכת ולגשת לאזורי הגנה. ניסיון החסימה נכשל.";
                 ShowOnly(SecurityScene);
@@ -365,6 +367,7 @@ public partial class MainWindow : Window
                 break;
 
             case 2:
+                CodeRainCanvas.Opacity = 0.40;
                 TerminalStatus.Text = "ROOT ACCESS";
                 TerminalHeroText.Text = "FIREWALL BYPASSED  //  ROOT ACCESS GRANTED";
                 TerminalSubText.Text = "כללי האבטחה נעקפו. תהליך מרוחק קיבל הרשאות מלאות.";
@@ -378,6 +381,7 @@ public partial class MainWindow : Window
                 break;
 
             case 3:
+                CodeRainCanvas.Opacity = 0.045;
                 ShowOnly(CrashScene);
                 _sound.Play("crash");
                 TriggerFlash(0.9);
@@ -386,6 +390,7 @@ public partial class MainWindow : Window
                 break;
 
             case 4:
+                CodeRainCanvas.Opacity = 0.30;
                 PayloadLog.Text = MakePayloadLog();
                 PayloadProgress.Value = 0;
                 PayloadPercent.Text = "00%";
@@ -397,6 +402,7 @@ public partial class MainWindow : Window
                 break;
 
             case 5:
+                CodeRainCanvas.Opacity = 0.17;
                 RevealTitle.Text = "ANTIOCHUS 2.0";
                 ShowOnly(RevealScene);
                 _sound.Play("reveal");
