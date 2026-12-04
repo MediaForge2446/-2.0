@@ -226,8 +226,8 @@
 
         <!-- The takeover is a theatrical simulation confined to this window. -->
         <Grid x:Name="Takeover" Visibility="Collapsed" Background="#020408">
-            <Canvas x:Name="CodeRainCanvas" IsHitTestVisible="False" Opacity="0.48"/>
-            <Grid x:Name="SceneStage" RenderTransformOrigin="0.5,0.5">
+            <Canvas x:Name="CodeRainCanvas" Panel.ZIndex="5" IsHitTestVisible="False" Opacity="0.36"/>
+            <Grid x:Name="SceneStage" Panel.ZIndex="1" RenderTransformOrigin="0.5,0.5">
                 <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
 
                 <Grid x:Name="TerminalScene" Visibility="Collapsed" Background="#050B0B">
@@ -512,8 +512,8 @@
                 </Grid>
             </Grid>
 
-            <Canvas x:Name="GlitchCanvas" IsHitTestVisible="False"/>
-            <Border x:Name="FlashOverlay" Background="White" IsHitTestVisible="False"
+            <Canvas x:Name="GlitchCanvas" Panel.ZIndex="10" IsHitTestVisible="False"/>
+            <Border x:Name="FlashOverlay" Panel.ZIndex="12" Background="White" IsHitTestVisible="False"
                     Opacity="0"/>
             <Grid x:Name="StartPanel" Visibility="Collapsed" Opacity="0"
                   Background="#F1060A12" Panel.ZIndex="40">
