@@ -6,7 +6,7 @@ namespace Antiochus.Game.Services;
 
 public sealed class SoundService : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "Antiochus20Audio");
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "Antiochus20Audio_Cinematic");
     private readonly List<SoundPlayer> _players = [];
     private readonly object _gate = new();
     private bool _disposed;
