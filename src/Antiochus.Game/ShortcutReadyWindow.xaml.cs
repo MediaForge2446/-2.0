@@ -21,12 +21,19 @@ public partial class ShortcutReadyWindow : Window
         }
         else
         {
-            VoiceStatus.Text = "לא נמצא כרגע קול עברי במחשב. Windows כולל קול עברי בשם Asaf — אפשר להוסיף אותו פעם אחת דרך ההגדרות.";
+            VoiceStatus.Text = "לא נמצא כרגע קול עברי. Windows כולל קול בשם Asaf — הוסיפו אותו בהגדרות, ואז לחצו שוב על הכפתור כדי לבדוק.";
         }
     }
 
     private void InstallVoice_Click(object sender, RoutedEventArgs e)
     {
+        if (NarrationService.HasHebrewVoice())
+        {
+            VoiceStatus.Text = "מצוין — הקריינות העברית זמינה. המשחק ישתמש בקול Asaf.";
+            InstallVoiceButton.Visibility = Visibility.Collapsed;
+            return;
+        }
+
         try
         {
             Process.Start(new ProcessStartInfo("ms-settings:easeofaccess-narrator")
