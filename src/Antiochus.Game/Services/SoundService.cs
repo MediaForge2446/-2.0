@@ -6,7 +6,7 @@ namespace Antiochus.Game.Services;
 
 public sealed class SoundService : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "Antiochus20Audio_MixV3");
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "Antiochus20Audio_MixV4");
     private readonly List<PlayerEntry> _players = [];
     private readonly object _gate = new();
     private readonly Task _prepareTask;
@@ -20,8 +20,28 @@ public sealed class SoundService : IDisposable
         ("impact", 1900), ("crash", 2600), ("explosion", 4400),
         ("reveal", 5200), ("glitch", 720), ("pulse", 950),
         ("restore", 5600), ("restoreTick", 650), ("heartbeat", 900),
-        ("success", 4800), ("final", 4700), ("confirm", 850)
+        ("success", 4800), ("final", 4700), ("confirm", 850),
+        ("riser", 2700), ("turbine", 3400)
     ];
+
+    // Premium CC0 assets are downloaded into the published package by GitHub Actions.
+    // If a file is absent, the generated local WAV remains the safe offline fallback.
+    private static readonly IReadOnlyDictionary<string, string> PremiumAssets =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ambience"] = "horror-drone-78.mp3",
+            ["whoosh"] = "transition-whoosh-81.mp3",
+            ["impact"] = "transition-braam-40.mp3",
+            ["crash"] = "transition-braam-65.mp3",
+            ["explosion"] = "transition-whoosh-79.mp3",
+            ["reveal"] = "transition-braam-72.mp3",
+            ["glitch"] = "downlifter-05.mp3",
+            ["restore"] = "downlifter-08.mp3",
+            ["restoreTick"] = "transition-whoosh-83.mp3",
+            ["success"] = "logo-reveal-01.mp3",
+            ["riser"] = "transition-riser-36.mp3",
+            ["turbine"] = "downlifter-10.mp3"
+        };
 
     public SoundService()
     {
@@ -51,8 +71,8 @@ public sealed class SoundService : IDisposable
             if (_disposed)
                 return;
 
-            var path = Path.Combine(_folder, cue + ".wav");
-            if (!File.Exists(path))
+            var path = ResolvePlaybackPath(cue);
+            if (path is null || !File.Exists(path))
                 return;
 
             var player = new MediaPlayer
@@ -94,6 +114,23 @@ public sealed class SoundService : IDisposable
         {
             // Audio is optional. Visual storytelling and captions continue without it.
         }
+    }
+
+    private string? ResolvePlaybackPath(string cue)
+    {
+        if (PremiumAssets.TryGetValue(cue, out var assetName))
+        {
+            var premiumPath = Path.Combine(
+                AppContext.BaseDirectory, "Assets", "Sfx", assetName);
+
+            if (File.Exists(premiumPath))
+                return premiumPath;
+        }
+
+        // Generated WAV cues make the game fully playable without a network connection
+        // and keep the app resilient if a third-party asset is unavailable.
+        var fallbackPath = Path.Combine(_folder, cue + ".wav");
+        return File.Exists(fallbackPath) ? fallbackPath : null;
     }
 
     public void SetVolume(string cue, double volume)
