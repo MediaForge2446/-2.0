@@ -578,7 +578,7 @@ public partial class MainWindow : Window
 
         UpdateNodeState(index >= 3);
         StoryBlock.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(720))
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
