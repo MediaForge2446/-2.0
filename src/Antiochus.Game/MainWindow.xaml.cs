@@ -37,6 +37,8 @@ public partial class MainWindow : Window
     private int _currentAttackStage = -1;
     private int _telemetryIndex;
     private int _lastRecoveryNodeCount = -1;
+    private double _lastRecoveryTelemetryAt;
+    private int _recoveryTelemetryIndex;
     private bool _recoveryStarted;
     private bool _running;
     private bool _finished;
@@ -705,6 +707,8 @@ public partial class MainWindow : Window
 
         _recoveryStarted = true;
         _lastRecoveryNodeCount = 0;
+        _lastRecoveryTelemetryAt = 0;
+        _recoveryTelemetryIndex = 0;
         ShowOnly(RecoveryScene);
         RecoveryHeadline.Text = "משיבים את האור למערכת.";
         RecoveryNarrative.Text = "החדירה נבלמה. עכשיו מתחיל שחזור אמיתי: שמונה מערכות ליבה מתחברות מחדש, אחת אחרי השנייה.";
@@ -885,11 +889,54 @@ public partial class MainWindow : Window
 
     private void UpdateRecovery(double elapsed, double deltaSeconds)
     {
-        var progress = Math.Clamp((elapsed - 105d) / 15d * 100d, 0, 100);
+        var recoveryElapsed = Math.Max(0, elapsed - 105d);
+        var progress = Math.Clamp(recoveryElapsed / 15d * 100d, 0, 100);
         RecoveryProgress.Value = progress;
         RecoveryPercent.Text = $"{(int)progress:00}%";
         RecoveryCorePercent.Text = $"{(int)progress:00}%";
         UpdateRecoveryParticles(deltaSeconds, elapsed);
+
+        // Keep the reactor visibly alive on every frame, not only when a node changes.
+        var pulse = (Math.Sin(elapsed * 3.4) + 1) * 0.5;
+        RecoveryCoreHalo.Opacity = 0.42 + pulse * 0.48;
+        if (RecoveryCorePulseRing.RenderTransform is ScaleTransform coreScale)
+        {
+            var scale = 0.94 + pulse * 0.12;
+            coreScale.ScaleX = scale;
+            coreScale.ScaleY = scale;
+        }
+
+        // A moving scan highlight travels through the eight defense modules.
+        var scanIndex = Math.Clamp((int)(recoveryElapsed * 1.15) % 8, 0, 7);
+        for (var i = 0; i < _recoveryTiles.Length; i++)
+        {
+            if (i < _lastRecoveryNodeCount)
+                continue;
+            var isScanning = i == scanIndex;
+            _recoveryTiles[i].Opacity = isScanning
+                ? 0.76 + pulse * 0.24
+                : 0.58 + Math.Sin(elapsed * 1.7 + i * 0.8) * 0.08;
+        }
+
+        // Live telemetry changes several times per second throughout the restore.
+        if (elapsed - _lastRecoveryTelemetryAt >= 0.48)
+        {
+            _lastRecoveryTelemetryAt = elapsed;
+            var liveTelemetry = new[]
+            {
+                "[BUS] REBUILDING ROUTE TABLE  /  PACKETS REPLAYED",
+                "[CORE] VOLTAGE STABILIZATION  /  PHASE LOCK ACTIVE",
+                "[MEM] CHECKSUM STREAM  /  NO DATA LOSS DETECTED",
+                "[SEC] FIREWALL RULESET RELOADED  /  SIGNATURE MATCH",
+                "[SYNC] CLOCK DRIFT CORRECTION  /  CHANNEL ALIGNED",
+                "[IO] RECOVERY BUFFER DRAINING  /  THROUGHPUT NOMINAL",
+                "[AUTH] TRUST CHAIN REVALIDATION  /  CERTIFICATE OK",
+                "[GRID] POWER DISTRIBUTION  /  LOAD BALANCED",
+                "[SCAN] SEARCHING RESIDUAL PROCESS  /  TRACE FOUND",
+                "[DEF] DEFENSE MATRIX RECONSTRUCTION  /  LIVE"
+            };
+            RecoveryLog.Text = liveTelemetry[_recoveryTelemetryIndex++ % liveTelemetry.Length];
+        }
 
         var restoredCount = Math.Clamp((int)Math.Floor(progress / 12.5), 0, 8);
         RecoveryStageCount.Text = $"{restoredCount:00} / 08";
