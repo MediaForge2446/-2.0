@@ -1,4 +1,7 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using Microsoft.Win32;
+using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -28,6 +31,7 @@ public partial class MainWindow : Window
     private double _lastTerminalUpdate;
     private double _lastPayloadUpdate;
     private double _lastGlitchAt;
+    private double _lastGlitchSoundAt;
     private int _lastCue = -1;
     private int _currentAttackStage = -1;
     private int _telemetryIndex;
@@ -149,8 +153,56 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        LoadDesktopWallpaper();
         SetupCodeRain();
         _desktopClockTimer.Start();
+    }
+
+    private void LoadDesktopWallpaper()
+    {
+        try
+        {
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            var candidates = new List<string>
+            {
+                Path.Combine(windows, "Web", "Wallpaper", "Windows", "img0.jpg"),
+                Path.Combine(windows, "Web", "4K", "Wallpaper", "Windows", "img0_1920x1080.jpg"),
+                Path.Combine(windows, "Web", "Wallpaper", "Windows", "img1.jpg")
+            };
+
+            var currentWallpaper = Registry.GetValue(
+                @"HKEY_CURRENT_USER\\Control Panel\\Desktop", "WallPaper", null) as string;
+            if (!string.IsNullOrWhiteSpace(currentWallpaper))
+                candidates.Add(currentWallpaper);
+
+            var wallpaper = candidates.FirstOrDefault(File.Exists);
+            if (wallpaper is null)
+                return;
+
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(wallpaper, UriKind.Absolute);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            DesktopWallpaper.Source = bitmap;
+            DesktopWallpaper.Visibility = Visibility.Visible;
+        }
+        catch
+        {
+            // Keep the bundled vector-style fallback background if the host wallpaper is unavailable.
+        }
+    }
+
+    private void Desktop_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed)
+            return;
+
+        e.Handled = true;
+        FakeStartMenu.Visibility = Visibility.Collapsed;
+        BeginTakeover();
     }
 
     private void UpdateDesktopClock()
@@ -250,6 +302,8 @@ public partial class MainWindow : Window
         _lastTerminalUpdate = 0;
         _lastPayloadUpdate = 0;
         _lastGlitchAt = -1;
+        _lastGlitchSoundAt = -10;
+        _lastGlitchSoundAt = -10;
         _telemetryIndex = 0;
         _currentAttackStage = -1;
         _lastCue = -1;
@@ -260,7 +314,7 @@ public partial class MainWindow : Window
         CodeRainCanvas.Opacity = 0.48;
         _timer.Start();
 
-        _sound.Play("whoosh");
+        _ = _sound.PlayAsync("ambience", 0.22, loop: true);
         ShowAttackStage(0);
     }
 
@@ -291,7 +345,14 @@ public partial class MainWindow : Window
             {
                 _lastGlitchAt = elapsed;
                 if (_random.NextDouble() > 0.28)
+                {
                     TriggerGlitch();
+                    if (elapsed - _lastGlitchSoundAt > 3.1)
+                    {
+                        _lastGlitchSoundAt = elapsed;
+                        _ = _sound.PlayAsync("glitch", 0.20);
+                    }
+                }
             }
 
             if (CrashScene.Visibility == Visibility.Visible)
@@ -350,7 +411,8 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "INITIALIZING SECURE CHANNEL...";
                 TerminalTextB.Text = "WAITING FOR REMOTE RESPONSE...";
                 ShowOnly(TerminalScene);
-                _sound.Play("static");
+                _ = _sound.PlayAsync("whoosh", 0.85);
+                _ = _sound.PlayAsync("static", 0.28);
                 TriggerFlash(0.45);
                 TriggerGlitch();
                 break;
@@ -360,7 +422,8 @@ public partial class MainWindow : Window
                 SecurityTitle.Text = "זוהתה פעילות חריגה";
                 SecurityMessage.Text = "תהליך לא מזוהה מנסה לשנות הרשאות מערכת ולגשת לאזורי הגנה. ניסיון החסימה נכשל.";
                 ShowOnly(SecurityScene);
-                _sound.Play("siren");
+                _ = _sound.PlayAsync("siren", 0.76);
+                _ = _sound.PlayAsync("glitch", 0.20);
                 TriggerFlash(0.72);
                 TriggerShake(2);
                 TriggerGlitch();
@@ -374,7 +437,8 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "FIREWALL: DISABLED\nADMIN TOKEN: CAPTURED\nSESSION OWNER: UNKNOWN\nMEMORY MAP: UNLOCKED";
                 TerminalTextB.Text = "TRACE 0x00A1 -> 0xFF92\nKEY EXCHANGE: ACCEPTED\nROOT SHELL: ACTIVE\nRECOVERY: DENIED";
                 ShowOnly(TerminalScene);
-                _sound.Play("explosion");
+                _ = _sound.PlayAsync("explosion", 1.0);
+                _ = _sound.PlayAsync("siren", 0.27);
                 TriggerFlash(0.85);
                 TriggerShake(3);
                 TriggerGlitch();
@@ -383,7 +447,8 @@ public partial class MainWindow : Window
             case 3:
                 CodeRainCanvas.Opacity = 0.045;
                 ShowOnly(CrashScene);
-                _sound.Play("crash");
+                _ = _sound.PlayAsync("crash", 0.88);
+                _ = _sound.PlayAsync("static", 0.42);
                 TriggerFlash(0.9);
                 TriggerShake(5);
                 TriggerGlitch();
@@ -405,7 +470,7 @@ public partial class MainWindow : Window
                 CodeRainCanvas.Opacity = 0.17;
                 RevealTitle.Text = "ANTIOCHUS 2.0";
                 ShowOnly(RevealScene);
-                _sound.Play("reveal");
+                _ = _sound.PlayAsync("reveal", 0.92);
                 TriggerFlash(0.68);
                 TriggerShake(2);
                 TriggerGlitch();
@@ -415,7 +480,8 @@ public partial class MainWindow : Window
             case 6:
                 CodeRainCanvas.Opacity = 0.13;
                 ShowOnly(StoryScreen);
-                _sound.Play("impact");
+                _sound.SetVolume("ambience", 0.12);
+                _ = _sound.PlayAsync("pulse", 0.30);
                 TriggerGlitch();
                 break;
         }
@@ -575,7 +641,7 @@ public partial class MainWindow : Window
             });
 
         if (index is 2 or 3 or 7)
-            _sound.Play("pulse");
+            _ = _sound.PlayAsync("pulse", 0.24);
 
         if (index is 0 or 1 or 4 or 6 or 7)
             _voice.Speak(cue.Voice);
@@ -633,7 +699,8 @@ public partial class MainWindow : Window
         StoryNarrative.Text = "שמונה מנגנונים. שמונה הזדמנויות להחזיר את האור. אנטיוכוס 2.0 ממתין בצד השני.";
         StorySubtitle.Text = "המערכת מוכנה. לחצו רק כאשר כל המשתתפים נמצאים יחד.";
         _voice.Speak("הגיע הרגע. מבצע האור האחרון מתחיל עכשיו.");
-        _sound.Play("final");
+        _sound.Stop("ambience");
+        _ = _sound.PlayAsync("final", 0.88);
 
         StartPanel.Visibility = Visibility.Visible;
         StartPanel.BeginAnimation(OpacityProperty,
@@ -648,7 +715,7 @@ public partial class MainWindow : Window
         StartButton.IsEnabled = false;
         StartButton.Content = "הצוות מוכן";
         StorySubtitle.Text = "נקודת הכניסה מוכנה. המשך המשחק יתווסף בשלב הבא.";
-        _sound.Play("confirm");
+        _ = _sound.PlayAsync("confirm", 0.72);
     }
 
     private void Voice_SpeechUnavailable()

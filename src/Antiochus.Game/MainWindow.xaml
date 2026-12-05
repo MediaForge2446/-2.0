@@ -9,7 +9,7 @@
 
     <Grid x:Name="Root" ClipToBounds="True">
         <!-- Windows 11-inspired simulated desktop. The host Windows shell remains untouched. -->
-        <Grid x:Name="Desktop">
+        <Grid x:Name="Desktop" PreviewMouseLeftButtonDown="Desktop_PreviewMouseLeftButtonDown">
             <Grid.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop Color="#071629" Offset="0"/>
@@ -17,95 +17,46 @@
                     <GradientStop Color="#07172D" Offset="1"/>
                 </LinearGradientBrush>
             </Grid.Background>
+            <Image x:Name="DesktopWallpaper" Stretch="UniformToFill"
+                   IsHitTestVisible="False" Visibility="Collapsed"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
             <Canvas IsHitTestVisible="False" ClipToBounds="True">
-                <Ellipse Width="1040" Height="760" Canvas.Left="250" Canvas.Top="-180"
-                         Opacity="0.62" RenderTransformOrigin="0.5,0.5">
-                    <Ellipse.RenderTransform><RotateTransform Angle="-34"/></Ellipse.RenderTransform>
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#63C9FF" Offset="0"/>
-                            <GradientStop Color="#347DC9" Offset="0.42"/>
-                            <GradientStop Color="#102B59" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
-                <Ellipse Width="920" Height="680" Canvas.Left="560" Canvas.Top="90"
-                         Opacity="0.62" RenderTransformOrigin="0.5,0.5">
-                    <Ellipse.RenderTransform><RotateTransform Angle="43"/></Ellipse.RenderTransform>
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#4BA9F5" Offset="0"/>
-                            <GradientStop Color="#2364B6" Offset="0.48"/>
-                            <GradientStop Color="#0B1B3B" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
-                <Ellipse Width="1100" Height="780" Canvas.Left="270" Canvas.Top="280"
-                         Opacity="0.48" RenderTransformOrigin="0.5,0.5">
-                    <Ellipse.RenderTransform><RotateTransform Angle="19"/></Ellipse.RenderTransform>
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#2769B8" Offset="0"/>
-                            <GradientStop Color="#1D4D92" Offset="0.53"/>
-                            <GradientStop Color="#07152D" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
-                <Ellipse Width="900" Height="690" Canvas.Left="720" Canvas.Top="-120"
-                         Opacity="0.48" RenderTransformOrigin="0.5,0.5">
-                    <Ellipse.RenderTransform><RotateTransform Angle="-58"/></Ellipse.RenderTransform>
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#A7E6FF" Offset="0"/>
-                            <GradientStop Color="#3D8AD9" Offset="0.38"/>
-                            <GradientStop Color="#102750" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
-                <Ellipse Width="1250" Height="780" Canvas.Left="170" Canvas.Top="390"
-                         Opacity="0.24">
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#020A18" Offset="0"/>
-                            <GradientStop Color="#06172D" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
+                <Rectangle Width="1600" Height="900" Fill="#060B1422"/>
             </Canvas>
 
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top"
                         Margin="22,20,0,90">
                 <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
-                        <TextBlock Text="🗑" FontSize="34" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="סל המיחזור" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
-                        <TextBlock Text="🖥" FontSize="34" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="מחשב זה" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
-                        <TextBlock Text="📁" FontSize="34" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="מסמכים" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource DesktopIcon}" >
                     <StackPanel>
-                        <TextBlock Text="🌐" FontSize="34" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="Microsoft Edge" FontSize="12" Foreground="White"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
                     <StackPanel>
-                        <TextBlock Text="📦" FontSize="34" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
                         <TextBlock Text="HANUKKAH_LAST_LIGHT" FontSize="10" Foreground="White"
                                    HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
                     </StackPanel>
@@ -113,7 +64,7 @@
             </StackPanel>
 
             <Border x:Name="DesktopToast" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                    Margin="0,0,22,88" Width="360" Background="#F1F7FAFD"
+                    Margin="0,0,22,88" Width="360" Background="#F2F6FAFC"
                     BorderBrush="#DDE6ED" BorderThickness="1" CornerRadius="12"
                     Padding="16" FlowDirection="LeftToRight">
                 <Border.Effect>
@@ -136,7 +87,7 @@
             </Border>
 
             <!-- Centered Windows 11-style taskbar. -->
-            <Border Height="66" VerticalAlignment="Bottom" Background="#D8EAF0F7"
+            <Border Height="66" VerticalAlignment="Bottom" Background="#DDF0F5FA"
                     BorderBrush="#A9CFDAE8" BorderThickness="0,1,0,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -159,29 +110,29 @@
                         <Border Height="40" Width="205" CornerRadius="20" Background="#EAF4F8FC"
                                 BorderBrush="#C7D6E3" BorderThickness="1" Margin="3,0" Padding="12,0">
                             <DockPanel FlowDirection="LeftToRight">
-                                <TextBlock Text="⌕" FontSize="24" Foreground="#536779" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="#536779" VerticalAlignment="Center" Margin="0,0,9,0"/>
                                 <TextBlock Text="חיפוש" Foreground="#536779" FontSize="13" VerticalAlignment="Center"/>
                             </DockPanel>
                         </Border>
                         <Button Style="{StaticResource TaskbarButton}" ToolTip="תצוגת משימות">
-                            <TextBlock Text="▣" FontSize="22" Foreground="#49657D"/>
+                            <TextBlock Text="&#xE7C4;" FontFamily="Segoe MDL2 Assets" FontSize="21" Foreground="#49657D"/>
                         </Button>
                         <Button Style="{StaticResource TaskbarButton}" ToolTip="סייר הקבצים">
-                            <TextBlock Text="📁" FontSize="22"/>
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#E4B74C"/>
                         </Button>
                         <Button Style="{StaticResource TaskbarButton}" ToolTip="Microsoft Edge">
-                            <TextBlock Text="🌐" FontSize="22"/>
+                            <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#248DE3"/>
                         </Button>
                         <Button Style="{StaticResource TaskbarButton}" ToolTip="הגדרות">
-                            <TextBlock Text="⚙" FontSize="22" Foreground="#52697C"/>
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#52697C"/>
                         </Button>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                                 VerticalAlignment="Center" Margin="0,0,22,0" FlowDirection="LeftToRight">
-                        <TextBlock Text="⌃" Foreground="#3F5366" FontSize="15" VerticalAlignment="Center" Margin="6,0"/>
-                        <TextBlock Text="◔" Foreground="#3F5366" FontSize="16" VerticalAlignment="Center" Margin="6,0"/>
-                        <TextBlock Text="◖" Foreground="#3F5366" FontSize="15" VerticalAlignment="Center" Margin="6,0"/>
+                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" Foreground="#3F5366" FontSize="15" VerticalAlignment="Center" Margin="6,0"/>
+                        <TextBlock Text="&#xE701;" FontFamily="Segoe MDL2 Assets" Foreground="#3F5366" FontSize="16" VerticalAlignment="Center" Margin="6,0"/>
+                        <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" Foreground="#3F5366" FontSize="15" VerticalAlignment="Center" Margin="6,0"/>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="DesktopClock" Text="11:08" Foreground="#26394B"
                                        FontSize="12" HorizontalAlignment="Right"/>
@@ -208,10 +159,10 @@
                         <TextBlock Text="כל האפליקציות  ›" Foreground="#3F5A70" FontSize="12" DockPanel.Dock="Right"/>
                     </DockPanel>
                     <UniformGrid Grid.Row="1" Columns="4" Margin="4,28,4,18">
-                        <StackPanel Margin="7"><TextBlock Text="🌐" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="Edge" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                        <StackPanel Margin="7"><TextBlock Text="📁" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="סייר הקבצים" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                        <StackPanel Margin="7"><TextBlock Text="⚙" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="הגדרות" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                        <StackPanel Margin="7"><TextBlock Text="🛡" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="אבטחת Windows" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
+                        <StackPanel Margin="7"><TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#248DE3" HorizontalAlignment="Center"/><TextBlock Text="Edge" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
+                        <StackPanel Margin="7"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#E4B74C" HorizontalAlignment="Center"/><TextBlock Text="סייר הקבצים" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
+                        <StackPanel Margin="7"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#52697C" HorizontalAlignment="Center"/><TextBlock Text="הגדרות" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
+                        <StackPanel Margin="7"><TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#3D9BDE" HorizontalAlignment="Center"/><TextBlock Text="אבטחת Windows" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
                     </UniformGrid>
                     <Border Grid.Row="2" Background="#E7EDF3" CornerRadius="9" Padding="12">
                         <DockPanel>
