@@ -429,7 +429,7 @@
                                         </StackPanel>
                                     </Border>
                                     <Ellipse Width="9" Height="9" Canvas.Left="246" Canvas.Top="15"
-                                             Fill="#FFE3A3" Effect="{DynamicResource {x:Static SystemParameters.DropShadowKey}}"/>
+                                             Fill="#FFE3A3"/>
                                     <Ellipse Width="7" Height="7" Canvas.Left="470" Canvas.Top="246"
                                              Fill="#69EADB"/>
                                     <Ellipse Width="7" Height="7" Canvas.Left="21" Canvas.Top="246"
