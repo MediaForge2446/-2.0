@@ -24,7 +24,7 @@ public sealed class SoundService : IDisposable
         ("riser", 2700), ("turbine", 3400)
     ];
 
-    // Premium CC0 assets are downloaded into the published package by GitHub Actions.
+    // Mixkit Free SFX assets are downloaded into the published package by GitHub Actions.
     // If a file is absent, the generated local WAV remains the safe offline fallback.
     private static readonly IReadOnlyDictionary<string, string> PremiumAssets =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
