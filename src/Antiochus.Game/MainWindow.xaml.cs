@@ -161,7 +161,6 @@ public partial class MainWindow : Window
                              RecoveryNodeStatus07, RecoveryNodeStatus08];
         _scenes = [TerminalScene, SecurityScene, CrashScene, PayloadScene, RevealScene, StoryScreen, RecoveryScene];
 
-        StoryLogs.ItemsSource = _logs;
         _timer.Tick += Timer_Tick;
         _voice.SpeechUnavailable += Voice_SpeechUnavailable;
     }
@@ -694,6 +693,9 @@ public partial class MainWindow : Window
         _logs.Add(line);
         while (_logs.Count > 8)
             _logs.RemoveAt(0);
+
+        if (StoryTelemetry is not null)
+            StoryTelemetry.Text = line;
     }
 
     private void BeginRecovery()
