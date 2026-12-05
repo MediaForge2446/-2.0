@@ -583,8 +583,10 @@ public partial class MainWindow : Window
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
 
-        if (index is 2 or 3 or 7)
-            _ = _sound.PlayAsync("pulse", 0.24);
+        // A short sound stinger marks every story-card transition so the shortened
+        // two-minute intro still feels continuous and cinematic.
+        _ = _sound.PlayAsync(index is 2 or 3 or 7 ? "pulse" : "whoosh",
+            index is 2 or 3 or 7 ? 0.24 : 0.16);
 
         if (index is 0 or 1 or 4 or 6 or 7)
             _voice.Speak(cue.Voice);
@@ -767,7 +769,7 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(() =>
         {
             if (StorySubtitle is not null)
-                StorySubtitle.Text = "לא נמצא קול עברי מותקן במחשב זה. הכתוביות ואפקטי הקול ממשיכים.";
+                StorySubtitle.Text = "לא נמצא קול עברי מותקן. פתחו בהגדרות Windows: נגישות > קורא טקסטים > הוסף קולות מדור קודם > הוסף קולות > עברית.";
         });
     }
 
