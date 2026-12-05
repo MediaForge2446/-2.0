@@ -17,6 +17,38 @@ jobs:
         run: dotnet restore ANTIOCHUS-2.0.sln
       - name: Build
         run: dotnet build ANTIOCHUS-2.0.sln -c Release --no-restore
+      - name: Smoke-test Unicode shortcut rename
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'antiochus-shortcut-smoke'
+          New-Item -ItemType Directory -Path $folder -Force | Out-Null
+          $asciiPath = Join-Path $folder 'Antiochus20-Game-Shortcut.tmp.lnk'
+          $hebrewPath = Join-Path $folder 'משחק חנוכה.lnk'
+          $shell = New-Object -ComObject WScript.Shell
+          try {
+            $shortcut = $shell.CreateShortcut($asciiPath)
+            $shortcut.TargetPath = Join-Path $env:WINDIR 'System32\notepad.exe'
+            $shortcut.Arguments = '--launch-game'
+            $shortcut.Save()
+            if (-not (Test-Path -LiteralPath $asciiPath)) {
+              throw 'WScript.Shell did not create the ASCII temporary shortcut.'
+            }
+            Move-Item -LiteralPath $asciiPath -Destination $hebrewPath -Force
+            if (-not (Test-Path -LiteralPath $hebrewPath)) {
+              throw 'The Unicode Hebrew shortcut filename was not preserved.'
+            }
+            $bytes = [System.IO.File]::ReadAllBytes($hebrewPath)
+            if ($bytes.Length -lt 4) { throw 'The shortcut file is empty or invalid.' }
+            Write-Host 'Unicode shortcut rename smoke test passed.'
+          }
+          finally {
+            if ($null -ne $shortcut -and [Runtime.InteropServices.Marshal]::IsComObject($shortcut)) {
+              [Runtime.InteropServices.Marshal]::FinalReleaseComObject($shortcut) | Out-Null
+            }
+            if ([Runtime.InteropServices.Marshal]::IsComObject($shell)) {
+              [Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell) | Out-Null
+            }
+          }
       - name: Publish
         run: dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained false -o artifacts/Antiochus-win-x64
       - uses: actions/upload-artifact@v4
