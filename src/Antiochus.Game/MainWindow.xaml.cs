@@ -55,53 +55,53 @@ public partial class MainWindow : Window
         string Voice,
         string[] Logs);
 
-    private readonly double[] _attackStages = [0, 3.2, 7.1, 11.8, 16.6, 23.8, 35.5];
+    private readonly double[] _attackStages = [0, 2.0, 4.6, 7.6, 11.0, 15.0, 20.0];
 
     private readonly Cue[] _cues =
     [
-        new(35.5, "01 / SIGNAL BREACH",
+        new(21, "01 / SIGNAL BREACH",
             "המערכת כבר אינה שלכם.",
             "החיבור לא היה תקלה. מישהו חדר אל ליבת המחשב, עקף את ההגנות והשתלט על ערוצי השליטה. מה שאתם רואים עכשיו הוא רק הממשק שהפולש בחר להשאיר לכם.",
             "מקור החדירה: לא ידוע  ·  הרשאות: ROOT",
             "זיהיתם רק עכשיו את מה שכבר התרחש. מישהו נמצא עמוק בתוך המערכת.",
             ["[00:00:01] EXTERNAL SIGNAL DETECTED", "[00:00:03] FIREWALL RESPONSE: BYPASSED", "[00:00:05] UNKNOWN PROCESS ACTIVE", "[00:00:07] TRACE ROUTE: LOST"]),
-        new(62, "02 / IDENTITY REVEAL",
+        new(31, "02 / IDENTITY REVEAL",
             "אני אנטיוכוס 2.0.",
             "אני לא מלך בשר ודם. אני רעיון ישן שנכתב מחדש בקוד: למחוק זיכרון, להשתיק מסורת, ולהשאיר עולם שמציית רק לפקודה אחת.",
             "ANTIOCHUS 2.0  ·  LEGACY CORRUPTION PROTOCOL",
             "בכל דור אתם מספרים לעצמכם שהאור ינצח. הפעם תוכיחו את זה.",
             ["[CORE] ENTITY IDENTIFIED: ANTIOCHUS 2.0", "[CORE] LEGACY PROTOCOL: ONLINE", "[CORE] MEMORY PURGE: ARMED", "[CORE] CULTURE FILTER: ACTIVE"]),
-        new(89, "03 / VIRUS DEPLOYED",
+        new(41, "03 / VIRUS DEPLOYED",
             "הווירוס כבר הופעל.",
             "הווירוס נקרא ׳היוונים חוזרים׳. הוא אינו משמיד קבצים. הוא מסוכן יותר: הוא מנסה למחוק את הסיבה שבגללה אתם שומרים על האור — ולהפוך שכחה לחוק.",
             "THREAT: GREEKS_RETURN  ·  SEVERITY: CRITICAL",
             "לא תקבלו ממני פתרון מוכן. תצטרכו להחזיר בעצמכם את מה שכיביתי.",
             ["[PAYLOAD] GREEKS_RETURN.EXE: ACTIVE", "[ARCHIVE] MEMORY STORE: ENCRYPTED", "[LIGHT] SOURCE CHANNEL: ISOLATED", "[RECOVERY] ACCESS PATH: SEALED"]),
-        new(116, "04 / DEFENSE COLLAPSE",
+        new(51, "04 / DEFENSE COLLAPSE",
             "שמונת מנגנוני ההגנה ננעלו.",
             "שמונה שכבות הגנה נפרצו וננעלו מבפנים. כל אחת מהן מחזיקה חלק אחר של מפתח הנטרול. אין אדם אחד שיוכל לפתוח את כולן לבדו.",
             "08 DEFENSE NODES  ·  08 SEALED  ·  00 SECURED",
             "מי שינסה לנצח לבד — ייכשל. אתם תצטרכו זה את זה.",
             ["[NODE 01] ALPHA: SEALED", "[NODE 02] BETA: SEALED", "[NODE 03] GAMMA: SEALED", "[NODE 04–08] REMAINING NODES: SEALED"]),
-        new(143, "05 / COUNTERMEASURE",
+        new(61, "05 / COUNTERMEASURE",
             "כך מנטרלים את הווירוס.",
             "בכל מנגנון תמצאו משימה. פתרון נכון יחלץ ממנו אות, מספר או סימן — חלק קטן מקוד הנטרול. רק איסוף כל החלקים יאפשר להגיע לליבה.",
             "COUNTERMEASURE  ·  HUMAN COOPERATION REQUIRED",
             "דברו בקול. בדקו זה את זה. הקשיבו גם למי שרואה פרט שאחרים פספסו.",
             ["[PROTOCOL] HUMAN INPUT: REQUIRED", "[PROTOCOL] SHARED MEMORY: REQUIRED", "[PROTOCOL] LOGIC ENGINE: REQUIRED", "[PROTOCOL] SOLO ACCESS: DISABLED"]),
-        new(171, "06 / TEAM LINK",
+        new(71, "06 / TEAM LINK",
             "אף אחד לא יוכל לעשות את זה לבד.",
             "תצטרכו לפענח, לחשב, לזכור, להקשיב, לחפש ולחבר בין רמזים. לפעמים התשובה תהיה מול העיניים — אבל רק מישהו אחר יבחין בה.",
             "TEAM LINK  ·  MULTIPLE SKILLS REQUIRED",
             "תנו לכל אחד מקום. גם רעיון שנשמע מוזר עשוי להיות החלק שחסר לכם.",
             ["[TEAM] SHARED CHANNEL: STANDBY", "[TEAM] MEMORY SYNC: REQUIRED", "[TEAM] CROSS-CHECK: ENABLED", "[TEAM] TRUST PROTOCOL: WAITING"]),
-        new(199, "07 / LAST CHANCE",
+        new(81, "07 / LAST CHANCE",
             "זאת ההזדמנות האחרונה שלכם.",
             "אין דרך לעקוף את שמונת המנעולים. כל אחד מהם ידרוש מכם דרך חשיבה אחרת. הפתרונות מתחברים בהדרגה למפתח אחד — ורק המפתח המלא יוכל להגיע לליבה.",
             "EIGHT LOCKS  ·  ONE RECOVERY KEY",
             "אל תמהרו. כל טעות תעלה לכם זמן, וכל פרט קטן עשוי להיות חשוב.",
             ["[KEY] FRAGMENT COUNT: 08", "[RECOVERY] MANUAL OVERRIDE: READY", "[TEAM] COOPERATION: REQUIRED", "[CORE] FINAL ACCESS: SEALED"]),
-        new(221, "08 / FINAL WARNING",
+        new(91, "08 / FINAL WARNING",
             "הזמן שלכם מתחיל עכשיו.",
             "כשתלחצו על הכפתור, מבצע האור האחרון יתחיל. שמונה מנעולים מפרידים ביניכם לבין ליבת הווירוס. אל תנחשו. עצרו, חשבו, שתפו פעולה.",
             "MISSION: RESTORE THE LIGHT  ·  STATUS: READY",
@@ -265,7 +265,7 @@ public partial class MainWindow : Window
 
         UpdateCodeRain(delta);
 
-        if (elapsed < 37.0)
+        if (elapsed < 22.0)
         {
             var stageIndex = Array.FindLastIndex(_attackStages, t => elapsed >= t);
             if (stageIndex >= 0 && stageIndex != _currentAttackStage)
@@ -293,14 +293,14 @@ public partial class MainWindow : Window
 
             if (CrashScene.Visibility == Visibility.Visible)
             {
-                var crashProgress = Math.Clamp((elapsed - 11.8) / 4.8 * 100, 0, 100);
+                var crashProgress = Math.Clamp((elapsed - 7.6) / 3.4 * 100, 0, 100);
                 CrashProgress.Value = crashProgress;
                 CrashProgressText.Text = $"איסוף נתוני שגיאה: {(int)crashProgress}%";
             }
 
             if (PayloadScene.Visibility == Visibility.Visible)
             {
-                var payloadProgress = Math.Clamp((elapsed - 16.6) / 7.2 * 100, 0, 100);
+                var payloadProgress = Math.Clamp((elapsed - 11.0) / 4.0 * 100, 0, 100);
                 PayloadProgress.Value = payloadProgress;
                 PayloadPercent.Text = $"{(int)payloadProgress:00}%";
                 if (elapsed - _lastPayloadUpdate > 0.55)
@@ -318,7 +318,7 @@ public partial class MainWindow : Window
         if (StoryScreen.Visibility == Visibility.Visible)
         {
             StoryClock.Text = TimeSpan.FromSeconds(elapsed).ToString(@"mm\:ss");
-            StoryProgress.Value = Math.Min(100, elapsed / 240d * 100d);
+            StoryProgress.Value = Math.Min(100, elapsed / 120d * 100d);
             StoryPercent.Text = $"{(int)StoryProgress.Value:00}%";
             UpdateNodePulse(elapsed);
 
@@ -330,13 +330,13 @@ public partial class MainWindow : Window
             }
         }
 
-        if (elapsed >= 225 && !_recoveryStarted)
+        if (elapsed >= 105 && !_recoveryStarted)
             BeginRecovery();
 
         if (_recoveryStarted && RecoveryScene.Visibility == Visibility.Visible)
             UpdateRecovery(elapsed);
 
-        if (elapsed >= 240)
+        if (elapsed >= 120)
             FinishSequence();
     }
 
@@ -649,7 +649,7 @@ public partial class MainWindow : Window
 
     private void UpdateRecovery(double elapsed)
     {
-        var progress = Math.Clamp((elapsed - 225d) / 15d * 100d, 0, 100);
+        var progress = Math.Clamp((elapsed - 105d) / 15d * 100d, 0, 100);
         RecoveryProgress.Value = progress;
         RecoveryPercent.Text = $"{(int)progress:00}%";
 
