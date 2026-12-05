@@ -2,11 +2,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="משחק חנוכה — מוכן"
-    Width="680" Height="500"
+    Width="680" Height="560"
     WindowStartupLocation="CenterScreen"
     WindowStyle="None" ResizeMode="NoResize"
     AllowsTransparency="True" Background="Transparent"
-    KeyDown="Window_KeyDown">
+    KeyDown="Window_KeyDown"
+    Loaded="Window_Loaded">
     <Grid>
         <Grid.Background>
             <RadialGradientBrush Center="0.5,0.35" GradientOrigin="0.5,0.35" RadiusX="0.95" RadiusY="0.95">
@@ -75,6 +76,22 @@
                                FontSize="14" Foreground="#8EA6BB" HorizontalAlignment="Center"
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="500"
                                LineHeight="24" Margin="0,14,0,0"/>
+                    <Border Margin="0,18,0,0" Padding="13,11" CornerRadius="10"
+                            Background="#182A3A" BorderBrush="#40566A" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock x:Name="VoiceStatus"
+                                       Text="בודק זמינות של קריינות עברית..."
+                                       Foreground="#D4E4EF" FontSize="13"
+                                       TextAlignment="Center" TextWrapping="Wrap"/>
+                            <Button x:Name="InstallVoiceButton"
+                                    Content="פתח הגדרות להתקנת קול עברי"
+                                    Click="InstallVoice_Click"
+                                    HorizontalAlignment="Center" Margin="0,9,0,0"
+                                    Padding="15,7" Background="#263E54"
+                                    Foreground="#F1D39B" BorderBrush="#647F98"
+                                    BorderThickness="1" Cursor="Hand"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <Button Grid.Row="2" Content="הצג את שולחן העבודה"
