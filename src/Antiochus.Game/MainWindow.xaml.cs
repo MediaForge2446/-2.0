@@ -806,7 +806,6 @@ public partial class MainWindow : Window
         StartPanel.Opacity = 0;
         StartPanel.Visibility = Visibility.Collapsed;
         SafeExit.Visibility = Visibility.Collapsed;
-        FakeStartMenu.Visibility = Visibility.Collapsed;
         Takeover.Visibility = Visibility.Collapsed;
         Desktop.Visibility = Visibility.Visible;
 
@@ -829,7 +828,6 @@ public partial class MainWindow : Window
         CrashProgress.Value = 0;
         PayloadProgress.Value = 0;
         UpdateNodeState(false);
-        _desktopClockTimer.Start();
     }
 
     private void Resume_Click(object sender, RoutedEventArgs e) =>
