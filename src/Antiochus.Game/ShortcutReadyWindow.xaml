@@ -84,7 +84,7 @@
                                        Foreground="#D4E4EF" FontSize="13"
                                        TextAlignment="Center" TextWrapping="Wrap"/>
                             <Button x:Name="InstallVoiceButton"
-                                    Content="פתח הגדרות להתקנת קול עברי"
+                                    Content="פתח הגדרות / בדוק שוב"
                                     Click="InstallVoice_Click"
                                     HorizontalAlignment="Center" Margin="0,9,0,0"
                                     Padding="15,7" Background="#263E54"
