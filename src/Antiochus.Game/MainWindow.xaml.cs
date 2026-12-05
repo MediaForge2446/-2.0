@@ -568,8 +568,7 @@ public partial class MainWindow : Window
                 TranslateTransform.YProperty,
                 new DoubleAnimation(-120, height + 120, TimeSpan.FromSeconds(7.2))
                 {
-                    RepeatBehavior = RepeatBehavior.Forever,
-                    EasingFunction = new LinearEase()
+                    RepeatBehavior = RepeatBehavior.Forever
                 });
         }
     }
@@ -817,10 +816,9 @@ public partial class MainWindow : Window
 
         rotation.BeginAnimation(
             RotateTransform.AngleProperty,
-            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(Math.Abs(seconds)))
+            new DoubleAnimation(0, seconds < 0 ? -360 : 360, TimeSpan.FromSeconds(Math.Abs(seconds)))
             {
-                RepeatBehavior = RepeatBehavior.Forever,
-                EasingFunction = new LinearEase()
+                RepeatBehavior = RepeatBehavior.Forever
             });
     }
 
