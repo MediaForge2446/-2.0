@@ -7,7 +7,7 @@
     WindowStyle="None" ResizeMode="NoResize"
     AllowsTransparency="True" Background="Transparent"
     KeyDown="Window_KeyDown">
-    <Grid Background="#030711">
+    <Grid>
         <Grid.Background>
             <RadialGradientBrush Center="0.5,0.35" GradientOrigin="0.5,0.35" RadiusX="0.95" RadiusY="0.95">
                 <GradientStop Color="#1B3450" Offset="0"/>
