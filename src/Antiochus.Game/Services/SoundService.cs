@@ -29,18 +29,22 @@ public sealed class SoundService : IDisposable
     private static readonly IReadOnlyDictionary<string, string> PremiumAssets =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["ambience"] = "horror-drone-78.mp3",
-            ["whoosh"] = "transition-whoosh-81.mp3",
-            ["impact"] = "transition-braam-40.mp3",
-            ["crash"] = "transition-braam-65.mp3",
-            ["explosion"] = "transition-whoosh-79.mp3",
-            ["reveal"] = "transition-braam-72.mp3",
-            ["glitch"] = "downlifter-05.mp3",
-            ["restore"] = "downlifter-08.mp3",
-            ["restoreTick"] = "transition-whoosh-83.mp3",
-            ["success"] = "logo-reveal-01.mp3",
-            ["riser"] = "transition-riser-36.mp3",
-            ["turbine"] = "downlifter-10.mp3"
+            ["whoosh"] = "mixkit-whoosh-big.mp3",
+            ["static"] = "mixkit-glitch-static.mp3",
+            ["impact"] = "mixkit-impact-deep-whoosh.mp3",
+            ["crash"] = "mixkit-impact-epic-trailer.mp3",
+            ["explosion"] = "mixkit-impact-movie-intro.mp3",
+            ["reveal"] = "mixkit-riser-drama.mp3",
+            ["glitch"] = "mixkit-glitch-virtual.mp3",
+            ["pulse"] = "mixkit-sweep-digital.mp3",
+            ["restore"] = "mixkit-power-up-electronic.mp3",
+            ["restoreTick"] = "mixkit-ui-confirm-bleep.mp3",
+            ["heartbeat"] = "mixkit-heartbeat-single.mp3",
+            ["success"] = "mixkit-shimmer-sparkle.mp3",
+            ["final"] = "mixkit-ui-success.mp3",
+            ["confirm"] = "mixkit-ui-confirm-tone.mp3",
+            ["riser"] = "mixkit-riser-synth.mp3",
+            ["turbine"] = "mixkit-power-up-static.mp3"
         };
 
     public SoundService()
