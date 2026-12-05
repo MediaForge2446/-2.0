@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly TextBlock[] _recoveryStatuses;
     private readonly FrameworkElement[] _scenes;
     private readonly List<CodeColumn> _codeColumns = [];
+    private readonly List<RecoveryParticle> _recoveryParticles = [];
 
     private DateTime _started;
     private double _lastFrameElapsed;
@@ -44,6 +45,15 @@ public partial class MainWindow : Window
         public TextBlock Element { get; } = element;
         public double Y { get; set; } = y;
         public double Speed { get; } = speed;
+    }
+
+    private sealed class RecoveryParticle(Ellipse element, double x, double y, double speed)
+    {
+        public Ellipse Element { get; } = element;
+        public double X { get; set; } = x;
+        public double Y { get; set; } = y;
+        public double Speed { get; } = speed;
+        public double Phase { get; set; }
     }
 
     private sealed record Cue(
@@ -157,6 +167,7 @@ public partial class MainWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         SetupCodeRain();
+        SetupCinematicOverlays();
         BeginTakeover();
     }
 
@@ -250,7 +261,7 @@ public partial class MainWindow : Window
         CodeRainCanvas.Opacity = 0.48;
         _timer.Start();
 
-        _ = _sound.PlayAsync("ambience", 0.22, loop: true);
+        _ = _sound.PlayAsync("ambience", 0.46, loop: true);
         ShowAttackStage(0);
     }
 
@@ -277,13 +288,13 @@ public partial class MainWindow : Window
                 UpdateTerminalData();
             }
 
-            if (elapsed - _lastGlitchAt > 1.6 && elapsed > 0.8)
+            if (elapsed - _lastGlitchAt > 0.82 && elapsed > 0.55)
             {
                 _lastGlitchAt = elapsed;
-                if (_random.NextDouble() > 0.28)
+                if (_random.NextDouble() > 0.16)
                 {
                     TriggerGlitch();
-                    if (elapsed - _lastGlitchSoundAt > 3.1)
+                    if (elapsed - _lastGlitchSoundAt > 2.25)
                     {
                         _lastGlitchSoundAt = elapsed;
                         _ = _sound.PlayAsync("glitch", 0.20);
@@ -334,7 +345,7 @@ public partial class MainWindow : Window
             BeginRecovery();
 
         if (_recoveryStarted && RecoveryScene.Visibility == Visibility.Visible)
-            UpdateRecovery(elapsed);
+            UpdateRecovery(elapsed, delta);
 
         if (elapsed >= 120)
             FinishSequence();
@@ -353,8 +364,9 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "INITIALIZING SECURE CHANNEL...";
                 TerminalTextB.Text = "WAITING FOR REMOTE RESPONSE...";
                 ShowOnly(TerminalScene);
-                _ = _sound.PlayAsync("whoosh", 0.85);
-                _ = _sound.PlayAsync("static", 0.28);
+                _ = _sound.PlayAsync("riser", 0.52);
+                _ = _sound.PlayAsync("whoosh", 0.82);
+                _ = _sound.PlayAsync("static", 0.34);
                 TriggerFlash(0.45);
                 TriggerGlitch();
                 break;
@@ -379,8 +391,9 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "FIREWALL: DISABLED\nADMIN TOKEN: CAPTURED\nSESSION OWNER: UNKNOWN\nMEMORY MAP: UNLOCKED";
                 TerminalTextB.Text = "TRACE 0x00A1 -> 0xFF92\nKEY EXCHANGE: ACCEPTED\nROOT SHELL: ACTIVE\nRECOVERY: DENIED";
                 ShowOnly(TerminalScene);
-                _ = _sound.PlayAsync("impact", 0.90);
-                _ = _sound.PlayAsync("static", 0.24);
+                _ = _sound.PlayAsync("turbine", 0.48);
+                _ = _sound.PlayAsync("impact", 0.94);
+                _ = _sound.PlayAsync("static", 0.32);
                 TriggerFlash(0.85);
                 TriggerShake(3);
                 TriggerGlitch();
@@ -389,8 +402,9 @@ public partial class MainWindow : Window
             case 3:
                 CodeRainCanvas.Opacity = 0.045;
                 ShowOnly(CrashScene);
-                _ = _sound.PlayAsync("crash", 0.88);
-                _ = _sound.PlayAsync("static", 0.42);
+                _ = _sound.PlayAsync("crash", 0.96);
+                _ = _sound.PlayAsync("glitch", 0.38);
+                _ = _sound.PlayAsync("static", 0.50);
                 TriggerFlash(0.9);
                 TriggerShake(5);
                 TriggerGlitch();
@@ -403,7 +417,8 @@ public partial class MainWindow : Window
                 PayloadPercent.Text = "00%";
                 ShowOnly(PayloadScene);
                 _ = _sound.PlayAsync("explosion", 1.0);
-                _ = _sound.PlayAsync("siren", 0.25);
+                _ = _sound.PlayAsync("impact", 0.52);
+                _ = _sound.PlayAsync("siren", 0.30);
                 TriggerFlash(1.0);
                 TriggerShake(6);
                 TriggerGlitch();
@@ -413,8 +428,9 @@ public partial class MainWindow : Window
                 CodeRainCanvas.Opacity = 0.17;
                 RevealTitle.Text = "ANTIOCHUS 2.0";
                 ShowOnly(RevealScene);
-                _ = _sound.PlayAsync("reveal", 0.92);
-                TriggerFlash(0.68);
+                _ = _sound.PlayAsync("riser", 0.62);
+                _ = _sound.PlayAsync("reveal", 0.98);
+                TriggerFlash(0.72);
                 TriggerShake(2);
                 TriggerGlitch();
                 _voice.Speak("אני אנטיוכוס שתיים נקודה אפס. היוונים חוזרים.");
@@ -423,7 +439,7 @@ public partial class MainWindow : Window
             case 6:
                 CodeRainCanvas.Opacity = 0.13;
                 ShowOnly(StoryScreen);
-                _sound.SetVolume("ambience", 0.12);
+                _sound.SetVolume("ambience", 0.29);
                 _ = _sound.PlayAsync("pulse", 0.30);
                 TriggerGlitch();
                 break;
@@ -505,18 +521,77 @@ public partial class MainWindow : Window
         ]);
     }
 
+    private void SetupCinematicOverlays()
+    {
+        CrtOverlay.Children.Clear();
+
+        var width = Math.Max(ActualWidth, 1280);
+        var height = Math.Max(ActualHeight, 720);
+
+        // Fine horizontal scan lines create a restrained CRT/screen-capture texture.
+        for (var y = 0d; y < height; y += 4)
+        {
+            var line = new Border
+            {
+                Width = width,
+                Height = 1,
+                Background = new SolidColorBrush(Color.FromArgb(17, 0, 0, 0)),
+                IsHitTestVisible = false
+            };
+            Canvas.SetLeft(line, 0);
+            Canvas.SetTop(line, y);
+            CrtOverlay.Children.Add(line);
+        }
+
+        var sweep = new Border
+        {
+            Width = width,
+            Height = 110,
+            IsHitTestVisible = false,
+            Opacity = 0.16,
+            Background = new LinearGradientBrush(
+                new GradientStopCollection
+                {
+                    new(Color.FromArgb(0, 67, 224, 202), 0),
+                    new(Color.FromArgb(18, 94, 236, 222), 0.48),
+                    new(Color.FromArgb(0, 67, 224, 202), 1)
+                },
+                new Point(0, 0),
+                new Point(0, 1)),
+            RenderTransform = new TranslateTransform(0, -120)
+        };
+        CrtOverlay.Children.Add(sweep);
+
+        if (sweep.RenderTransform is TranslateTransform transform)
+        {
+            transform.BeginAnimation(
+                TranslateTransform.YProperty,
+                new DoubleAnimation(-120, height + 120, TimeSpan.FromSeconds(7.2))
+                {
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    EasingFunction = new LinearEase()
+                });
+        }
+    }
+
     private void TriggerGlitch()
     {
         if (GlitchCanvas.ActualWidth < 100 || GlitchCanvas.ActualHeight < 100)
             return;
 
-        var colors = new[] { Color.FromArgb(190, 255, 47, 78), Color.FromArgb(165, 57, 222, 236), Color.FromArgb(135, 245, 248, 255) };
-        var count = _random.Next(4, 10);
+        var colors = new[]
+        {
+            Color.FromArgb(215, 255, 34, 76),
+            Color.FromArgb(195, 30, 229, 236),
+            Color.FromArgb(150, 245, 248, 255),
+            Color.FromArgb(130, 255, 190, 80)
+        };
+        var count = _random.Next(12, 24);
 
         for (var i = 0; i < count; i++)
         {
-            var width = _random.NextDouble() * GlitchCanvas.ActualWidth * 0.82 + 80;
-            var height = _random.Next(2, 14);
+            var width = _random.NextDouble() * GlitchCanvas.ActualWidth * 0.88 + 50;
+            var height = _random.Next(2, 19);
             var band = new Border
             {
                 Width = width,
@@ -524,15 +599,22 @@ public partial class MainWindow : Window
                 Background = new SolidColorBrush(colors[_random.Next(colors.Length)]),
                 Opacity = 0.82,
                 IsHitTestVisible = false,
-                RenderTransform = new TranslateTransform(_random.Next(-36, 36), 0)
+                RenderTransform = new TranslateTransform(_random.Next(-90, 90), 0)
             };
             GlitchCanvas.Children.Add(band);
             Canvas.SetLeft(band, _random.NextDouble() * Math.Max(1, GlitchCanvas.ActualWidth - width));
             Canvas.SetTop(band, _random.NextDouble() * Math.Max(1, GlitchCanvas.ActualHeight));
 
-            var fade = new DoubleAnimation(0.82, 0, TimeSpan.FromMilliseconds(_random.Next(90, 240)));
+            var fade = new DoubleAnimation(0.90, 0, TimeSpan.FromMilliseconds(_random.Next(65, 205)));
             fade.Completed += (_, _) => GlitchCanvas.Children.Remove(band);
             band.BeginAnimation(OpacityProperty, fade);
+
+            if (i % 5 == 0 && band.RenderTransform is TranslateTransform shift)
+            {
+                shift.BeginAnimation(TranslateTransform.XProperty,
+                    new DoubleAnimation(_random.Next(-120, 120), _random.Next(-70, 70),
+                        TimeSpan.FromMilliseconds(_random.Next(70, 150))));
+            }
         }
     }
 
@@ -583,10 +665,11 @@ public partial class MainWindow : Window
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
 
-        // A short sound stinger marks every story-card transition so the shortened
-        // two-minute intro still feels continuous and cinematic.
+        // Layer a fast transition with a rising cue at major story beats.
         _ = _sound.PlayAsync(index is 2 or 3 or 7 ? "pulse" : "whoosh",
-            index is 2 or 3 or 7 ? 0.24 : 0.16);
+            index is 2 or 3 or 7 ? 0.24 : 0.22);
+        if (index is 1 or 3 or 6)
+            _ = _sound.PlayAsync("riser", 0.24);
 
         if (index is 0 or 1 or 4 or 6 or 7)
             _voice.Speak(cue.Voice);
@@ -634,28 +717,207 @@ public partial class MainWindow : Window
             return;
 
         _recoveryStarted = true;
-        _lastRecoveryNodeCount = -1;
+        _lastRecoveryNodeCount = 0;
         ShowOnly(RecoveryScene);
-        RecoveryHeadline.Text = "המערכת מנסה להתעורר.";
-        RecoveryNarrative.Text = "אנטיוכוס ניתק את שמונת המנגנונים. עכשיו הם חוזרים אחד־אחד. אל תסירו את העיניים מהמסך.";
+        RecoveryHeadline.Text = "משיבים את האור למערכת.";
+        RecoveryNarrative.Text = "החדירה נבלמה. עכשיו מתחיל שחזור אמיתי: שמונה מערכות ליבה מתחברות מחדש, אחת אחרי השנייה.";
         RecoveryStatus.Text = "נוצר קשר עם ליבת השחזור...";
-        RecoveryLog.Text = "[RESTORE] CORE HANDSHAKE ACCEPTED  /  BEGIN SEQUENCE";
-        CodeRainCanvas.Opacity = 0.07;
+        RecoveryLog.Text = "[RESTORE] CORE HANDSHAKE ACCEPTED  /  ENERGY ROUTE OPEN";
+        RecoveryPercent.Text = "00%";
+        RecoveryCorePercent.Text = "00%";
+        RecoveryStageCount.Text = "00 / 08";
+        RecoveryCurrentSector.Text = "AWAITING CORE LINK";
+        CodeRainCanvas.Opacity = 0.035;
+        CrtOverlay.Opacity = 0.18;
+        CinematicVignette.Opacity = 0.42;
 
+        for (var i = 0; i < _recoveryTiles.Length; i++)
+        {
+            _recoveryStatuses[i].Text = "LOCKED";
+            _recoveryStatuses[i].Foreground = new SolidColorBrush(Color.FromRgb(255, 116, 135));
+            _recoveryTiles[i].Background = new SolidColorBrush(Color.FromArgb(155, 11, 29, 42));
+            _recoveryTiles[i].BorderBrush = new SolidColorBrush(Color.FromRgb(60, 104, 117));
+            _recoveryTiles[i].Opacity = 0.72;
+            _recoveryTiles[i].RenderTransformOrigin = new Point(0.5, 0.5);
+            _recoveryTiles[i].RenderTransform = new ScaleTransform(1, 1);
+            _recoveryTiles[i].Effect = null;
+        }
+
+        StartRecoveryVisuals();
         _sound.Stop("ambience");
-        _ = _sound.PlayAsync("restore", 0.86);
-        _ = _sound.PlayAsync("heartbeat", 0.48, loop: true);
-        _voice.Speak("פרוטוקול שחזור הופעל. שמונת מנגנוני ההגנה חוזרים לפעולה. עוד רגע אחד, והאור חוזר.");
-        TriggerFlash(0.22);
+        _ = _sound.PlayAsync("riser", 0.76);
+        _ = _sound.PlayAsync("restore", 0.88);
+        _ = _sound.PlayAsync("heartbeat", 0.38, loop: true);
+        _voice.Speak("פרוטוקול שחזור הופעל. המערכות חוזרות לחיים בזו אחר זו. הישארו מרוכזים — הליבה עדיין לא יציבה.");
+        TriggerFlash(0.34);
     }
 
-    private void UpdateRecovery(double elapsed)
+    private void StartRecoveryVisuals()
+    {
+        RecoveryParticlesCanvas.Children.Clear();
+        _recoveryParticles.Clear();
+
+        StartOrbit(RecoveryOuterRing, 48);
+        StartOrbit(RecoveryMiddleRing, -31);
+        StartOrbit(RecoveryInnerRing, 22);
+
+        var haloPulse = new DoubleAnimation(0.48, 0.95, TimeSpan.FromSeconds(1.35))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        RecoveryCoreHalo.BeginAnimation(OpacityProperty, haloPulse);
+
+        var coreScale = new DoubleAnimation(0.975, 1.035, TimeSpan.FromSeconds(1.65))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        if (RecoveryCorePulseRing.RenderTransform is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, coreScale);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, coreScale);
+        }
+
+        var width = Math.Max(RecoveryParticlesCanvas.ActualWidth, ActualWidth);
+        var height = Math.Max(RecoveryParticlesCanvas.ActualHeight, ActualHeight);
+        for (var i = 0; i < 115; i++)
+        {
+            var cyan = i % 3 != 0;
+            var dot = new Ellipse
+            {
+                Width = _random.Next(2, 6),
+                Height = _random.Next(2, 6),
+                Fill = new SolidColorBrush(cyan
+                    ? Color.FromArgb(220, 103, 236, 216)
+                    : Color.FromArgb(220, 255, 205, 126)),
+                Opacity = 0.16 + _random.NextDouble() * 0.52,
+                IsHitTestVisible = false
+            };
+
+            var x = _random.NextDouble() * width;
+            var y = _random.NextDouble() * height;
+            var particle = new RecoveryParticle(dot, x, y, 24 + _random.NextDouble() * 70)
+            {
+                Phase = _random.NextDouble() * Math.PI * 2
+            };
+            _recoveryParticles.Add(particle);
+            RecoveryParticlesCanvas.Children.Add(dot);
+            Canvas.SetLeft(dot, x);
+            Canvas.SetTop(dot, y);
+        }
+    }
+
+    private static void StartOrbit(FrameworkElement element, double seconds)
+    {
+        if (element.RenderTransform is not RotateTransform rotation)
+            return;
+
+        rotation.BeginAnimation(
+            RotateTransform.AngleProperty,
+            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(Math.Abs(seconds)))
+            {
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new LinearEase()
+            });
+    }
+
+    private void UpdateRecoveryParticles(double deltaSeconds, double elapsed)
+    {
+        if (_recoveryParticles.Count == 0)
+            return;
+
+        var width = Math.Max(RecoveryParticlesCanvas.ActualWidth, ActualWidth);
+        var height = Math.Max(RecoveryParticlesCanvas.ActualHeight, ActualHeight);
+        var centerX = width * 0.39;
+        var centerY = height * 0.55;
+        var energy = 0.5 + RecoveryProgress.Value / 100d * 1.8;
+
+        foreach (var particle in _recoveryParticles)
+        {
+            var dx = centerX - particle.X;
+            var dy = centerY - particle.Y;
+            var distance = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+            particle.X += (dx / distance * particle.Speed * energy) * deltaSeconds;
+            particle.Y += (dy / distance * particle.Speed * energy) * deltaSeconds;
+
+            if (distance < 95 || particle.X < -12 || particle.Y < -12 ||
+                particle.X > width + 12 || particle.Y > height + 12)
+            {
+                var edge = _random.Next(4);
+                particle.X = edge switch
+                {
+                    0 => -8,
+                    1 => width + 8,
+                    _ => _random.NextDouble() * width
+                };
+                particle.Y = edge switch
+                {
+                    2 => -8,
+                    3 => height + 8,
+                    _ => _random.NextDouble() * height
+                };
+            }
+
+            particle.Phase += deltaSeconds * (1.8 + particle.Speed * 0.025);
+            particle.Element.Opacity = 0.17 + (Math.Sin(particle.Phase + elapsed) + 1) * 0.27;
+            Canvas.SetLeft(particle.Element, particle.X);
+            Canvas.SetTop(particle.Element, particle.Y);
+        }
+    }
+
+    private void PulseRecoveryNode(int index)
+    {
+        if (index < 0 || index >= _recoveryTiles.Length)
+            return;
+
+        var tile = _recoveryTiles[index];
+        tile.RenderTransformOrigin = new Point(0.5, 0.5);
+        var scale = new ScaleTransform(1, 1);
+        tile.RenderTransform = scale;
+
+        var bounce = new DoubleAnimation(1.14, 1, TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut }
+        };
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, bounce);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, bounce);
+
+        var glow = new DropShadowEffect
+        {
+            Color = Color.FromRgb(93, 255, 208),
+            BlurRadius = 34,
+            ShadowDepth = 0,
+            Opacity = 0.86
+        };
+        tile.Effect = glow;
+        glow.BeginAnimation(DropShadowEffect.BlurRadiusProperty,
+            new DoubleAnimation(34, 11, TimeSpan.FromMilliseconds(650)));
+        glow.BeginAnimation(DropShadowEffect.OpacityProperty,
+            new DoubleAnimation(0.86, 0.18, TimeSpan.FromMilliseconds(750)));
+    }
+
+    private void UpdateRecovery(double elapsed, double deltaSeconds)
     {
         var progress = Math.Clamp((elapsed - 105d) / 15d * 100d, 0, 100);
         RecoveryProgress.Value = progress;
         RecoveryPercent.Text = $"{(int)progress:00}%";
+        RecoveryCorePercent.Text = $"{(int)progress:00}%";
+        UpdateRecoveryParticles(deltaSeconds, elapsed);
 
         var restoredCount = Math.Clamp((int)Math.Floor(progress / 12.5), 0, 8);
+        RecoveryStageCount.Text = $"{restoredCount:00} / 08";
+        var sectorNames = new[]
+        {
+            "MEMORY ARCHIVE", "LOGIC ENGINE", "HISTORY ARCHIVE", "PATTERN MATRIX",
+            "AUDIO CHANNEL", "TEAM LINK", "LIGHT SOURCE", "ANTIOCHUS CORE"
+        };
+        RecoveryCurrentSector.Text = restoredCount >= 8
+            ? "ANTIOCHUS ISOLATED"
+            : $"RECONNECTING  /  {sectorNames[restoredCount]}";
+
         if (restoredCount == _lastRecoveryNodeCount)
             return;
 
@@ -667,61 +929,69 @@ public partial class MainWindow : Window
             var restored = i < restoredCount;
             var restoring = i == restoredCount && restoredCount < 8;
 
-            _recoveryStatuses[i].Text = restored ? "ONLINE" : restoring ? "RESTORING..." : "LOCKED";
+            _recoveryStatuses[i].Text = restored ? "ONLINE  /  VERIFIED" : restoring ? "RECONNECTING..." : "LOCKED";
             _recoveryStatuses[i].Foreground = restored
-                ? new SolidColorBrush(Color.FromRgb(105, 243, 193))
+                ? new SolidColorBrush(Color.FromRgb(130, 255, 216))
                 : restoring
-                    ? new SolidColorBrush(Color.FromRgb(255, 211, 125))
+                    ? new SolidColorBrush(Color.FromRgb(255, 216, 137))
                     : new SolidColorBrush(Color.FromRgb(255, 116, 135));
 
             _recoveryTiles[i].Background = restored
-                ? new SolidColorBrush(Color.FromArgb(58, 31, 194, 143))
+                ? new SolidColorBrush(Color.FromArgb(155, 18, 76, 67))
                 : restoring
-                    ? new SolidColorBrush(Color.FromArgb(45, 224, 160, 63))
-                    : new SolidColorBrush(Color.FromArgb(38, 200, 55, 81));
+                    ? new SolidColorBrush(Color.FromArgb(165, 89, 63, 30))
+                    : new SolidColorBrush(Color.FromArgb(155, 11, 29, 42));
 
             _recoveryTiles[i].BorderBrush = restored
-                ? new SolidColorBrush(Color.FromRgb(61, 156, 130))
+                ? new SolidColorBrush(Color.FromRgb(85, 224, 184))
                 : restoring
-                    ? new SolidColorBrush(Color.FromRgb(149, 113, 61))
-                    : new SolidColorBrush(Color.FromRgb(113, 57, 71));
+                    ? new SolidColorBrush(Color.FromRgb(204, 160, 83))
+                    : new SolidColorBrush(Color.FromRgb(60, 104, 117));
 
-            _recoveryTiles[i].Opacity = restored ? 1.0 : restoring ? 0.96 : 0.68;
+            _recoveryTiles[i].Opacity = restored ? 1.0 : restoring ? 1.0 : 0.68;
         }
 
         if (restoredCount > previousCount)
         {
-            _ = _sound.PlayAsync("restoreTick", 0.46);
+            var activatedIndex = restoredCount - 1;
+            if (activatedIndex >= 0)
+                PulseRecoveryNode(activatedIndex);
+
+            _ = _sound.PlayAsync("restoreTick", 0.70);
+            _ = _sound.PlayAsync("pulse", 0.18);
+            if (restoredCount == 8)
+                _ = _sound.PlayAsync("success", 0.86);
+
             RecoveryLog.Text = restoredCount switch
             {
-                1 => "[RESTORE] MEMORY ARCHIVE RECONNECTED",
-                2 => "[RESTORE] LOGIC ENGINE RECONNECTED",
-                3 => "[RESTORE] HISTORY ARCHIVE RECONNECTED",
-                4 => "[RESTORE] PATTERN RECOGNITION ONLINE",
-                5 => "[RESTORE] AUDIO CHANNEL RESTORED",
-                6 => "[RESTORE] TEAM LINK ESTABLISHED",
-                7 => "[RESTORE] LIGHT SOURCE RECONNECTED",
-                _ => "[RESTORE] ANTIOCHUS CORE ISOLATED  /  ALL DEFENSES ONLINE"
+                1 => "[RESTORE] MEMORY ARCHIVE RECONNECTED  /  CHECKSUM OK",
+                2 => "[RESTORE] LOGIC ENGINE RECONNECTED  /  INTEGRITY OK",
+                3 => "[RESTORE] HISTORY ARCHIVE RECONNECTED  /  INDEX OK",
+                4 => "[RESTORE] PATTERN MATRIX ONLINE  /  SIGNAL CLEAN",
+                5 => "[RESTORE] AUDIO CHANNEL RESTORED  /  CLOCK SYNC OK",
+                6 => "[RESTORE] TEAM LINK ESTABLISHED  /  ALL USERS SYNCED",
+                7 => "[RESTORE] LIGHT SOURCE RECONNECTED  /  OUTPUT STABLE",
+                _ => "[RESTORE] ANTIOCHUS CORE ISOLATED  /  ALL DEFENSES VERIFIED"
             };
         }
 
         RecoveryStatus.Text = restoredCount switch
         {
-            0 => "מתבצע שחזור של ארכיון הזיכרון...",
-            1 => "הזיכרון חוזר. מחברים את מנוע הלוגיקה...",
+            0 => "מתבצע שחזור של ארכיון הזיכרון. מאמתים את שלמות הנתונים...",
+            1 => "ארכיון הזיכרון חזר. מחברים את מנוע הלוגיקה...",
             2 => "מנוע הלוגיקה פעיל. משחזרים את ארכיון ההיסטוריה...",
-            3 => "ההיסטוריה חזרה. המערכת מזהה מחדש דפוסים...",
-            4 => "הזיהוי חזר. מחברים את ערוץ השמע...",
-            5 => "ערוץ השמע חזר. מסנכרנים את הקבוצה...",
-            6 => "הקבוצה מחוברת. מחזירים את מקור האור...",
-            7 => "האור חזר. מבצעים בידוד סופי של אנטיוכוס...",
-            _ => "כל שמונת מנגנוני ההגנה חזרו לפעולה."
+            3 => "ההיסטוריה חזרה. מזהים מחדש את תבניות ההגנה...",
+            4 => "מטריצת התבניות פעילה. מחזירים את ערוץ השמע...",
+            5 => "ערוץ השמע חזר. מסנכרנים את חיבור הצוות...",
+            6 => "כל חברי הצוות מחוברים. מחזירים את מקור האור...",
+            7 => "האור חזר. מבודדים את ליבת אנטיוכוס...",
+            _ => "כל שמונת מנגנוני ההגנה חזרו. הליבה מבודדת."
         };
 
         if (restoredCount == 8)
         {
-            RecoveryHeadline.Text = "האור חוזר למערכת.";
-            RecoveryNarrative.Text = "שמונת המנגנונים חזרו לפעולה. אנטיוכוס מבודד. עכשיו הכול תלוי בצוות שלכם.";
+            RecoveryHeadline.Text = "האור חוזר. אנטיוכוס מבודד.";
+            RecoveryNarrative.Text = "שמונת מנגנוני ההגנה שוחזרו ואומתו. כל הערוצים פעילים. הליבה הזרה נותקה מהמערכת.";
         }
     }
 
@@ -736,13 +1006,17 @@ public partial class MainWindow : Window
 
         RecoveryProgress.Value = 100;
         RecoveryPercent.Text = "100%";
+        RecoveryCorePercent.Text = "100%";
+        RecoveryStageCount.Text = "08 / 08";
+        RecoveryCurrentSector.Text = "ANTIOCHUS ISOLATED";
         RecoveryHeadline.Text = "המערכת חזרה לחיים.";
         RecoveryNarrative.Text = "כל שמונת מנגנוני ההגנה משוחזרים. אנטיוכוס מבודד. מבצע האור האחרון מוכן להתחיל.";
         RecoveryStatus.Text = "ALL 8 DEFENSE NODES ONLINE  /  ANTIOCHUS ISOLATED";
         RecoveryLog.Text = "[SYSTEM] RESTORE COMPLETE  /  AWAITING HUMAN COMMAND";
         _voice.Speak("המערכת חזרה לחיים. אנטיוכוס מבודד. מבצע האור האחרון מוכן להתחיל.");
         _sound.Stop("heartbeat");
-        _ = _sound.PlayAsync("success", 0.92);
+        _ = _sound.PlayAsync("success", 1.0);
+        TriggerFlash(0.45);
 
         StartPanel.Visibility = Visibility.Visible;
         StartPanel.BeginAnimation(OpacityProperty,
@@ -771,6 +1045,19 @@ public partial class MainWindow : Window
             if (StorySubtitle is not null)
                 StorySubtitle.Text = "לא נמצא קול עברי מותקן. פתחו בהגדרות Windows: נגישות > קורא טקסטים > הוסף קולות מדור קודם > הוסף קולות > עברית.";
         });
+    }
+
+    private void StopRecoveryVisuals()
+    {
+        RecoveryOuterRing.BeginAnimation(RotateTransform.AngleProperty, null);
+        RecoveryMiddleRing.BeginAnimation(RotateTransform.AngleProperty, null);
+        RecoveryInnerRing.BeginAnimation(RotateTransform.AngleProperty, null);
+        RecoveryCoreHalo.BeginAnimation(OpacityProperty, null);
+        if (RecoveryCorePulseRing.RenderTransform is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        }
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
@@ -832,6 +1119,14 @@ public partial class MainWindow : Window
         UpdateNodeState(false);
         RecoveryProgress.Value = 0;
         RecoveryPercent.Text = "00%";
+        RecoveryCorePercent.Text = "00%";
+        RecoveryStageCount.Text = "00 / 08";
+        RecoveryCurrentSector.Text = "AWAITING CORE LINK";
+        RecoveryParticlesCanvas.Children.Clear();
+        _recoveryParticles.Clear();
+        StopRecoveryVisuals();
+        CrtOverlay.Opacity = 0.85;
+        CinematicVignette.Opacity = 0.72;
         RecoveryHeadline.Text = "פרוטוקול שחזור הופעל.";
         RecoveryNarrative.Text = "מתחברים מחדש לשמונה מנגנוני ההגנה.";
         RecoveryStatus.Text = "מחכה לאישור ליבת המערכת...";
