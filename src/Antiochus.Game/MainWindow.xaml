@@ -313,6 +313,11 @@
                                             <TextBlock Text="DEFENSE NETWORK / 08 NODES LOCKED"
                                                        Foreground="#7895AC" FontFamily="Consolas" FontSize="10"/>
                                         </DockPanel>
+                                        <TextBlock x:Name="StoryTelemetry"
+                                                   Text="[SYS] HANDSHAKE / AWAITING REMOTE RESPONSE"
+                                                   FontFamily="Consolas" FontSize="9"
+                                                   Foreground="#658CA4" Margin="0,14,0,0"
+                                                   TextTrimming="CharacterEllipsis"/>
                                     </Grid>
                                 </StackPanel>
                             </Grid>
