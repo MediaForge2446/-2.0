@@ -294,7 +294,7 @@
                         </DockPanel>
                     </Border>
                 </Grid>
-                <Grid x:Name="RecoveryScene" Visibility="Collapsed" Background="#030A14">
+                <Grid x:Name="RecoveryScene" Visibility="Collapsed">
                     <Grid.Background>
                         <RadialGradientBrush Center="0.5,0.47" GradientOrigin="0.5,0.47" RadiusX="0.9" RadiusY="0.9">
                             <GradientStop Color="#173C53" Offset="0"/>
