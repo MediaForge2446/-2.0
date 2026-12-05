@@ -42,7 +42,7 @@ public sealed class NarrationService : IDisposable
             }
 
             synthesizer.SelectVoice(hebrewVoice.VoiceInfo.Name);
-            synthesizer.Rate = -1;
+            synthesizer.Rate = 0;
             synthesizer.Volume = 95;
             _synthesizer = synthesizer;
         }
