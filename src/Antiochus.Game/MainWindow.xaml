@@ -14,107 +14,185 @@
             <Grid x:Name="SceneStage" Panel.ZIndex="1" RenderTransformOrigin="0.5,0.5">
                 <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
 
-                <Grid x:Name="TerminalScene" Visibility="Collapsed" Background="#050B0B">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="66"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="54"/>
-                    </Grid.RowDefinitions>
-                    <Border Background="#111A20" BorderBrush="#31505A" BorderThickness="0,0,0,1" Padding="28,0">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <TextBlock Text="ANTIOCHUS // REMOTE TERMINAL" FontFamily="Consolas"
-                                       Foreground="#8AF0B3" FontWeight="Bold" FontSize="15"
-                                       VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TerminalStatus" Text="CONNECTING"
-                                       Foreground="#FF526D" FontFamily="Consolas"
-                                       FontSize="11" DockPanel.Dock="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-                    <Grid Grid.Row="1" Margin="42,28">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                        <StackPanel Margin="0,0,0,20">
-                            <TextBlock x:Name="TerminalHeroText" Text="REMOTE HANDSHAKE INITIATED"
-                                       FontFamily="Consolas" Foreground="#A6FFD0" FontSize="28"
-                                       FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock x:Name="TerminalSubText" Text="המערכת מנסה לזהות את מקור החיבור..."
-                                       Foreground="#97B4A8" FontSize="16" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                        </StackPanel>
-                        <Grid Grid.Row="1">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Border Background="#071311" BorderBrush="#1E5B4A" BorderThickness="1"
-                                    CornerRadius="10" Padding="18" Margin="0,0,8,0">
-                                <StackPanel>
+                <Grid x:Name="TerminalScene" Visibility="Collapsed" ClipToBounds="True">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.47,0.48" GradientOrigin="0.47,0.48" RadiusX="0.95" RadiusY="0.95">
+                            <GradientStop Color="#102A2C" Offset="0"/>
+                            <GradientStop Color="#07171F" Offset="0.5"/>
+                            <GradientStop Color="#02070D" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+                    <Canvas IsHitTestVisible="False" Opacity="0.48">
+                        <Ellipse Width="750" Height="750" Canvas.Left="1050" Canvas.Top="-280"
+                                 Stroke="#2B5DAD9E" StrokeThickness="1"/>
+                        <Ellipse Width="560" Height="560" Canvas.Left="1150" Canvas.Top="-185"
+                                 Stroke="#4065C4B7" StrokeThickness="1" StrokeDashArray="2 10"/>
+                        <Path Data="M0,120 L520,120 620,20 M0,950 L390,950 490,850 M1440,0 L1440,230 1920,230"
+                              Stroke="#3B4F9991" StrokeThickness="1"/>
+                    </Canvas>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="70"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="50"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="44,0">
+                            <DockPanel FlowDirection="LeftToRight" LastChildFill="True">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="7" Height="7" Fill="#76F0C0" Margin="0,0,12,0"/>
+                                    <TextBlock Text="ANTIOCHUS // REMOTE ACCESS NODE"
+                                               Foreground="#8DF4CE" FontFamily="Consolas"
+                                               FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TerminalStatus" Text="CONNECTING"
+                                               Foreground="#F0C47B" FontFamily="Consolas"
+                                               FontSize="11" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="ENCRYPTED CHANNEL / TRACE ACTIVE"
+                                               Foreground="#5C887F" FontFamily="Consolas"
+                                               FontSize="9" HorizontalAlignment="Right" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border VerticalAlignment="Bottom" Height="1" Background="#3A58968B"/>
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="80,44,80,38">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel HorizontalAlignment="Center" Margin="0,0,0,34">
+                                <TextBlock x:Name="TerminalHeroText" Text="REMOTE HANDSHAKE INITIATED"
+                                           FontFamily="Consolas" Foreground="#B0FFE1" FontSize="28"
+                                           FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TerminalSubText" Text="המערכת מנסה לזהות את מקור החיבור..."
+                                           Foreground="#9CBDB2" FontSize="16"
+                                           HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                            </StackPanel>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="1"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="8,0,36,0">
+                                    <DockPanel FlowDirection="LeftToRight" Margin="0,0,0,16">
+                                        <TextBlock Text="01  /  ROOT TRACE" Foreground="#81EBC2"
+                                                   FontFamily="Consolas" FontSize="12" FontWeight="Bold"/>
+                                        <TextBlock Text="LIVE" Foreground="#F1CA83" FontFamily="Consolas"
+                                                   FontSize="9" DockPanel.Dock="Right"/>
+                                    </DockPanel>
                                     <TextBlock Text="root@antiochus:~$ /usr/bin/trace --deep"
-                                               Foreground="#6AF7B1" FontFamily="Consolas" FontSize="13" Margin="0,0,0,12"/>
-                                    <TextBlock x:Name="TerminalTextA" Text="INITIALIZING..." Foreground="#9FFFC8"
-                                               FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"
-                                               LineHeight="24"/>
+                                               Foreground="#7BCFAD" FontFamily="Consolas"
+                                               FontSize="12" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="TerminalTextA" Text="INITIALIZING..."
+                                               Foreground="#BAF7D8" FontFamily="Consolas"
+                                               FontSize="13" TextWrapping="Wrap" LineHeight="26"/>
                                 </StackPanel>
-                            </Border>
-                            <Border Grid.Column="1" Background="#0A1014" BorderBrush="#3E4D58"
-                                    BorderThickness="1" CornerRadius="10" Padding="18" Margin="8,0,0,0">
-                                <StackPanel>
+                                <Border Grid.Column="1" Background="#4263A99A"/>
+                                <StackPanel Grid.Column="2" Margin="36,0,8,0">
+                                    <DockPanel FlowDirection="LeftToRight" Margin="0,0,0,16">
+                                        <TextBlock Text="02  /  PACKET ANALYSIS" Foreground="#8ACBD5"
+                                                   FontFamily="Consolas" FontSize="12" FontWeight="Bold"/>
+                                        <TextBlock Text="STREAMING" Foreground="#F1CA83"
+                                                   FontFamily="Consolas" FontSize="9" DockPanel.Dock="Right"/>
+                                    </DockPanel>
                                     <TextBlock Text="MEMORY / PACKET MONITOR"
-                                               Foreground="#E2C37B" FontFamily="Consolas" FontSize="12" Margin="0,0,0,12"/>
+                                               Foreground="#83B8C2" FontFamily="Consolas"
+                                               FontSize="12" Margin="0,0,0,12"/>
                                     <TextBlock x:Name="TerminalTextB" Text="WAITING FOR PACKETS..."
-                                               Foreground="#A5C3D2" FontFamily="Consolas" FontSize="12"
-                                               TextWrapping="Wrap" LineHeight="23"/>
+                                               Foreground="#B7D8E1" FontFamily="Consolas"
+                                               FontSize="12" TextWrapping="Wrap" LineHeight="25"/>
                                 </StackPanel>
-                            </Border>
+                            </Grid>
+                        </Grid>
+                        <Grid Grid.Row="2" Margin="44,0">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <TextBlock Text="SIMULATED ENVIRONMENT" Foreground="#5C8179"
+                                           FontFamily="Consolas" FontSize="9" VerticalAlignment="Center"/>
+                                <TextBlock Text="NO HOST SYSTEM CHANGES" Foreground="#5C8179"
+                                           FontFamily="Consolas" FontSize="9" VerticalAlignment="Center"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
                         </Grid>
                     </Grid>
-                    <Border Grid.Row="2" Background="#0B1317" BorderBrush="#24483F" BorderThickness="0,1,0,0" Padding="26,0">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <TextBlock Text="SIMULATED ENVIRONMENT" Foreground="#688A7D"
-                                       FontFamily="Consolas" FontSize="10" VerticalAlignment="Center"/>
-                            <TextBlock Text="NO HOST SYSTEM CHANGES" Foreground="#688A7D"
-                                       FontFamily="Consolas" FontSize="10" VerticalAlignment="Center" DockPanel.Dock="Right"/>
-                        </DockPanel>
-                    </Border>
                 </Grid>
 
-                <Grid x:Name="SecurityScene" Visibility="Collapsed" Background="#061321">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="78,0,28,0">
-                        <TextBlock Text="WINDOWS SECURITY" Foreground="#B7D9F5"
-                                   FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Text="הגנה בזמן אמת" Foreground="#7F9DB9" FontSize="13" Margin="0,8,0,0"/>
-                        <TextBlock x:Name="SecurityTitle" Text="זוהתה פעילות חריגה"
-                                   Foreground="White" FontSize="42" FontWeight="SemiBold"
-                                   Margin="0,46,0,18" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="SecurityMessage"
-                                   Text="תהליך לא מזוהה מנסה לשנות הרשאות מערכת ולגשת לאזורי הגנה."
-                                   Foreground="#B4C6D8" FontSize="19" LineHeight="31"
-                                   TextWrapping="Wrap" MaxWidth="660"/>
-                        <Border Background="#3A1723" BorderBrush="#A8324B" BorderThickness="1"
-                                CornerRadius="7" Padding="14" Margin="0,34,0,0">
-                            <TextBlock Text="CRITICAL THREAT DETECTED  ·  RESPONSE FAILED"
-                                       FontFamily="Consolas" FontSize="13" Foreground="#FF8A9B"/>
-                        </Border>
-                    </StackPanel>
-                    <Border Grid.Column="1" Width="390" Height="420" HorizontalAlignment="Center"
-                            VerticalAlignment="Center" Background="#101F30" BorderBrush="#354D66"
-                            BorderThickness="1" CornerRadius="18" Padding="28">
-                        <StackPanel>
-                            <Grid Width="68" Height="68" HorizontalAlignment="Center" Margin="0,12,0,22">
-                                <Ellipse Fill="#5220354A"/>
-                                <TextBlock Text="!" Foreground="#FF657D" FontSize="42"
-                                           FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
-                            <TextBlock Text="האיום לא נבלם" Foreground="White" FontSize="25"
-                                       FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                            <TextBlock Text="GREEKS_RETURN.EXE" Foreground="#FF8B9C"
-                                       FontFamily="Consolas" FontSize="13" HorizontalAlignment="Center" Margin="0,12"/>
-                            <Separator Background="#33495E" Margin="0,14"/>
-                            <TextBlock Text="מצב אבטחה" Foreground="#8199B1" FontSize="12"/>
-                            <TextBlock Text="הגנה מושבתת" Foreground="#FF687F" FontSize="17"
-                                       FontWeight="SemiBold" Margin="0,5,0,18"/>
-                            <Border Background="#1E344A" CornerRadius="6" Padding="12">
-                                <TextBlock Text="המערכת איבדה שליטה על תהליך האבטחה"
-                                           Foreground="#C5D5E4" FontSize="12" TextWrapping="Wrap"/>
+                <Grid x:Name="SecurityScene" Visibility="Collapsed" ClipToBounds="True">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.68,0.5" GradientOrigin="0.68,0.5" RadiusX="0.95" RadiusY="0.95">
+                            <GradientStop Color="#30152C" Offset="0"/>
+                            <GradientStop Color="#171020" Offset="0.48"/>
+                            <GradientStop Color="#070811" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+                    <Canvas IsHitTestVisible="False" Opacity="0.42">
+                        <Ellipse Width="780" Height="780" Canvas.Left="1030" Canvas.Top="120"
+                                 Stroke="#4A8E445D" StrokeThickness="1"/>
+                        <Ellipse Width="630" Height="630" Canvas.Left="1105" Canvas.Top="195"
+                                 Stroke="#6C9F506D" StrokeThickness="1.2" StrokeDashArray="2 10"/>
+                        <Ellipse Width="475" Height="475" Canvas.Left="1182" Canvas.Top="272"
+                                 Stroke="#456F526D" StrokeThickness="1"/>
+                        <Path Data="M0,175 L430,175 M0,183 L250,183 M1420,920 L1920,920 M1620,928 L1920,928"
+                              Stroke="#536A4058" StrokeThickness="1"/>
+                    </Canvas>
+                    <Grid Margin="86,60,75,60">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*"/>
+                            <ColumnDefinition Width="0.85*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,35,0">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <Ellipse Width="8" Height="8" Fill="#FF546E" Margin="0,0,12,0"/>
+                                <TextBlock Text="DEFENSE NETWORK / EMERGENCY RESPONSE"
+                                           Foreground="#E69AAA" FontFamily="Consolas"
+                                           FontSize="12" FontWeight="Bold"/>
+                            </DockPanel>
+                            <TextBlock Text="הגנה בזמן אמת" Foreground="#AD91A8"
+                                       FontSize="14" Margin="0,16,0,0"/>
+                            <TextBlock x:Name="SecurityTitle" Text="זוהתה פעילות חריגה"
+                                       Foreground="#FFF5FA" FontSize="54" FontWeight="Bold"
+                                       Margin="0,30,0,22" TextWrapping="Wrap" LineHeight="64"/>
+                            <TextBlock x:Name="SecurityMessage"
+                                       Text="תהליך לא מזוהה מנסה לשנות הרשאות מערכת ולגשת לאזורי הגנה."
+                                       Foreground="#D2BECF" FontSize="20" LineHeight="34"
+                                       TextWrapping="Wrap" MaxWidth="720"/>
+                            <DockPanel FlowDirection="LeftToRight" Margin="0,44,0,0">
+                                <TextBlock Text="THREAT LEVEL" FontFamily="Consolas"
+                                           FontSize="10" Foreground="#A17C95"/>
+                                <TextBlock Text="CRITICAL" FontFamily="Consolas"
+                                           FontSize="12" FontWeight="Bold" Foreground="#FF728D"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
+                            <Border Height="2" Background="#502E3F" Margin="0,12,0,0">
+                                <Border Width="78%" Background="#F34E70" HorizontalAlignment="Left"/>
                             </Border>
                         </StackPanel>
-                    </Border>
+                        <Grid Grid.Column="1" Width="520" Height="520"
+                              HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Ellipse Width="500" Height="500" Stroke="#4F844D6E" StrokeThickness="1"/>
+                            <Ellipse Width="410" Height="410" Stroke="#996E486C"
+                                     StrokeThickness="1.2" StrokeDashArray="3 8"/>
+                            <Ellipse Width="310" Height="310" Stroke="#B9775974"
+                                     StrokeThickness="1" StrokeDashArray="15 7 2 7"/>
+                            <Ellipse Width="210" Height="210" Fill="#2423192E"
+                                     Stroke="#A9A45E79" StrokeThickness="1.2"/>
+                            <Path Data="M260,5 L260,515 M5,260 L515,260 M78,78 L442,442 M442,78 L78,442"
+                                  Stroke="#3A8C617A" StrokeThickness="1"/>
+                            <Polygon Points="260,86 410,173 410,347 260,434 110,347 110,173"
+                                     Fill="#33230F22" Stroke="#D675617A" StrokeThickness="1.6"/>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="INTRUSION" FontFamily="Consolas"
+                                           FontSize="10" Foreground="#DF9AA8"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="!" FontSize="106" FontWeight="Light"
+                                           Foreground="#FF657F" HorizontalAlignment="Center"
+                                           Margin="0,-7,0,-18"/>
+                                <TextBlock Text="BREACH DETECTED" FontFamily="Consolas"
+                                           FontSize="12" FontWeight="Bold" Foreground="#FFE6EC"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
                 </Grid>
 
                 <Grid x:Name="CrashScene" Visibility="Collapsed" Background="#075DA8">
@@ -133,34 +211,87 @@
                     </StackPanel>
                 </Grid>
 
-                <Grid x:Name="PayloadScene" Visibility="Collapsed" Background="#07060A">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <StackPanel HorizontalAlignment="Center" Margin="0,76,0,0">
-                        <TextBlock Text="PAYLOAD DEPLOYMENT" Foreground="#FF506B"
-                                   FontFamily="Consolas" FontSize="14" HorizontalAlignment="Center"/>
-                        <TextBlock Text="GREEKS_RETURN.EXE" Foreground="#FFF2F4"
-                                   FontFamily="Consolas" FontSize="43" FontWeight="Bold"
-                                   HorizontalAlignment="Center" Margin="0,18,0,0"/>
-                        <TextBlock Text="הווירוס נכנס לליבת המערכת" Foreground="#D9B5BE"
-                                   FontSize="18" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                    </StackPanel>
-                    <Border Grid.Row="1" Width="920" Height="260" HorizontalAlignment="Center"
-                            VerticalAlignment="Center" Background="#1D0A1018" BorderBrush="#773344"
-                            BorderThickness="1" CornerRadius="12" Padding="26">
-                        <TextBlock x:Name="PayloadLog" Text="MOUNTING PAYLOAD..."
-                                   FontFamily="Consolas" FontSize="15" Foreground="#FF8295"
-                                   TextWrapping="Wrap" LineHeight="29"/>
-                    </Border>
-                    <StackPanel Grid.Row="2" Width="850" Margin="0,0,0,70">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <TextBlock Text="OVERWRITING DEFENSE MAP" Foreground="#C77888"
-                                       FontFamily="Consolas" FontSize="11"/>
-                            <TextBlock x:Name="PayloadPercent" Text="00%" Foreground="#FF8295"
-                                       FontFamily="Consolas" FontSize="12" DockPanel.Dock="Right"/>
-                        </DockPanel>
-                        <ProgressBar x:Name="PayloadProgress" Height="7" Minimum="0" Maximum="100"
-                                     Value="0" Background="#31131E" Foreground="#E82F50" Margin="0,10,0,0"/>
-                    </StackPanel>
+                <Grid x:Name="PayloadScene" Visibility="Collapsed" ClipToBounds="True">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.5,0.45" GradientOrigin="0.5,0.45" RadiusX="0.9" RadiusY="0.9">
+                            <GradientStop Color="#321022" Offset="0"/>
+                            <GradientStop Color="#160914" Offset="0.5"/>
+                            <GradientStop Color="#05040A" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+                    <Canvas IsHitTestVisible="False" Opacity="0.4">
+                        <Ellipse Width="980" Height="980" Canvas.Left="460" Canvas.Top="-400"
+                                 Stroke="#664A2543" StrokeThickness="1"/>
+                        <Ellipse Width="760" Height="760" Canvas.Left="570" Canvas.Top="-290"
+                                 Stroke="#995B2C4D" StrokeThickness="1.2" StrokeDashArray="2 10"/>
+                        <Path Data="M0,180 L500,180 600,80 M1320,1080 L1320,880 1920,880"
+                              Stroke="#704B2A46" StrokeThickness="1"/>
+                    </Canvas>
+                    <Grid Margin="72,50">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="PAYLOAD DEPLOYMENT / 04"
+                                       Foreground="#FF8196" FontFamily="Consolas"
+                                       FontSize="12" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="GREEKS_RETURN.EXE" Foreground="#FFF3F7"
+                                       FontFamily="Consolas" FontSize="50" FontWeight="Bold"
+                                       HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                            <TextBlock Text="הווירוס נכנס לליבת המערכת"
+                                       Foreground="#D5AAB9" FontSize="18"
+                                       HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                        </StackPanel>
+                        <Grid Grid.Row="1" Margin="0,24,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.1*"/>
+                                <ColumnDefinition Width="0.9*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="20,0,45,0">
+                                <DockPanel FlowDirection="LeftToRight" Margin="0,0,0,18">
+                                    <TextBlock Text="DEPLOYMENT TRACE" Foreground="#FF8398"
+                                               FontFamily="Consolas" FontSize="11"/>
+                                    <TextBlock Text="LIVE" Foreground="#E4B4C0"
+                                               FontFamily="Consolas" FontSize="9" DockPanel.Dock="Right"/>
+                                </DockPanel>
+                                <TextBlock x:Name="PayloadLog" Text="MOUNTING PAYLOAD..."
+                                           FontFamily="Consolas" FontSize="14" Foreground="#FF9BAE"
+                                           TextWrapping="Wrap" LineHeight="30"/>
+                            </StackPanel>
+                            <Grid Grid.Column="1" Width="400" Height="400"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Ellipse Width="380" Height="380" Stroke="#604D263E" StrokeThickness="1"/>
+                                <Ellipse Width="320" Height="320" Stroke="#BA873A5A"
+                                         StrokeThickness="1.4" StrokeDashArray="3 9"/>
+                                <Ellipse Width="250" Height="250" Stroke="#C3A94D67"
+                                         StrokeThickness="1.4" StrokeDashArray="15 6"/>
+                                <Ellipse Width="180" Height="180" Fill="#39200B1B"
+                                         Stroke="#E36C5476" StrokeThickness="1.2"/>
+                                <Polygon Points="200,55 325,127 325,273 200,345 75,273 75,127"
+                                         Fill="#5C310F26" Stroke="#F07B89A1" StrokeThickness="1.4"/>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="PAYLOAD" FontFamily="Consolas" FontSize="10"
+                                               Foreground="#E5A8B8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="ACTIVE" FontFamily="Consolas" FontSize="20"
+                                               FontWeight="Bold" Foreground="#FFF0F5"
+                                               HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                        <Grid Grid.Row="2" Margin="120,0">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <TextBlock Text="OVERWRITING DEFENSE MAP" Foreground="#C77888"
+                                           FontFamily="Consolas" FontSize="10"/>
+                                <TextBlock x:Name="PayloadPercent" Text="00%" Foreground="#FF9BAC"
+                                           FontFamily="Consolas" FontSize="11" DockPanel.Dock="Right"/>
+                            </DockPanel>
+                            <ProgressBar x:Name="PayloadProgress" Height="4" Minimum="0" Maximum="100"
+                                         Value="0" Background="#321020" Foreground="#F04F6F"
+                                         BorderThickness="0" VerticalAlignment="Bottom" Margin="0,18,0,0"/>
+                        </Grid>
+                    </Grid>
                 </Grid>
 
                 <Grid x:Name="RevealScene" Visibility="Collapsed" Background="#030408">
