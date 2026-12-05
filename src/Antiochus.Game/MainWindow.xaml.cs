@@ -1,12 +1,4 @@
 using System.Collections.ObjectModel;
-using System.IO;
-using System.Runtime.InteropServices;
-using System.Windows.Media.Imaging;
-using DrawingBitmap = System.Drawing.Bitmap;
-using DrawingGraphics = System.Drawing.Graphics;
-using DrawingSize = System.Drawing.Size;
-using DrawingCopyPixelOperation = System.Drawing.CopyPixelOperation;
-using DrawingImageFormat = System.Drawing.Imaging.ImageFormat;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -27,6 +19,8 @@ public partial class MainWindow : Window
 
     private readonly Border[] _nodeTiles;
     private readonly TextBlock[] _nodeStatuses;
+    private readonly Border[] _recoveryTiles;
+    private readonly TextBlock[] _recoveryStatuses;
     private readonly FrameworkElement[] _scenes;
     private readonly List<CodeColumn> _codeColumns = [];
 
@@ -39,6 +33,8 @@ public partial class MainWindow : Window
     private int _lastCue = -1;
     private int _currentAttackStage = -1;
     private int _telemetryIndex;
+    private int _lastRecoveryNodeCount = -1;
+    private bool _recoveryStarted;
     private bool _running;
     private bool _finished;
     private bool _speechUnavailableShown;
@@ -146,120 +142,21 @@ public partial class MainWindow : Window
         _nodeTiles = [Node01, Node02, Node03, Node04, Node05, Node06, Node07, Node08];
         _nodeStatuses = [NodeStatus01, NodeStatus02, NodeStatus03, NodeStatus04,
                          NodeStatus05, NodeStatus06, NodeStatus07, NodeStatus08];
-        _scenes = [TerminalScene, SecurityScene, CrashScene, PayloadScene, RevealScene, StoryScreen];
+        _recoveryTiles = [RecoveryNode01, RecoveryNode02, RecoveryNode03, RecoveryNode04,
+                          RecoveryNode05, RecoveryNode06, RecoveryNode07, RecoveryNode08];
+        _recoveryStatuses = [RecoveryNodeStatus01, RecoveryNodeStatus02, RecoveryNodeStatus03,
+                             RecoveryNodeStatus04, RecoveryNodeStatus05, RecoveryNodeStatus06,
+                             RecoveryNodeStatus07, RecoveryNodeStatus08];
+        _scenes = [TerminalScene, SecurityScene, CrashScene, PayloadScene, RevealScene, StoryScreen, RecoveryScene];
 
         StoryLogs.ItemsSource = _logs;
         _timer.Tick += Timer_Tick;
         _voice.SpeechUnavailable += Voice_SpeechUnavailable;
     }
 
-    private async void Window_Loaded(object sender, RoutedEventArgs e)
+    private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        await CaptureDesktopSnapshotAsync();
         SetupCodeRain();
-    }
-
-    private const int SmCxScreen = 0;
-    private const int SmCyScreen = 1;
-
-    [DllImport("user32.dll")]
-    private static extern int GetSystemMetrics(int index);
-
-    private async Task CaptureDesktopSnapshotAsync()
-    {
-        try
-        {
-            // Hide the game before capturing so the image is the actual Windows desktop,
-            // including the user's own icons, wallpaper, taskbar and system tray.
-            Opacity = 0;
-            ShowInTaskbar = false;
-            Hide();
-            await Task.Delay(180);
-
-            var width = GetSystemMetrics(SmCxScreen);
-            var height = GetSystemMetrics(SmCyScreen);
-            if (width <= 0 || height <= 0)
-                throw new InvalidOperationException("Could not determine display size.");
-
-            using var bitmap = new DrawingBitmap(width, height);
-            using (var graphics = DrawingGraphics.FromImage(bitmap))
-            {
-                graphics.CopyFromScreen(
-                    0, 0, 0, 0,
-                    new DrawingSize(width, height),
-                    DrawingCopyPixelOperation.SourceCopy);
-            }
-
-            // The screenshot is encoded into memory only. It is never written to disk
-            // and is not transmitted to a server.
-            using var memory = new MemoryStream();
-            bitmap.Save(memory, DrawingImageFormat.Png);
-            memory.Position = 0;
-
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.StreamSource = memory;
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.EndInit();
-            image.Freeze();
-
-            DesktopWallpaper.Source = image;
-            DesktopWallpaper.Visibility = Visibility.Visible;
-        }
-        catch
-        {
-            LoadDesktopWallpaper();
-        }
-        finally
-        {
-            ShowInTaskbar = true;
-            Show();
-            WindowState = WindowState.Normal;
-            Left = 0;
-            Top = 0;
-            Width = SystemParameters.PrimaryScreenWidth;
-            Height = SystemParameters.PrimaryScreenHeight;
-            Opacity = 1;
-        }
-    }
-
-    private void LoadDesktopWallpaper()
-    {
-        try
-        {
-            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            var candidates = new[]
-            {
-                Path.Combine(windows, "Web", "Wallpaper", "Windows", "img0.jpg"),
-                Path.Combine(windows, "Web", "4K", "Wallpaper", "Windows", "img0_1920x1080.jpg"),
-                Path.Combine(windows, "Web", "Wallpaper", "Windows", "img1.jpg")
-            };
-
-            var path = candidates.FirstOrDefault(File.Exists);
-            if (path is null)
-                return;
-
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.UriSource = new Uri(path, UriKind.Absolute);
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.EndInit();
-            image.Freeze();
-            DesktopWallpaper.Source = image;
-            DesktopWallpaper.Visibility = Visibility.Visible;
-        }
-        catch
-        {
-            // Leave the gradient fallback visible if neither capture nor wallpaper is available.
-        }
-    }
-
-    private void Desktop_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.LeftButton != MouseButtonState.Pressed)
-            return;
-
-        e.Handled = true;
         BeginTakeover();
     }
 
@@ -348,7 +245,6 @@ public partial class MainWindow : Window
         _currentAttackStage = -1;
         _lastCue = -1;
 
-        Desktop.Visibility = Visibility.Collapsed;
         Takeover.Visibility = Visibility.Visible;
         CodeRainCanvas.Visibility = Visibility.Visible;
         CodeRainCanvas.Opacity = 0.48;
@@ -433,6 +329,12 @@ public partial class MainWindow : Window
                 _telemetryIndex++;
             }
         }
+
+        if (elapsed >= 225 && !_recoveryStarted)
+            BeginRecovery();
+
+        if (_recoveryStarted && RecoveryScene.Visibility == Visibility.Visible)
+            UpdateRecovery(elapsed);
 
         if (elapsed >= 240)
             FinishSequence();
@@ -724,6 +626,103 @@ public partial class MainWindow : Window
             _logs.RemoveAt(0);
     }
 
+    private void BeginRecovery()
+    {
+        if (_recoveryStarted)
+            return;
+
+        _recoveryStarted = true;
+        _lastRecoveryNodeCount = -1;
+        ShowOnly(RecoveryScene);
+        RecoveryHeadline.Text = "המערכת מנסה להתעורר.";
+        RecoveryNarrative.Text = "אנטיוכוס ניתק את שמונת המנגנונים. עכשיו הם חוזרים אחד־אחד. אל תסירו את העיניים מהמסך.";
+        RecoveryStatus.Text = "נוצר קשר עם ליבת השחזור...";
+        RecoveryLog.Text = "[RESTORE] CORE HANDSHAKE ACCEPTED  /  BEGIN SEQUENCE";
+        CodeRainCanvas.Opacity = 0.07;
+
+        _sound.Stop("ambience");
+        _ = _sound.PlayAsync("restore", 0.86);
+        _ = _sound.PlayAsync("heartbeat", 0.48, loop: true);
+        _voice.Speak("פרוטוקול שחזור הופעל. שמונת מנגנוני ההגנה חוזרים לפעולה. עוד רגע אחד, והאור חוזר.");
+        TriggerFlash(0.22);
+    }
+
+    private void UpdateRecovery(double elapsed)
+    {
+        var progress = Math.Clamp((elapsed - 225d) / 15d * 100d, 0, 100);
+        RecoveryProgress.Value = progress;
+        RecoveryPercent.Text = $"{(int)progress:00}%";
+
+        var restoredCount = Math.Clamp((int)Math.Floor(progress / 12.5), 0, 8);
+        if (restoredCount == _lastRecoveryNodeCount)
+            return;
+
+        var previousCount = _lastRecoveryNodeCount;
+        _lastRecoveryNodeCount = restoredCount;
+
+        for (var i = 0; i < _recoveryTiles.Length; i++)
+        {
+            var restored = i < restoredCount;
+            var restoring = i == restoredCount && restoredCount < 8;
+
+            _recoveryStatuses[i].Text = restored ? "ONLINE" : restoring ? "RESTORING..." : "LOCKED";
+            _recoveryStatuses[i].Foreground = restored
+                ? new SolidColorBrush(Color.FromRgb(105, 243, 193))
+                : restoring
+                    ? new SolidColorBrush(Color.FromRgb(255, 211, 125))
+                    : new SolidColorBrush(Color.FromRgb(255, 116, 135));
+
+            _recoveryTiles[i].Background = restored
+                ? new SolidColorBrush(Color.FromArgb(58, 31, 194, 143))
+                : restoring
+                    ? new SolidColorBrush(Color.FromArgb(45, 224, 160, 63))
+                    : new SolidColorBrush(Color.FromArgb(38, 200, 55, 81));
+
+            _recoveryTiles[i].BorderBrush = restored
+                ? new SolidColorBrush(Color.FromRgb(61, 156, 130))
+                : restoring
+                    ? new SolidColorBrush(Color.FromRgb(149, 113, 61))
+                    : new SolidColorBrush(Color.FromRgb(113, 57, 71));
+
+            _recoveryTiles[i].Opacity = restored ? 1.0 : restoring ? 0.96 : 0.68;
+        }
+
+        if (restoredCount > previousCount)
+        {
+            _ = _sound.PlayAsync("restoreTick", 0.46);
+            RecoveryLog.Text = restoredCount switch
+            {
+                1 => "[RESTORE] MEMORY ARCHIVE RECONNECTED",
+                2 => "[RESTORE] LOGIC ENGINE RECONNECTED",
+                3 => "[RESTORE] HISTORY ARCHIVE RECONNECTED",
+                4 => "[RESTORE] PATTERN RECOGNITION ONLINE",
+                5 => "[RESTORE] AUDIO CHANNEL RESTORED",
+                6 => "[RESTORE] TEAM LINK ESTABLISHED",
+                7 => "[RESTORE] LIGHT SOURCE RECONNECTED",
+                _ => "[RESTORE] ANTIOCHUS CORE ISOLATED  /  ALL DEFENSES ONLINE"
+            };
+        }
+
+        RecoveryStatus.Text = restoredCount switch
+        {
+            0 => "מתבצע שחזור של ארכיון הזיכרון...",
+            1 => "הזיכרון חוזר. מחברים את מנוע הלוגיקה...",
+            2 => "מנוע הלוגיקה פעיל. משחזרים את ארכיון ההיסטוריה...",
+            3 => "ההיסטוריה חזרה. המערכת מזהה מחדש דפוסים...",
+            4 => "הזיהוי חזר. מחברים את ערוץ השמע...",
+            5 => "ערוץ השמע חזר. מסנכרנים את הקבוצה...",
+            6 => "הקבוצה מחוברת. מחזירים את מקור האור...",
+            7 => "האור חזר. מבצעים בידוד סופי של אנטיוכוס...",
+            _ => "כל שמונת מנגנוני ההגנה חזרו לפעולה."
+        };
+
+        if (restoredCount == 8)
+        {
+            RecoveryHeadline.Text = "האור חוזר למערכת.";
+            RecoveryNarrative.Text = "שמונת המנגנונים חזרו לפעולה. אנטיוכוס מבודד. עכשיו הכול תלוי בצוות שלכם.";
+        }
+    }
+
     private void FinishSequence()
     {
         if (_finished)
@@ -733,15 +732,15 @@ public partial class MainWindow : Window
         _running = false;
         _timer.Stop();
 
-        StoryClock.Text = "04:00";
-        StoryProgress.Value = 100;
-        StoryPercent.Text = "100%";
-        StoryHeadline.Text = "האור האחרון בידיים שלכם.";
-        StoryNarrative.Text = "שמונה מנגנונים. שמונה הזדמנויות להחזיר את האור. אנטיוכוס 2.0 ממתין בצד השני.";
-        StorySubtitle.Text = "המערכת מוכנה. לחצו רק כאשר כל המשתתפים נמצאים יחד.";
-        _voice.Speak("הגיע הרגע. מבצע האור האחרון מתחיל עכשיו.");
-        _sound.Stop("ambience");
-        _ = _sound.PlayAsync("final", 0.88);
+        RecoveryProgress.Value = 100;
+        RecoveryPercent.Text = "100%";
+        RecoveryHeadline.Text = "המערכת חזרה לחיים.";
+        RecoveryNarrative.Text = "כל שמונת מנגנוני ההגנה משוחזרים. אנטיוכוס מבודד. מבצע האור האחרון מוכן להתחיל.";
+        RecoveryStatus.Text = "ALL 8 DEFENSE NODES ONLINE  /  ANTIOCHUS ISOLATED";
+        RecoveryLog.Text = "[SYSTEM] RESTORE COMPLETE  /  AWAITING HUMAN COMMAND";
+        _voice.Speak("המערכת חזרה לחיים. אנטיוכוס מבודד. מבצע האור האחרון מוכן להתחיל.");
+        _sound.Stop("heartbeat");
+        _ = _sound.PlayAsync("success", 0.92);
 
         StartPanel.Visibility = Visibility.Visible;
         StartPanel.BeginAnimation(OpacityProperty,
@@ -755,7 +754,7 @@ public partial class MainWindow : Window
     {
         StartButton.IsEnabled = false;
         StartButton.Content = "הצוות מוכן";
-        StorySubtitle.Text = "נקודת הכניסה מוכנה. המשך המשחק יתווסף בשלב הבא.";
+        RecoveryStatus.Text = "הצוות מוכן. אפשר להמשיך לשלב הבא כשהתוכן יתווסף.";
         _ = _sound.PlayAsync("confirm", 0.72);
     }
 
@@ -798,6 +797,8 @@ public partial class MainWindow : Window
         _currentAttackStage = -1;
         _telemetryIndex = 0;
         _lastGlitchSoundAt = -10;
+        _recoveryStarted = false;
+        _lastRecoveryNodeCount = -1;
         _logs.Clear();
 
         StartButton.IsEnabled = true;
@@ -807,7 +808,6 @@ public partial class MainWindow : Window
         StartPanel.Visibility = Visibility.Collapsed;
         SafeExit.Visibility = Visibility.Collapsed;
         Takeover.Visibility = Visibility.Collapsed;
-        Desktop.Visibility = Visibility.Visible;
 
         foreach (var scene in _scenes)
         {
@@ -828,6 +828,21 @@ public partial class MainWindow : Window
         CrashProgress.Value = 0;
         PayloadProgress.Value = 0;
         UpdateNodeState(false);
+        RecoveryProgress.Value = 0;
+        RecoveryPercent.Text = "00%";
+        RecoveryHeadline.Text = "פרוטוקול שחזור הופעל.";
+        RecoveryNarrative.Text = "מתחברים מחדש לשמונה מנגנוני ההגנה.";
+        RecoveryStatus.Text = "מחכה לאישור ליבת המערכת...";
+        RecoveryLog.Text = "[RECOVERY] INITIALIZING HANDSHAKE...";
+        foreach (var status in _recoveryStatuses)
+            status.Text = "LOCKED";
+        foreach (var tile in _recoveryTiles)
+        {
+            tile.Background = new SolidColorBrush(Color.FromArgb(38, 200, 55, 81));
+            tile.BorderBrush = new SolidColorBrush(Color.FromRgb(113, 57, 71));
+            tile.Opacity = 0.68;
+        }
+        BeginTakeover();
     }
 
     private void Resume_Click(object sender, RoutedEventArgs e) =>

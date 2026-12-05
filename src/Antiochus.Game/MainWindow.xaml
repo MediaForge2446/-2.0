@@ -2,28 +2,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="ANTIOCHUS 2.0 — מבצע האור האחרון"
-    WindowStyle="None" WindowState="Normal" ResizeMode="NoResize"
-    ShowInTaskbar="False" Opacity="0" Background="#03060B" Foreground="#F2F6FC"
+    WindowStyle="None" WindowState="Maximized" ResizeMode="NoResize"
+    ShowInTaskbar="True" Background="#03060B" Foreground="#F2F6FC"
     FlowDirection="RightToLeft" KeyDown="Window_KeyDown"
     Loaded="Window_Loaded" Closed="Window_Closed">
 
     <Grid x:Name="Root" ClipToBounds="True">
-        <!-- A real local screenshot: no hand-drawn Windows imitation. -->
-        <Grid x:Name="Desktop" PreviewMouseLeftButtonDown="Desktop_PreviewMouseLeftButtonDown">
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#071629" Offset="0"/>
-                    <GradientStop Color="#102E58" Offset="0.44"/>
-                    <GradientStop Color="#07172D" Offset="1"/>
-                </LinearGradientBrush>
-            </Grid.Background>
-            <Image x:Name="DesktopWallpaper"
-                   Stretch="Fill"
-                   Visibility="Collapsed"
-                   IsHitTestVisible="False"
-                   RenderOptions.BitmapScalingMode="HighQuality"/>
-        </Grid>
-
         <!-- The takeover is a theatrical simulation confined to this window. -->
         <Grid x:Name="Takeover" Visibility="Collapsed" Background="#020408">
             <Canvas x:Name="CodeRainCanvas" Panel.ZIndex="5" IsHitTestVisible="False" Opacity="0.36"/>
@@ -309,6 +293,80 @@
                                        VerticalAlignment="Center"/>
                         </DockPanel>
                     </Border>
+                </Grid>
+                <Grid x:Name="RecoveryScene" Visibility="Collapsed" Background="#030A14">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.5,0.47" GradientOrigin="0.5,0.47" RadiusX="0.9" RadiusY="0.9">
+                            <GradientStop Color="#173C53" Offset="0"/>
+                            <GradientStop Color="#0A1D2E" Offset="0.55"/>
+                            <GradientStop Color="#030812" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+                    <Canvas IsHitTestVisible="False" Opacity="0.28">
+                        <Ellipse Width="780" Height="780" Canvas.Left="-260" Canvas.Top="-230"
+                                 Stroke="#4D9BAC" StrokeThickness="1"/>
+                        <Ellipse Width="560" Height="560" Canvas.Left="-150" Canvas.Top="-120"
+                                 Stroke="#3C8297" StrokeThickness="1" StrokeDashArray="3 7"/>
+                        <Ellipse Width="960" Height="960" Canvas.Right="-300" Canvas.Bottom="-440"
+                                 Stroke="#537B9C" StrokeThickness="1"/>
+                    </Canvas>
+                    <StackPanel Width="1040" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border HorizontalAlignment="Center" Background="#1E294150"
+                                BorderBrush="#527A91" BorderThickness="1" CornerRadius="7" Padding="14,7">
+                            <TextBlock Text="LAST LIGHT / SYSTEM RESTORATION" FontFamily="Consolas"
+                                       Foreground="#8DE9D5" FontSize="12" FontWeight="Bold"/>
+                        </Border>
+                        <TextBlock x:Name="RecoveryHeadline" Text="פרוטוקול שחזור הופעל."
+                                   FontSize="44" FontWeight="Bold" Foreground="#F4FBFA"
+                                   HorizontalAlignment="Center" Margin="0,26,0,12"/>
+                        <TextBlock x:Name="RecoveryNarrative"
+                                   Text="מתחברים מחדש לשמונה מנגנוני ההגנה. כל מנגנון שיחזור יחזיר חלק מהאור למערכת."
+                                   FontSize="18" Foreground="#B6CFD4" TextAlignment="Center"
+                                   TextWrapping="Wrap" HorizontalAlignment="Center" MaxWidth="820"
+                                   LineHeight="30"/>
+                        <UniformGrid Columns="4" Rows="2" Margin="0,36,0,30">
+                            <Border x:Name="RecoveryNode01" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="01 / MEMORY" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus01" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode02" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="02 / LOGIC" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus02" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode03" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="03 / HISTORY" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus03" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode04" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="04 / PATTERN" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus04" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode05" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="05 / SOUND" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus05" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode06" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="06 / TEAM LINK" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus06" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode07" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="07 / LIGHT" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus07" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                            <Border x:Name="RecoveryNode08" Style="{StaticResource MatrixCell}">
+                                <StackPanel><TextBlock Text="08 / CORE" Foreground="#E8F2F5" FontFamily="Consolas" FontSize="12"/><TextBlock x:Name="RecoveryNodeStatus08" Text="LOCKED" Foreground="#FF7487" FontFamily="Consolas" FontSize="9" Margin="0,7,0,0"/></StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <DockPanel FlowDirection="LeftToRight" Margin="6,0,6,8">
+                            <TextBlock Text="RESTORATION STATUS" Foreground="#8CB7C1"
+                                       FontFamily="Consolas" FontSize="11"/>
+                            <TextBlock x:Name="RecoveryPercent" Text="00%" Foreground="#8DE9D5"
+                                       FontFamily="Consolas" FontWeight="Bold" FontSize="12"
+                                       DockPanel.Dock="Right"/>
+                        </DockPanel>
+                        <ProgressBar x:Name="RecoveryProgress" Height="9" Minimum="0" Maximum="100"
+                                     Value="0" Background="#1A2E3B" Foreground="#54DDB8"
+                                     BorderThickness="0"/>
+                        <TextBlock x:Name="RecoveryStatus" Text="מחכה לאישור ליבת המערכת..."
+                                   Foreground="#B3C9D0" FontSize="13" HorizontalAlignment="Center"
+                                   Margin="0,18,0,0"/>
+                        <TextBlock x:Name="RecoveryLog" Text="[RECOVERY] INITIALIZING HANDSHAKE..."
+                                   Foreground="#658997" FontFamily="Consolas" FontSize="10"
+                                   HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
 

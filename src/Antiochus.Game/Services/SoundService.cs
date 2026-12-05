@@ -6,7 +6,7 @@ namespace Antiochus.Game.Services;
 
 public sealed class SoundService : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "Antiochus20Audio_MixV2");
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "Antiochus20Audio_MixV3");
     private readonly List<PlayerEntry> _players = [];
     private readonly object _gate = new();
     private readonly Task _prepareTask;
@@ -19,7 +19,8 @@ public sealed class SoundService : IDisposable
         ("whoosh", 1900), ("static", 2100), ("siren", 2800),
         ("impact", 1900), ("crash", 2600), ("explosion", 4400),
         ("reveal", 5200), ("glitch", 720), ("pulse", 950),
-        ("final", 4700), ("confirm", 850)
+        ("restore", 5600), ("restoreTick", 650), ("heartbeat", 900),
+        ("success", 4800), ("final", 4700), ("confirm", 850)
     ];
 
     public SoundService()
@@ -264,6 +265,46 @@ public sealed class SoundService : IDisposable
                                + Math.Sin(2 * Math.PI * 190 * t) * 0.15
                                + lowNoise * 0.10;
                         break;
+                    case "restore":
+                    {
+                        var rise = 46 + 62 * p;
+                        var swell = Math.Min(1, p * 5) * Math.Min(1, (1 - p) * 2.6);
+                        var chord = Math.Sin(2 * Math.PI * rise * t)
+                                  + Math.Sin(2 * Math.PI * rise * 1.5 * t) * 0.58
+                                  + Math.Sin(2 * Math.PI * rise * 2.0 * t) * 0.28;
+                        signal = chord * 0.34 * swell
+                               + lowNoise * 0.14 * swell
+                               + Math.Sin(2 * Math.PI * (260 + 420 * p) * t) * 0.10 * swell;
+                        break;
+                    }
+                    case "restoreTick":
+                    {
+                        var decay = Math.Exp(-t * 6.5);
+                        signal = Math.Sin(2 * Math.PI * 880 * t) * 0.30 * decay
+                               + Math.Sin(2 * Math.PI * 1320 * t) * 0.22 * decay
+                               + Math.Sin(2 * Math.PI * 55 * t) * 0.12 * decay;
+                        break;
+                    }
+                    case "heartbeat":
+                    {
+                        var phase = t % 0.86;
+                        var first = Math.Exp(-Math.Pow((phase - 0.09) / 0.065, 2));
+                        var second = Math.Exp(-Math.Pow((phase - 0.30) / 0.08, 2));
+                        var pulse = first * 0.88 + second * 0.56;
+                        signal = Math.Sin(2 * Math.PI * 48 * t) * 0.45 * pulse
+                               + lowNoise * 0.22 * pulse;
+                        break;
+                    }
+                    case "success":
+                    {
+                        var note = p < 0.22 ? 392 : p < 0.44 ? 494 : p < 0.68 ? 587 : 784;
+                        var swell = Math.Min(1, p * 4) * Math.Min(1, (1 - p) * 3);
+                        signal = Math.Sin(2 * Math.PI * note * t) * 0.43
+                               + Math.Sin(2 * Math.PI * note * 1.5 * t) * 0.20
+                               + Math.Sin(2 * Math.PI * note * 2 * t) * 0.12
+                               + Math.Sin(2 * Math.PI * 49 * t) * 0.14 * swell;
+                        break;
+                    }
                     case "final":
                     {
                         var note = p < 0.25 ? 392 : p < 0.5 ? 494 : p < 0.75 ? 587 : 784;
