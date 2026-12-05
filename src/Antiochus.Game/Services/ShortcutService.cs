@@ -21,6 +21,11 @@ public static class ShortcutService
 
         Directory.CreateDirectory(desktopPath);
         var shortcutPath = Path.Combine(desktopPath, "משחק חנוכה.lnk");
+        // WScript.Shell can fail when Save receives a non-ASCII .lnk filename.
+        // Save with an ASCII name first, then let .NET perform the Unicode rename.
+        var temporaryShortcutPath = Path.Combine(desktopPath, "Antiochus20-Game-Shortcut.tmp.lnk");
+        if (File.Exists(temporaryShortcutPath))
+            File.Delete(temporaryShortcutPath);
         var iconPath = CreateHanukkahIcon();
 
         var shellType = Type.GetTypeFromProgID("WScript.Shell")
@@ -33,7 +38,7 @@ public static class ShortcutService
         try
         {
             dynamic shell = shellObject;
-            shortcutObject = shell.CreateShortcut(shortcutPath);
+            shortcutObject = shell.CreateShortcut(temporaryShortcutPath);
             dynamic shortcut = shortcutObject;
 
             shortcut.TargetPath = executablePath;
@@ -43,11 +48,22 @@ public static class ShortcutService
             shortcut.IconLocation = $"{iconPath},0";
             shortcut.WindowStyle = 1;
             shortcut.Save();
+            if (!File.Exists(temporaryShortcutPath))
+                throw new IOException("Windows did not create the temporary shortcut file.");
 
+            // File.Move uses the Unicode Windows file APIs and preserves the Hebrew filename.
+            File.Move(temporaryShortcutPath, shortcutPath, overwrite: true);
             return shortcutPath;
         }
         finally
         {
+            try
+            {
+                if (File.Exists(temporaryShortcutPath))
+                    File.Delete(temporaryShortcutPath);
+            }
+            catch { }
+
             if (shortcutObject is not null && Marshal.IsComObject(shortcutObject))
                 Marshal.FinalReleaseComObject(shortcutObject);
 
