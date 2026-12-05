@@ -20,9 +20,7 @@
             <Image x:Name="DesktopWallpaper" Stretch="UniformToFill"
                    IsHitTestVisible="False" Visibility="Collapsed"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
-            <Canvas IsHitTestVisible="False" ClipToBounds="True">
-                <Rectangle Width="1600" Height="900" Fill="#060B1422"/>
-            </Canvas>
+            <Border Background="#0506152B" IsHitTestVisible="False"/>
 
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top"
                         Margin="22,20,0,90">
@@ -96,7 +94,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
                         <Button Style="{StaticResource TaskbarButton}" Click="StartMenuButton_Click" ToolTip="התחל">
                             <Grid Width="25" Height="25">
                                 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>

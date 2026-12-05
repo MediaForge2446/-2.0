@@ -171,7 +171,7 @@ public partial class MainWindow : Window
             };
 
             var currentWallpaper = Registry.GetValue(
-                @"HKEY_CURRENT_USER\\Control Panel\\Desktop", "WallPaper", null) as string;
+                @"HKEY_CURRENT_USER\Control Panel\Desktop", "WallPaper", null) as string;
             if (!string.IsNullOrWhiteSpace(currentWallpaper))
                 candidates.Add(currentWallpaper);
 
@@ -191,7 +191,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            // Keep the bundled vector-style fallback background if the host wallpaper is unavailable.
+            // Keep the blue desktop fallback background if the host wallpaper is unavailable.
         }
     }
 
@@ -302,7 +302,6 @@ public partial class MainWindow : Window
         _lastTerminalUpdate = 0;
         _lastPayloadUpdate = 0;
         _lastGlitchAt = -1;
-        _lastGlitchSoundAt = -10;
         _lastGlitchSoundAt = -10;
         _telemetryIndex = 0;
         _currentAttackStage = -1;
@@ -437,8 +436,8 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "FIREWALL: DISABLED\nADMIN TOKEN: CAPTURED\nSESSION OWNER: UNKNOWN\nMEMORY MAP: UNLOCKED";
                 TerminalTextB.Text = "TRACE 0x00A1 -> 0xFF92\nKEY EXCHANGE: ACCEPTED\nROOT SHELL: ACTIVE\nRECOVERY: DENIED";
                 ShowOnly(TerminalScene);
-                _ = _sound.PlayAsync("explosion", 1.0);
-                _ = _sound.PlayAsync("siren", 0.27);
+                _ = _sound.PlayAsync("impact", 0.90);
+                _ = _sound.PlayAsync("static", 0.24);
                 TriggerFlash(0.85);
                 TriggerShake(3);
                 TriggerGlitch();
@@ -460,7 +459,8 @@ public partial class MainWindow : Window
                 PayloadProgress.Value = 0;
                 PayloadPercent.Text = "00%";
                 ShowOnly(PayloadScene);
-                _sound.Play("explosion");
+                _ = _sound.PlayAsync("explosion", 1.0);
+                _ = _sound.PlayAsync("siren", 0.25);
                 TriggerFlash(1.0);
                 TriggerShake(6);
                 TriggerGlitch();
@@ -756,6 +756,7 @@ public partial class MainWindow : Window
         _lastCue = -1;
         _currentAttackStage = -1;
         _telemetryIndex = 0;
+        _lastGlitchSoundAt = -10;
         _logs.Clear();
 
         StartButton.IsEnabled = true;
