@@ -51,28 +51,41 @@ jobs:
           }
       - name: Publish
         run: dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained false -o artifacts/Antiochus-win-x64
-      - name: Package cinematic CC0 sound library
+      - name: Package Mixkit cinematic sound library
         shell: pwsh
         run: |
           $assetFolder = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Assets/Sfx'
           New-Item -ItemType Directory -Path $assetFolder -Force | Out-Null
           $assets = @(
-            @{ File = 'horror-drone-78.mp3';       Url = 'https://sfxmint.com/dl/horror-drone-78.mp3' },
-            @{ File = 'transition-whoosh-79.mp3';  Url = 'https://sfxmint.com/dl/transition-whoosh-79.mp3' },
-            @{ File = 'transition-whoosh-81.mp3';  Url = 'https://sfxmint.com/dl/transition-whoosh-81.mp3' },
-            @{ File = 'transition-whoosh-83.mp3';  Url = 'https://sfxmint.com/dl/transition-whoosh-83.mp3' },
-            @{ File = 'transition-braam-40.mp3';   Url = 'https://sfxmint.com/dl/transition-braam-40.mp3' },
-            @{ File = 'transition-braam-65.mp3';   Url = 'https://sfxmint.com/dl/transition-braam-65.mp3' },
-            @{ File = 'transition-braam-72.mp3';   Url = 'https://sfxmint.com/dl/transition-braam-72.mp3' },
-            @{ File = 'downlifter-05.mp3';         Url = 'https://sfxmint.com/dl/downlifter-05.mp3' },
-            @{ File = 'downlifter-08.mp3';         Url = 'https://sfxmint.com/dl/downlifter-08.mp3' },
-            @{ File = 'downlifter-10.mp3';         Url = 'https://sfxmint.com/dl/downlifter-10.mp3' },
-            @{ File = 'logo-reveal-01.mp3';        Url = 'https://sfxmint.com/dl/logo-reveal-01.mp3' },
-            @{ File = 'transition-riser-36.mp3';  Url = 'https://sfxmint.com/dl/transition-riser-36.mp3' }
+            @{ File = 'mixkit-whoosh-big.mp3';              Id = 3220 },
+            @{ File = 'mixkit-whoosh-deep.mp3';             Id = 2604 },
+            @{ File = 'mixkit-sweep-fast.mp3';              Id = 166 },
+            @{ File = 'mixkit-impact-deep-whoosh.mp3';      Id = 1143 },
+            @{ File = 'mixkit-impact-epic-trailer.mp3';     Id = 2908 },
+            @{ File = 'mixkit-impact-movie-intro.mp3';      Id = 2902 },
+            @{ File = 'mixkit-riser-drama.mp3';             Id = 632 },
+            @{ File = 'mixkit-riser-synth.mp3';             Id = 645 },
+            @{ File = 'mixkit-riser-tech-choir.mp3';        Id = 794 },
+            @{ File = 'mixkit-glitch-static.mp3';           Id = 1457 },
+            @{ File = 'mixkit-glitch-virtual.mp3';          Id = 2946 },
+            @{ File = 'mixkit-glitch-electric.mp3';         Id = 2595 },
+            @{ File = 'mixkit-power-up-electronic.mp3';     Id = 2602 },
+            @{ File = 'mixkit-power-up-static.mp3';         Id = 2600 },
+            @{ File = 'mixkit-sweep-digital.mp3';           Id = 2631 },
+            @{ File = 'mixkit-heartbeat-single.mp3';        Id = 490 },
+            @{ File = 'mixkit-shimmer-sparkle.mp3';         Id = 2633 },
+            @{ File = 'mixkit-ui-confirm-bleep.mp3';        Id = 2520 },
+            @{ File = 'mixkit-ui-confirm-tone.mp3';         Id = 2867 },
+            @{ File = 'mixkit-ui-success.mp3';              Id = 2865 },
+            @{ File = 'mixkit-lock-digital.mp3';            Id = 2859 },
+            @{ File = 'mixkit-machine-activate.mp3';        Id = 3180 },
+            @{ File = 'mixkit-drum-roll-tension.mp3';       Id = 577 },
+            @{ File = 'mixkit-sub-bass-knock.mp3';           Id = 2300 }
           )
           foreach ($asset in $assets) {
+            $url = "https://assets.mixkit.co/active_storage/sfx/$($asset.Id)/$($asset.Id)-preview.mp3"
             $destination = Join-Path $assetFolder $asset.File
-            Invoke-WebRequest -Uri $asset.Url -OutFile $destination -MaximumRedirection 5 -TimeoutSec 90
+            Invoke-WebRequest -Uri $url -OutFile $destination -MaximumRedirection 5 -TimeoutSec 90
             $downloaded = Get-Item -LiteralPath $destination
             if ($downloaded.Length -lt 4096) {
               throw "Sound asset is missing or unexpectedly small: $($asset.File)"
@@ -80,9 +93,11 @@ jobs:
             Write-Host ("Packaged {0} ({1:N0} bytes)" -f $asset.File, $downloaded.Length)
           }
           $licenseNote = @'
-          Sound effects in this folder are CC0 1.0 public-domain assets from SFXMint.
-          They are embedded in this game as part of a larger audiovisual work.
-          Asset source: https://sfxmint.com/
+          These sound effects are from Mixkit Free Sound Effects collection.
+          Mixkit's SFX Free License permits use in personal and commercial projects without attribution.
+          They are included as part of the ANTIOCHUS 2.0 game and are not offered as a standalone sound library.
+          Source: https://mixkit.co/free-sound-effects/
+          License: https://mixkit.co/license/#sfxFree
           '@
           Set-Content -LiteralPath (Join-Path $assetFolder 'LICENSE-SFX.txt') -Value $licenseNote -Encoding UTF8
       - uses: actions/upload-artifact@v4
