@@ -29,6 +29,7 @@ public sealed class SoundService : IDisposable
     private static readonly IReadOnlyDictionary<string, string> PremiumAssets =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+            ["ambience"] = "mixkit-scifi-computer-ambience.mp3",
             ["whoosh"] = "mixkit-whoosh-big.mp3",
             ["static"] = "mixkit-glitch-static.mp3",
             ["impact"] = "mixkit-impact-deep-whoosh.mp3",
