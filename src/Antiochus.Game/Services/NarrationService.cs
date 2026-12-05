@@ -9,15 +9,31 @@ public sealed class NarrationService : IDisposable
 
     public event Action? SpeechUnavailable;
 
+    public static bool HasHebrewVoice()
+    {
+        try
+        {
+            using var probe = new SpeechSynthesizer();
+            return probe.GetInstalledVoices().Any(IsHebrewVoice);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsHebrewVoice(InstalledVoice voice) =>
+        voice.Enabled &&
+        (voice.VoiceInfo.Culture.Name.StartsWith("he", StringComparison.OrdinalIgnoreCase) ||
+         voice.VoiceInfo.Name.Contains("Asaf", StringComparison.OrdinalIgnoreCase));
+
     public NarrationService()
     {
         try
         {
             var synthesizer = new SpeechSynthesizer();
             var hebrewVoice = synthesizer.GetInstalledVoices()
-                .FirstOrDefault(voice =>
-                    voice.Enabled &&
-                    voice.VoiceInfo.Culture.Name.StartsWith("he", StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(IsHebrewVoice);
 
             if (hebrewVoice is null)
             {
