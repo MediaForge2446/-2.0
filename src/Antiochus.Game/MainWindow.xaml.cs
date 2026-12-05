@@ -1,7 +1,12 @@
 using System.Collections.ObjectModel;
 using System.IO;
-using Microsoft.Win32;
+using System.Runtime.InteropServices;
 using System.Windows.Media.Imaging;
+using DrawingBitmap = System.Drawing.Bitmap;
+using DrawingGraphics = System.Drawing.Graphics;
+using DrawingSize = System.Drawing.Size;
+using DrawingCopyPixelOperation = System.Drawing.CopyPixelOperation;
+using DrawingImageFormat = System.Drawing.Imaging.ImageFormat;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -17,7 +22,6 @@ public partial class MainWindow : Window
     private readonly SoundService _sound = new();
     private readonly NarrationService _voice = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
-    private readonly DispatcherTimer _desktopClockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly ObservableCollection<string> _logs = new();
     private readonly Random _random = new();
 
@@ -146,16 +150,77 @@ public partial class MainWindow : Window
 
         StoryLogs.ItemsSource = _logs;
         _timer.Tick += Timer_Tick;
-        _desktopClockTimer.Tick += (_, _) => UpdateDesktopClock();
         _voice.SpeechUnavailable += Voice_SpeechUnavailable;
-        UpdateDesktopClock();
     }
 
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        LoadDesktopWallpaper();
+        await CaptureDesktopSnapshotAsync();
         SetupCodeRain();
-        _desktopClockTimer.Start();
+    }
+
+    private const int SmCxScreen = 0;
+    private const int SmCyScreen = 1;
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+
+    private async Task CaptureDesktopSnapshotAsync()
+    {
+        try
+        {
+            // Hide the game before capturing so the image is the actual Windows desktop,
+            // including the user's own icons, wallpaper, taskbar and system tray.
+            Opacity = 0;
+            ShowInTaskbar = false;
+            Hide();
+            await Task.Delay(180);
+
+            var width = GetSystemMetrics(SmCxScreen);
+            var height = GetSystemMetrics(SmCyScreen);
+            if (width <= 0 || height <= 0)
+                throw new InvalidOperationException("Could not determine display size.");
+
+            using var bitmap = new DrawingBitmap(width, height);
+            using (var graphics = DrawingGraphics.FromImage(bitmap))
+            {
+                graphics.CopyFromScreen(
+                    0, 0, 0, 0,
+                    new DrawingSize(width, height),
+                    DrawingCopyPixelOperation.SourceCopy);
+            }
+
+            // The screenshot is encoded into memory only. It is never written to disk
+            // and is not transmitted to a server.
+            using var memory = new MemoryStream();
+            bitmap.Save(memory, DrawingImageFormat.Png);
+            memory.Position = 0;
+
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.StreamSource = memory;
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+
+            DesktopWallpaper.Source = image;
+            DesktopWallpaper.Visibility = Visibility.Visible;
+        }
+        catch
+        {
+            LoadDesktopWallpaper();
+        }
+        finally
+        {
+            ShowInTaskbar = true;
+            Show();
+            WindowState = WindowState.Normal;
+            Left = 0;
+            Top = 0;
+            Width = SystemParameters.PrimaryScreenWidth;
+            Height = SystemParameters.PrimaryScreenHeight;
+            Opacity = 1;
+        }
     }
 
     private void LoadDesktopWallpaper()
@@ -163,35 +228,29 @@ public partial class MainWindow : Window
         try
         {
             var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            var candidates = new List<string>
+            var candidates = new[]
             {
                 Path.Combine(windows, "Web", "Wallpaper", "Windows", "img0.jpg"),
                 Path.Combine(windows, "Web", "4K", "Wallpaper", "Windows", "img0_1920x1080.jpg"),
                 Path.Combine(windows, "Web", "Wallpaper", "Windows", "img1.jpg")
             };
 
-            var currentWallpaper = Registry.GetValue(
-                @"HKEY_CURRENT_USER\Control Panel\Desktop", "WallPaper", null) as string;
-            if (!string.IsNullOrWhiteSpace(currentWallpaper))
-                candidates.Add(currentWallpaper);
-
-            var wallpaper = candidates.FirstOrDefault(File.Exists);
-            if (wallpaper is null)
+            var path = candidates.FirstOrDefault(File.Exists);
+            if (path is null)
                 return;
 
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.UriSource = new Uri(wallpaper, UriKind.Absolute);
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            DesktopWallpaper.Source = bitmap;
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri(path, UriKind.Absolute);
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+            DesktopWallpaper.Source = image;
             DesktopWallpaper.Visibility = Visibility.Visible;
         }
         catch
         {
-            // Keep the blue desktop fallback background if the host wallpaper is unavailable.
+            // Leave the gradient fallback visible if neither capture nor wallpaper is available.
         }
     }
 
@@ -201,14 +260,7 @@ public partial class MainWindow : Window
             return;
 
         e.Handled = true;
-        FakeStartMenu.Visibility = Visibility.Collapsed;
         BeginTakeover();
-    }
-
-    private void UpdateDesktopClock()
-    {
-        DesktopClock.Text = DateTime.Now.ToString("HH:mm");
-        DesktopDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
     }
 
     private void SetupCodeRain()
@@ -280,22 +332,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OpenFile_Click(object sender, RoutedEventArgs e) => BeginTakeover();
-
-    private void StartMenuButton_Click(object sender, RoutedEventArgs e)
-    {
-        FakeStartMenu.Visibility = FakeStartMenu.Visibility == Visibility.Visible
-            ? Visibility.Collapsed
-            : Visibility.Visible;
-    }
-
     private void BeginTakeover()
     {
         if (_running || _finished)
             return;
 
-        FakeStartMenu.Visibility = Visibility.Collapsed;
-        DesktopToast.Visibility = Visibility.Collapsed;
         _running = true;
         _started = DateTime.UtcNow;
         _lastFrameElapsed = 0;
@@ -788,7 +829,6 @@ public partial class MainWindow : Window
         CrashProgress.Value = 0;
         PayloadProgress.Value = 0;
         UpdateNodeState(false);
-        DesktopToast.Visibility = Visibility.Visible;
         _desktopClockTimer.Start();
     }
 
@@ -800,7 +840,6 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _timer.Stop();
-        _desktopClockTimer.Stop();
         _voice.Dispose();
         _sound.Dispose();
     }

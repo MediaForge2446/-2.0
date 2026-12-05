@@ -2,13 +2,13 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="ANTIOCHUS 2.0 — מבצע האור האחרון"
-    WindowStyle="None" WindowState="Maximized" ResizeMode="NoResize"
-    ShowInTaskbar="True" Background="#03060B" Foreground="#F2F6FC"
+    WindowStyle="None" WindowState="Normal" ResizeMode="NoResize"
+    ShowInTaskbar="False" Opacity="0" Background="#03060B" Foreground="#F2F6FC"
     FlowDirection="RightToLeft" KeyDown="Window_KeyDown"
     Loaded="Window_Loaded" Closed="Window_Closed">
 
     <Grid x:Name="Root" ClipToBounds="True">
-        <!-- Windows 11-inspired simulated desktop. The host Windows shell remains untouched. -->
+        <!-- A real local screenshot: no hand-drawn Windows imitation. -->
         <Grid x:Name="Desktop" PreviewMouseLeftButtonDown="Desktop_PreviewMouseLeftButtonDown">
             <Grid.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -17,160 +17,11 @@
                     <GradientStop Color="#07172D" Offset="1"/>
                 </LinearGradientBrush>
             </Grid.Background>
-            <Image x:Name="DesktopWallpaper" Stretch="UniformToFill"
-                   IsHitTestVisible="False" Visibility="Collapsed"
+            <Image x:Name="DesktopWallpaper"
+                   Stretch="Fill"
+                   Visibility="Collapsed"
+                   IsHitTestVisible="False"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
-            <Border Background="#0506152B" IsHitTestVisible="False"/>
-
-            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top"
-                        Margin="22,20,0,90">
-                <Button Style="{StaticResource DesktopIcon}" >
-                    <StackPanel>
-                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
-                        <TextBlock Text="סל המיחזור" FontSize="12" Foreground="White"
-                                   HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource DesktopIcon}" >
-                    <StackPanel>
-                        <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
-                        <TextBlock Text="מחשב זה" FontSize="12" Foreground="White"
-                                   HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource DesktopIcon}" >
-                    <StackPanel>
-                        <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
-                        <TextBlock Text="מסמכים" FontSize="12" Foreground="White"
-                                   HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource DesktopIcon}" >
-                    <StackPanel>
-                        <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Microsoft Edge" FontSize="12" Foreground="White"
-                                   HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource DesktopIcon}" Click="OpenFile_Click">
-                    <StackPanel>
-                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="34" HorizontalAlignment="Center"/>
-                        <TextBlock Text="HANUKKAH_LAST_LIGHT" FontSize="10" Foreground="White"
-                                   HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-
-            <Border x:Name="DesktopToast" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                    Margin="0,0,22,88" Width="360" Background="#F2F6FAFC"
-                    BorderBrush="#DDE6ED" BorderThickness="1" CornerRadius="12"
-                    Padding="16" FlowDirection="LeftToRight">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="24" ShadowDepth="7" Opacity="0.24" Color="#000000"/>
-                </Border.Effect>
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="◈" FontSize="22" Foreground="#2777C8" VerticalAlignment="Top"/>
-                    <StackPanel Grid.Column="1">
-                        <DockPanel>
-                            <TextBlock Text="התראות" FontWeight="SemiBold" Foreground="#263445" FontSize="12"/>
-                            <TextBlock Text="עכשיו" Foreground="#687789" FontSize="10" DockPanel.Dock="Right"/>
-                        </DockPanel>
-                        <TextBlock Text="קובץ חדש ממתין לפתיחה"
-                                   Foreground="#162333" FontWeight="SemiBold" FontSize="13" Margin="0,8,0,3"/>
-                        <TextBlock Text="HANUKKAH_LAST_LIGHT.pkg · מקור לא מאומת"
-                                   Foreground="#526477" FontSize="11" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- Centered Windows 11-style taskbar. -->
-            <Border Height="66" VerticalAlignment="Bottom" Background="#DDF0F5FA"
-                    BorderBrush="#A9CFDAE8" BorderThickness="0,1,0,0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
-                        <Button Style="{StaticResource TaskbarButton}" Click="StartMenuButton_Click" ToolTip="התחל">
-                            <Grid Width="25" Height="25">
-                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                <Rectangle Fill="#1686E8" Margin="0,0,2,2"/>
-                                <Rectangle Grid.Column="1" Fill="#1686E8" Margin="2,0,0,2"/>
-                                <Rectangle Grid.Row="1" Fill="#1686E8" Margin="0,2,2,0"/>
-                                <Rectangle Grid.Row="1" Grid.Column="1" Fill="#1686E8" Margin="2,2,0,0"/>
-                            </Grid>
-                        </Button>
-                        <Border Height="40" Width="205" CornerRadius="20" Background="#EAF4F8FC"
-                                BorderBrush="#C7D6E3" BorderThickness="1" Margin="3,0" Padding="12,0">
-                            <DockPanel FlowDirection="LeftToRight">
-                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="#536779" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                                <TextBlock Text="חיפוש" Foreground="#536779" FontSize="13" VerticalAlignment="Center"/>
-                            </DockPanel>
-                        </Border>
-                        <Button Style="{StaticResource TaskbarButton}" ToolTip="תצוגת משימות">
-                            <TextBlock Text="&#xE7C4;" FontFamily="Segoe MDL2 Assets" FontSize="21" Foreground="#49657D"/>
-                        </Button>
-                        <Button Style="{StaticResource TaskbarButton}" ToolTip="סייר הקבצים">
-                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#E4B74C"/>
-                        </Button>
-                        <Button Style="{StaticResource TaskbarButton}" ToolTip="Microsoft Edge">
-                            <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#248DE3"/>
-                        </Button>
-                        <Button Style="{StaticResource TaskbarButton}" ToolTip="הגדרות">
-                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#52697C"/>
-                        </Button>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
-                                VerticalAlignment="Center" Margin="0,0,22,0" FlowDirection="LeftToRight">
-                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" Foreground="#3F5366" FontSize="15" VerticalAlignment="Center" Margin="6,0"/>
-                        <TextBlock Text="&#xE701;" FontFamily="Segoe MDL2 Assets" Foreground="#3F5366" FontSize="16" VerticalAlignment="Center" Margin="6,0"/>
-                        <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" Foreground="#3F5366" FontSize="15" VerticalAlignment="Center" Margin="6,0"/>
-                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="DesktopClock" Text="11:08" Foreground="#26394B"
-                                       FontSize="12" HorizontalAlignment="Right"/>
-                            <TextBlock x:Name="DesktopDate" Text="04/12/2026" Foreground="#526578"
-                                       FontSize="10" HorizontalAlignment="Right"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <Border x:Name="FakeStartMenu" Width="570" Height="610"
-                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,76"
-                    Background="#F1F5F9FC" BorderBrush="#D7E1EA" BorderThickness="1"
-                    CornerRadius="14" Padding="24" Visibility="Collapsed">
-                <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Opacity="0.28"/></Border.Effect>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <DockPanel>
-                        <TextBlock Text="מוצמד" Foreground="#233448" FontSize="17" FontWeight="SemiBold"/>
-                        <TextBlock Text="כל האפליקציות  ›" Foreground="#3F5A70" FontSize="12" DockPanel.Dock="Right"/>
-                    </DockPanel>
-                    <UniformGrid Grid.Row="1" Columns="4" Margin="4,28,4,18">
-                        <StackPanel Margin="7"><TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#248DE3" HorizontalAlignment="Center"/><TextBlock Text="Edge" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                        <StackPanel Margin="7"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#E4B74C" HorizontalAlignment="Center"/><TextBlock Text="סייר הקבצים" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                        <StackPanel Margin="7"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#52697C" HorizontalAlignment="Center"/><TextBlock Text="הגדרות" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                        <StackPanel Margin="7"><TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#3D9BDE" HorizontalAlignment="Center"/><TextBlock Text="אבטחת Windows" Foreground="#283B4D" FontSize="11" HorizontalAlignment="Center"/></StackPanel>
-                    </UniformGrid>
-                    <Border Grid.Row="2" Background="#E7EDF3" CornerRadius="9" Padding="12">
-                        <DockPanel>
-                            <TextBlock Text="●  משתמש מקומי" Foreground="#34495D" FontSize="12"/>
-                            <Button Content="כיבוי" Click="OpenFile_Click" DockPanel.Dock="Right"
-                                    Background="Transparent" BorderThickness="0" Foreground="#34495D"/>
-                        </DockPanel>
-                    </Border>
-                </Grid>
-            </Border>
         </Grid>
 
         <!-- The takeover is a theatrical simulation confined to this window. -->
