@@ -189,111 +189,503 @@
                     </StackPanel>
                 </Grid>
 
-                <Grid x:Name="StoryScreen" Visibility="Collapsed" Background="#E8070B12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="66"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="49"/>
-                    </Grid.RowDefinitions>
-                    <Border Background="#C90D1521" BorderBrush="#2B3C50" BorderThickness="0,0,0,1" Padding="28,0">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                                <Ellipse Width="8" Height="8" Fill="#FF4C68" Margin="0,0,10,0"/>
-                                <TextBlock Text="ANTIOCHUS 2.0" FontFamily="Consolas" FontSize="14"
-                                           FontWeight="Bold" Foreground="#FF7186"/>
-                            </StackPanel>
-                            <TextBlock Text="פרוטוקול מבצע האור האחרון" Foreground="#A4B4C5"
-                                       VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="13"/>
-                            <TextBlock x:Name="StoryClock" Text="00:36" Foreground="#FF7186"
-                                       FontFamily="Consolas" FontSize="16" DockPanel.Dock="Right"
-                                       VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
+                <Grid x:Name="StoryScreen" Visibility="Collapsed" ClipToBounds="True">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.68,0.44" GradientOrigin="0.68,0.44" RadiusX="0.95" RadiusY="0.95">
+                            <GradientStop Color="#182B50" Offset="0"/>
+                            <GradientStop Color="#0B1730" Offset="0.48"/>
+                            <GradientStop Color="#050A18" Offset="0.82"/>
+                            <GradientStop Color="#02040B" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+                    <Canvas IsHitTestVisible="False" Opacity="0.42">
+                        <Ellipse Width="900" Height="900" Canvas.Left="760" Canvas.Top="-260"
+                                 Stroke="#2444A0C0" StrokeThickness="1"/>
+                        <Ellipse Width="760" Height="760" Canvas.Left="830" Canvas.Top="-190"
+                                 Stroke="#3345B9D0" StrokeThickness="1" StrokeDashArray="2 10"/>
+                        <Ellipse Width="620" Height="620" Canvas.Left="900" Canvas.Top="-120"
+                                 Stroke="#2245B9D0" StrokeThickness="1"/>
+                        <Path Data="M0,120 L680,120 820,0 M0,660 L540,660 690,780 M1160,0 L1160,170 1920,170 M1330,1080 L1330,900 1920,900"
+                              Stroke="#2852A4B9" StrokeThickness="1"/>
+                        <Path Data="M0,200 L400,200 M0,208 L270,208 M1420,820 L1920,820 M1640,828 L1920,828"
+                              Stroke="#3656C8D9" StrokeThickness="1"/>
+                    </Canvas>
 
-                    <Grid Grid.Row="1" Margin="48,30">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
-                        <StackPanel x:Name="StoryBlock" VerticalAlignment="Center" Margin="0,0,34,0" Opacity="1">
-                            <Border Background="#2B26303C" BorderBrush="#67435365" BorderThickness="1"
-                                    CornerRadius="5" HorizontalAlignment="Right" Padding="11,6">
-                                <TextBlock x:Name="StoryPhase" Text="01 / SIGNAL BREACH"
-                                           FontFamily="Consolas" FontSize="11" Foreground="#FF7186"/>
-                            </Border>
-                            <TextBlock x:Name="StoryHeadline" Text="המערכת כבר אינה שלכם."
-                                       FontSize="43" FontWeight="Bold" Foreground="#F4F7FB"
-                                       Margin="0,25,0,17" TextWrapping="Wrap" LineHeight="55"/>
-                            <TextBlock x:Name="StoryNarrative"
-                                       Text="רגע אחד הכול היה רגיל. ואז, מאחורי המסך, משהו התעורר."
-                                       FontSize="20" Foreground="#C1CFDC" TextWrapping="Wrap"
-                                       LineHeight="35" MaxWidth="790"/>
-                            <TextBlock x:Name="StorySubtitle" Text="מקור החדירה: לא ידוע"
-                                       FontSize="14" Foreground="#8199B0" Margin="0,22,0,0"
-                                       TextWrapping="Wrap"/>
-                            <Border Margin="0,42,0,0" Background="#26303D" CornerRadius="3" Height="5">
-                                <ProgressBar x:Name="StoryProgress" Minimum="0" Maximum="100"
-                                             Value="0" BorderThickness="0" Background="#26303D"
-                                             Foreground="#FA4563"/>
-                            </Border>
-                            <DockPanel Margin="0,10,0,0" FlowDirection="LeftToRight">
-                                <TextBlock x:Name="StoryPercent" Text="15%" Foreground="#FF7186"
-                                           FontFamily="Consolas" FontSize="11" DockPanel.Dock="Left"/>
-                                <TextBlock Text="שחזור שמונת מנגנוני ההגנה"
-                                           Foreground="#778DA3" FontSize="11"/>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="76"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="58"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="54,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Grid Width="34" Height="34" Margin="0,0,14,0">
+                                    <Ellipse Stroke="#65F0E1" StrokeThickness="1.5" Opacity="0.92"/>
+                                    <Path Data="M17,5 L26,17 17,29 8,17 Z" Stroke="#E3C98A" StrokeThickness="1.4" Fill="#2035AFC1"/>
+                                    <Ellipse Width="5" Height="5" Fill="#E7F9FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="ANTIOCHUS 2.0" FontFamily="Consolas"
+                                               FontSize="16" FontWeight="Bold" Foreground="#E7F7FF"/>
+                                    <TextBlock Text="THE LAST LIGHT PROTOCOL" FontFamily="Consolas"
+                                               FontSize="9" Foreground="#6F9BAB" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border Width="1" Height="32" Background="#3954778D" Margin="24,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="INTRUSION SEQUENCE" FontFamily="Consolas"
+                                               FontSize="10" Foreground="#FF7A90"/>
+                                    <TextBlock Text="SIMULATION NODE / LOCAL" FontFamily="Consolas"
+                                               FontSize="9" Foreground="#7290A8" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,34,0">
+                                    <TextBlock Text="SYSTEM INTEGRITY" FontFamily="Consolas"
+                                               FontSize="9" Foreground="#7898AE" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="COMPROMISED" FontFamily="Consolas"
+                                               FontSize="12" Foreground="#FF718A" FontWeight="Bold"
+                                               HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <Border Width="1" Height="34" Background="#3954778D" Margin="0,0,25,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="ELAPSED" FontFamily="Consolas" FontSize="9"
+                                               Foreground="#7898AE"/>
+                                    <TextBlock x:Name="StoryClock" Text="00:36" Foreground="#F2D79A"
+                                               FontFamily="Consolas" FontSize="20" FontWeight="Bold"
+                                               Margin="0,1,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Grid.Row="1" Height="1" VerticalAlignment="Bottom"
+                                    Background="#3960A4B9"/>
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="74,26,54,22">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.12*"/>
+                                <ColumnDefinition Width="0.88*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid VerticalAlignment="Center" Margin="0,0,20,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="#FF5979" CornerRadius="2" Margin="0,8,0,10"/>
+                                <StackPanel Grid.Column="1" x:Name="StoryBlock" Opacity="1">
+                                    <DockPanel FlowDirection="LeftToRight" Margin="0,0,0,20">
+                                        <TextBlock x:Name="StoryPhase" Text="01 / SIGNAL BREACH"
+                                                   FontFamily="Consolas" FontSize="12" FontWeight="Bold"
+                                                   Foreground="#74DDE7"/>
+                                        <TextBlock Text="  /  LIVE THREAT FEED" FontFamily="Consolas"
+                                                   FontSize="10" Foreground="#6E849E"/>
+                                        <Ellipse Width="6" Height="6" Fill="#FF6682"
+                                                 Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="REC" FontFamily="Consolas" FontSize="9"
+                                                   Foreground="#FF8194" Margin="6,0,0,0"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="StoryHeadline" Text="המערכת כבר אינה שלכם."
+                                               FontSize="58" FontWeight="Bold" Foreground="#F4F9FF"
+                                               Margin="0,0,0,24" TextWrapping="Wrap"
+                                               LineHeight="70" MaxWidth="820"/>
+                                    <TextBlock x:Name="StoryNarrative"
+                                               Text="רגע אחד הכול היה רגיל. ואז, מאחורי המסך, משהו התעורר."
+                                               FontSize="21" Foreground="#B8CDDE" TextWrapping="Wrap"
+                                               LineHeight="36" MaxWidth="780"/>
+                                    <TextBlock x:Name="StorySubtitle" Text="מקור החדירה: לא ידוע"
+                                               FontSize="13" Foreground="#F0D49A" Margin="0,24,0,0"
+                                               TextWrapping="Wrap" FontFamily="Consolas"/>
+                                    <Grid Margin="0,46,0,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="3"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <ProgressBar x:Name="StoryProgress" Minimum="0" Maximum="100"
+                                                     Value="0" Background="#1C2D4A" Foreground="#58DDE1"
+                                                     BorderThickness="0" Height="3"/>
+                                        <DockPanel Grid.Row="1" Margin="0,12,0,0" FlowDirection="LeftToRight">
+                                            <TextBlock x:Name="StoryPercent" Text="15%" Foreground="#F0D49A"
+                                                       FontFamily="Consolas" FontSize="11" DockPanel.Dock="Left"/>
+                                            <TextBlock Text="DEFENSE NETWORK / 08 NODES LOCKED"
+                                                       Foreground="#7895AC" FontFamily="Consolas" FontSize="10"/>
+                                        </DockPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Viewbox Width="580" Height="580" Stretch="Uniform">
+                                    <Canvas Width="560" Height="560">
+                                        <Ellipse Width="510" Height="510" Canvas.Left="25" Canvas.Top="25"
+                                                 Stroke="#3556A0B8" StrokeThickness="1"/>
+                                        <Ellipse Width="460" Height="460" Canvas.Left="50" Canvas.Top="50"
+                                                 Stroke="#8061C5D5" StrokeThickness="1.2"
+                                                 StrokeDashArray="1 9"/>
+                                        <Ellipse Width="360" Height="360" Canvas.Left="100" Canvas.Top="100"
+                                                 Stroke="#3D63A2B8" StrokeThickness="1"/>
+                                        <Ellipse Width="240" Height="240" Canvas.Left="160" Canvas.Top="160"
+                                                 Stroke="#3858B4CF" StrokeThickness="1.2"
+                                                 StrokeDashArray="10 5 2 5"/>
+                                        <Path Data="M280,18 L280,542 M18,280 L542,280 M96,96 L464,464 M464,96 L96,464"
+                                              Stroke="#2855A3B8" StrokeThickness="1"/>
+                                        <Path Data="M280,60 L470,170 470,390 280,500 90,390 90,170 Z"
+                                              Stroke="#8055D8DE" StrokeThickness="1.2" Fill="#07162B3B"/>
+                                        <Ellipse Width="178" Height="178" Canvas.Left="191" Canvas.Top="191"
+                                                 Fill="#142D9CA8" Stroke="#6685E2E5" StrokeThickness="1.2"/>
+                                        <Ellipse Width="142" Height="142" Canvas.Left="209" Canvas.Top="209"
+                                                 Stroke="#A3DCE3E8" StrokeThickness="1"
+                                                 StrokeDashArray="3 7"/>
+                                        <StackPanel Canvas.Left="210" Canvas.Top="232" Width="140"
+                                                    HorizontalAlignment="Center">
+                                            <TextBlock Text="DEFENSE" FontFamily="Consolas" FontSize="10"
+                                                       Foreground="#79C8D2" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="08" FontFamily="Consolas" FontSize="64"
+                                                       FontWeight="Bold" Foreground="#F2F9FF"
+                                                       HorizontalAlignment="Center" Margin="0,-2,0,-5"/>
+                                            <TextBlock Text="NODES LOCKED" FontFamily="Consolas" FontSize="9"
+                                                       Foreground="#E1C989" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <Border x:Name="Node01" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="249" Canvas.Top="16" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="01" FontFamily="Consolas" FontSize="17"
+                                                           Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus01" Text="SEALED"
+                                                           FontFamily="Consolas" FontSize="7"
+                                                           Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node02" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="405" Canvas.Top="82" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="02" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus02" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node03" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="482" Canvas.Top="249" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="03" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus03" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node04" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="405" Canvas.Top="405" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="04" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus04" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node05" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="249" Canvas.Top="482" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="05" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus05" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node06" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="82" Canvas.Top="405" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="06" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus06" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node07" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="16" Canvas.Top="249" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="07" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus07" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="Node08" Width="62" Height="62" CornerRadius="31"
+                                                Canvas.Left="82" Canvas.Top="82" Background="#D9091A2D"
+                                                BorderBrush="#67C3D1" BorderThickness="1.3">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="08" FontFamily="Consolas" FontSize="17" Foreground="#EAF9FF" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="NodeStatus08" Text="SEALED" FontFamily="Consolas" FontSize="7" Foreground="#FF7186" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="MEMORY" Canvas.Left="253" Canvas.Top="80" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="LOGIC" Canvas.Left="477" Canvas.Top="160" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="HISTORY" Canvas.Left="490" Canvas.Top="390" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="PATTERN" Canvas.Left="430" Canvas.Top="475" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="AUDIO" Canvas.Left="262" Canvas.Top="550" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="TEAM" Canvas.Left="43" Canvas.Top="475" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="LIGHT" Canvas.Left="5" Canvas.Top="160" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                        <TextBlock Text="CORE" Canvas.Left="86" Canvas.Top="75" FontFamily="Consolas" FontSize="9" Foreground="#7C9DB2"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Grid>
+                        </Grid>
+
+                        <Grid Grid.Row="2" Margin="54,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel VerticalAlignment="Center" FlowDirection="LeftToRight">
+                                <TextBlock Text="LOCAL SIMULATION / OFFLINE PROTOCOL"
+                                           FontFamily="Consolas" FontSize="9" Foreground="#5F7B97"/>
+                                <TextBlock Text="  •  " Foreground="#62D2DD" FontSize="11"/>
+                                <TextBlock Text="NO HOST SYSTEM CHANGES" FontFamily="Consolas"
+                                           FontSize="9" Foreground="#5F7B97"/>
                             </DockPanel>
-                        </StackPanel>
-
-                        <Border Grid.Column="1" Background="#D20C1420" BorderBrush="#304459"
-                                BorderThickness="1" CornerRadius="15" Padding="20" VerticalAlignment="Center">
-                            <StackPanel>
-                                <DockPanel FlowDirection="LeftToRight">
-                                    <TextBlock Text="DEFENSE MATRIX" Foreground="#78DDE8"
-                                               FontFamily="Consolas" FontSize="11"/>
-                                    <TextBlock Text="08 LOCKED" Foreground="#FF7186"
-                                               FontFamily="Consolas" FontSize="10" DockPanel.Dock="Right"/>
-                                </DockPanel>
-                                <UniformGrid Columns="4" Rows="2" Margin="0,14,0,15">
-                                    <Border x:Name="Node01" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="01" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus01" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node02" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="02" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus02" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node03" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="03" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus03" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node04" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="04" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus04" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node05" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="05" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus05" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node06" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="06" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus06" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node07" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="07" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus07" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                    <Border x:Name="Node08" Style="{StaticResource MatrixCell}"><StackPanel><TextBlock Text="08" Foreground="#E5EDF5" FontFamily="Consolas" FontSize="15"/><TextBlock x:Name="NodeStatus08" Text="SEALED" Foreground="#FF7186" FontFamily="Consolas" FontSize="8" Margin="0,5,0,0"/></StackPanel></Border>
-                                </UniformGrid>
-                                <TextBlock Text="LIVE SYSTEM TRACE" Foreground="#9FB1C4"
-                                           FontFamily="Consolas" FontSize="10" Margin="0,0,0,8"/>
-                                <Border Background="#080E17" BorderBrush="#26384B"
-                                        BorderThickness="1" CornerRadius="8" Padding="10" Height="140">
-                                    <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                                        <ItemsControl x:Name="StoryLogs">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding}" Foreground="#8BA8BF"
-                                                               FontFamily="Consolas" FontSize="10" Margin="0,3"/>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
-                                </Border>
-                            </StackPanel>
-                        </Border>
+                            <TextBlock Grid.Column="1" Text="האזינו. הישארו יחד. האור הוא המפתח."
+                                       Foreground="#96AEC2" FontSize="11" VerticalAlignment="Center"/>
+                        </Grid>
                     </Grid>
-
-                    <Border Grid.Row="2" Background="#C9080E17" BorderBrush="#28394C"
-                            BorderThickness="0,1,0,0" Padding="26,0">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <TextBlock Text="LOCAL SIMULATION · OFFLINE PROTOCOL"
-                                       Foreground="#647C94" FontFamily="Consolas"
-                                       FontSize="9" VerticalAlignment="Center"/>
-                            <TextBlock Text="האזינו. הישארו יחד. האור הוא המפתח."
-                                       Foreground="#A1B4C6" FontSize="11"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <TextBlock Text="ESC / SAFE EXIT" Foreground="#647C94"
-                                       FontFamily="Consolas" FontSize="9" DockPanel.Dock="Right"
-                                       VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
                 </Grid>
+
+                <Grid x:Name="RecoveryScene" Visibility="Collapsed" ClipToBounds="True">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.96" RadiusY="0.96">
+                            <GradientStop Color="#225C67" Offset="0"/>
+                            <GradientStop Color="#102A46" Offset="0.38"/>
+                            <GradientStop Color="#081326" Offset="0.74"/>
+                            <GradientStop Color="#02040D" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+                    <Canvas x:Name="RecoveryParticlesCanvas" IsHitTestVisible="False" Panel.ZIndex="1" Opacity="0.8"/>
+                    <Canvas IsHitTestVisible="False" Panel.ZIndex="0" Opacity="0.36">
+                        <Path Data="M0,130 L280,130 360,50 M0,810 L420,810 520,910 M1500,0 L1500,220 1920,220 M1420,1080 L1420,880 1920,880"
+                              Stroke="#3E5AD8E0" StrokeThickness="1"/>
+                        <Ellipse Width="1200" Height="1200" Canvas.Left="360" Canvas.Top="-290"
+                                 Stroke="#2442A2B5" StrokeThickness="1"/>
+                        <Ellipse Width="990" Height="990" Canvas.Left="465" Canvas.Top="-185"
+                                 Stroke="#3C4AA4BA" StrokeThickness="1" StrokeDashArray="2 12"/>
+                    </Canvas>
+
+                    <Grid Margin="54,22,54,22" Panel.ZIndex="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="104"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="76"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <DockPanel FlowDirection="LeftToRight">
+                                    <Ellipse Width="7" Height="7" Fill="#63F6DC" Margin="0,0,11,0"/>
+                                    <TextBlock Text="ANTIOCHUS 2.0  /  COUNTER-INVASION"
+                                               FontFamily="Consolas" FontSize="11" FontWeight="Bold"
+                                               Foreground="#70C3D0"/>
+                                </DockPanel>
+                                <TextBlock x:Name="RecoveryHeadline" Text="מחזירים את השליטה."
+                                           FontSize="42" FontWeight="Bold" Foreground="#F5FBFF"
+                                           Margin="0,10,0,3"/>
+                                <TextBlock x:Name="RecoveryNarrative"
+                                           Text="מערכת הליבה עולה מחדש. כל ערוץ הגנה ייבדק ויאומת בנפרד."
+                                           FontSize="15" Foreground="#A9C8D6" MaxWidth="850"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <TextBlock Text="NETWORK STATUS" FontFamily="Consolas"
+                                           FontSize="9" Foreground="#77A5B7" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="RecoveryStageCount" Text="00 / 08"
+                                           FontFamily="Consolas" FontSize="30" FontWeight="Bold"
+                                           Foreground="#F0D49B" HorizontalAlignment="Right"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Viewbox Grid.Row="1" Stretch="Uniform" MaxWidth="1200" MaxHeight="650"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Canvas Width="1200" Height="650">
+                                <Path Data="M600,0 L600,650 M0,325 L1200,325 M180,80 L1020,570 M1020,80 L180,570"
+                                      Stroke="#2855C1D0" StrokeThickness="1"/>
+                                <Polygon Points="600,24 825,150 825,500 600,626 375,500 375,150"
+                                         Stroke="#4B57AFC2" StrokeThickness="1.2"
+                                         Fill="#07152638"/>
+                                <Polygon Points="600,80 777,181 777,469 600,570 423,469 423,181"
+                                         Stroke="#3B6ED0D0" StrokeThickness="1"
+                                         StrokeDashArray="5 8" Fill="#061A2A3A"/>
+
+                                <Line X1="600" Y1="325" X2="600" Y2="46" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="790" Y2="110" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="870" Y2="325" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="790" Y2="540" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="600" Y2="604" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="410" Y2="540" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="330" Y2="325" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+                                <Line X1="600" Y1="325" X2="410" Y2="110" Stroke="#6686C9D0" StrokeThickness="1.5" StrokeDashArray="4 8"/>
+
+                                <Ellipse Width="540" Height="540" Canvas.Left="330" Canvas.Top="55"
+                                         Stroke="#4265B0BE" StrokeThickness="1.1" Opacity="0.82"/>
+                                <Ellipse x:Name="RecoveryOuterRing" Width="500" Height="500"
+                                         Canvas.Left="350" Canvas.Top="75" Stroke="#76A2E6E8"
+                                         StrokeThickness="1.4" StrokeDashArray="1 11"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><RotateTransform/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="RecoveryMiddleRing" Width="430" Height="430"
+                                         Canvas.Left="385" Canvas.Top="110" Stroke="#62C2E6DA"
+                                         StrokeThickness="2.1" StrokeDashArray="20 7 2 7"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><RotateTransform/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="RecoveryInnerRing" Width="350" Height="350"
+                                         Canvas.Left="425" Canvas.Top="150" Stroke="#B1E8CD96"
+                                         StrokeThickness="1.6" StrokeDashArray="3 9"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><RotateTransform/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse Width="300" Height="300" Canvas.Left="450" Canvas.Top="175"
+                                         Fill="#1A6DD2C9" Stroke="#8C71C8D0" StrokeThickness="1.5"/>
+                                <Ellipse x:Name="RecoveryCoreHalo" Width="270" Height="270"
+                                         Canvas.Left="465" Canvas.Top="190" IsHitTestVisible="False">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#E2B6FFF3" Offset="0"/>
+                                            <GradientStop Color="#9B62E5D5" Offset="0.32"/>
+                                            <GradientStop Color="#4A2BAEB9" Offset="0.68"/>
+                                            <GradientStop Color="#002DDBCB" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect Color="#4CF5D5" BlurRadius="60"
+                                                          ShadowDepth="0" Opacity="0.72"/>
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                                <Ellipse x:Name="RecoveryCorePulseRing" Width="230" Height="230"
+                                         Canvas.Left="485" Canvas.Top="210" Stroke="#D8FFF6"
+                                         StrokeThickness="1.5" Opacity="0.72"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Polygon Points="600,220 672,262 672,378 600,420 528,378 528,262"
+                                         Fill="#D8122938" Stroke="#B1C5ECEA" StrokeThickness="1.8"/>
+                                <StackPanel Canvas.Left="516" Canvas.Top="280" Width="168">
+                                    <TextBlock Text="REACTOR CORE" FontFamily="Consolas"
+                                               FontSize="11" Foreground="#A4FFF0"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="RecoveryCorePercent" Text="00%"
+                                               FontFamily="Consolas" FontSize="53"
+                                               FontWeight="Bold" Foreground="#F4FFF9"
+                                               HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="RecoveryCurrentSector" Text="AWAITING CORE LINK"
+                                               FontFamily="Consolas" FontSize="9"
+                                               Foreground="#E8D39E" TextAlignment="Center"
+                                               TextWrapping="Wrap" Width="160"/>
+                                </StackPanel>
+
+                                <Border x:Name="RecoveryNode01" Width="66" Height="66"
+                                        Canvas.Left="567" Canvas.Top="13" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="01" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus01" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode02" Width="66" Height="66"
+                                        Canvas.Left="757" Canvas.Top="77" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="02" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus02" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode03" Width="66" Height="66"
+                                        Canvas.Left="837" Canvas.Top="292" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="03" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus03" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode04" Width="66" Height="66"
+                                        Canvas.Left="757" Canvas.Top="507" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="04" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus04" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode05" Width="66" Height="66"
+                                        Canvas.Left="567" Canvas.Top="571" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="05" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus05" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode06" Width="66" Height="66"
+                                        Canvas.Left="377" Canvas.Top="507" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="06" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus06" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode07" Width="66" Height="66"
+                                        Canvas.Left="297" Canvas.Top="292" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="07" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus07" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RecoveryNode08" Width="66" Height="66"
+                                        Canvas.Left="377" Canvas.Top="77" CornerRadius="33"
+                                        Background="#DC0B1C31" BorderBrush="#77D5E0" BorderThickness="1.6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="08" FontFamily="Consolas" FontSize="19" Foreground="#F1FBFF" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="RecoveryNodeStatus08" Text="LOCKED" FontFamily="Consolas" FontSize="7" Foreground="#FF8294" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="MEMORY ARCHIVE" Canvas.Left="536" Canvas.Top="83" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="LOGIC ENGINE" Canvas.Left="832" Canvas.Top="112" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="HISTORY" Canvas.Left="916" Canvas.Top="322" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="PATTERN MATRIX" Canvas.Left="827" Canvas.Top="578" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="AUDIO CHANNEL" Canvas.Left="540" Canvas.Top="637" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="TEAM LINK" Canvas.Left="250" Canvas.Top="578" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="LIGHT SOURCE" Canvas.Left="180" Canvas.Top="322" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                                <TextBlock Text="ANTIOCHUS CORE" Canvas.Left="255" Canvas.Top="112" FontFamily="Consolas" FontSize="10" Foreground="#8AB9C5"/>
+                            </Canvas>
+                        </Viewbox>
+
+                        <Grid Grid.Row="2" Margin="5,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" FlowDirection="LeftToRight" Margin="0,0,0,8">
+                                <TextBlock Text="GLOBAL RESTORATION PROGRESS"
+                                           FontFamily="Consolas" FontSize="10" Foreground="#80B9C6"/>
+                                <TextBlock x:Name="RecoveryPercent" Text="00%"
+                                           FontFamily="Consolas" FontSize="12" FontWeight="Bold"
+                                           Foreground="#F1D99F" DockPanel.Dock="Right"/>
+                            </DockPanel>
+                            <ProgressBar x:Name="RecoveryProgress" Grid.Row="1" Height="5"
+                                         Minimum="0" Maximum="100" Value="0"
+                                         Background="#203B50" Foreground="#71F0D0" BorderThickness="0"/>
+                            <DockPanel Grid.Row="2" FlowDirection="LeftToRight" Margin="0,8,0,0">
+                                <TextBlock x:Name="RecoveryStatus" Text="מתחבר אל ליבת השחזור..."
+                                           Foreground="#B8D2DD" FontSize="12"/>
+                                <TextBlock x:Name="RecoveryLog" Text="[CORE] RESTORE HANDSHAKE INITIALIZED"
+                                           FontFamily="Consolas" FontSize="9" Foreground="#7FA5B6"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
                 <Grid x:Name="RecoveryScene" Visibility="Collapsed" ClipToBounds="True">
                     <Grid.Background>
                         <RadialGradientBrush Center="0.43,0.48" GradientOrigin="0.43,0.48" RadiusX="0.95" RadiusY="0.95">
