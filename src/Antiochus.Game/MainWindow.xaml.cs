@@ -263,7 +263,7 @@ public partial class MainWindow : Window
         CodeRainCanvas.Opacity = 0.48;
         _timer.Start();
 
-        _ = _sound.PlayAsync("ambience", 0.46, loop: true);
+        _ = _sound.PlayAsync("ambience", 0.18, loop: true);
         ShowAttackStage(0);
     }
 
@@ -299,7 +299,6 @@ public partial class MainWindow : Window
                     if (elapsed - _lastGlitchSoundAt > 2.25)
                     {
                         _lastGlitchSoundAt = elapsed;
-                        _ = _sound.PlayAsync("glitch", 0.20);
                     }
                 }
             }
@@ -366,9 +365,7 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "INITIALIZING SECURE CHANNEL...";
                 TerminalTextB.Text = "WAITING FOR REMOTE RESPONSE...";
                 ShowOnly(TerminalScene);
-                _ = _sound.PlayAsync("riser", 0.52);
-                _ = _sound.PlayAsync("whoosh", 0.82);
-                _ = _sound.PlayAsync("static", 0.34);
+                _ = _sound.PlayAsync("whoosh", 0.55);
                 TriggerFlash(0.45);
                 TriggerGlitch();
                 break;
@@ -378,8 +375,7 @@ public partial class MainWindow : Window
                 SecurityTitle.Text = "זוהתה פעילות חריגה";
                 SecurityMessage.Text = "תהליך לא מזוהה מנסה לשנות הרשאות מערכת ולגשת לאזורי הגנה. ניסיון החסימה נכשל.";
                 ShowOnly(SecurityScene);
-                _ = _sound.PlayAsync("siren", 0.76);
-                _ = _sound.PlayAsync("glitch", 0.20);
+                // Visual warning only. The score stays restrained here.
                 TriggerFlash(0.72);
                 TriggerShake(2);
                 TriggerGlitch();
@@ -393,9 +389,7 @@ public partial class MainWindow : Window
                 TerminalTextA.Text = "FIREWALL: DISABLED\nADMIN TOKEN: CAPTURED\nSESSION OWNER: UNKNOWN\nMEMORY MAP: UNLOCKED";
                 TerminalTextB.Text = "TRACE 0x00A1 -> 0xFF92\nKEY EXCHANGE: ACCEPTED\nROOT SHELL: ACTIVE\nRECOVERY: DENIED";
                 ShowOnly(TerminalScene);
-                _ = _sound.PlayAsync("turbine", 0.48);
-                _ = _sound.PlayAsync("impact", 0.94);
-                _ = _sound.PlayAsync("static", 0.32);
+                // Let the attack build visually; save the heavy impact for deployment.
                 TriggerFlash(0.85);
                 TriggerShake(3);
                 TriggerGlitch();
@@ -404,9 +398,7 @@ public partial class MainWindow : Window
             case 3:
                 CodeRainCanvas.Opacity = 0.045;
                 ShowOnly(CrashScene);
-                _ = _sound.PlayAsync("crash", 0.96);
-                _ = _sound.PlayAsync("glitch", 0.38);
-                _ = _sound.PlayAsync("static", 0.50);
+                // Silent visual crash sequence.
                 TriggerFlash(0.9);
                 TriggerShake(5);
                 TriggerGlitch();
@@ -418,9 +410,7 @@ public partial class MainWindow : Window
                 PayloadProgress.Value = 0;
                 PayloadPercent.Text = "00%";
                 ShowOnly(PayloadScene);
-                _ = _sound.PlayAsync("explosion", 1.0);
-                _ = _sound.PlayAsync("impact", 0.52);
-                _ = _sound.PlayAsync("siren", 0.30);
+                _ = _sound.PlayAsync("explosion", 0.72);
                 TriggerFlash(1.0);
                 TriggerShake(6);
                 TriggerGlitch();
@@ -430,8 +420,7 @@ public partial class MainWindow : Window
                 CodeRainCanvas.Opacity = 0.17;
                 RevealTitle.Text = "ANTIOCHUS 2.0";
                 ShowOnly(RevealScene);
-                _ = _sound.PlayAsync("riser", 0.62);
-                _ = _sound.PlayAsync("reveal", 0.98);
+                _ = _sound.PlayAsync("reveal", 0.72);
                 TriggerFlash(0.72);
                 TriggerShake(2);
                 TriggerGlitch();
@@ -441,8 +430,7 @@ public partial class MainWindow : Window
             case 6:
                 CodeRainCanvas.Opacity = 0.13;
                 ShowOnly(StoryScreen);
-                _sound.SetVolume("ambience", 0.29);
-                _ = _sound.PlayAsync("pulse", 0.30);
+                _sound.SetVolume("ambience", 0.18);
                 TriggerGlitch();
                 break;
         }
@@ -666,11 +654,7 @@ public partial class MainWindow : Window
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
 
-        // Layer a fast transition with a rising cue at major story beats.
-        _ = _sound.PlayAsync(index is 2 or 3 or 7 ? "pulse" : "whoosh",
-            index is 2 or 3 or 7 ? 0.24 : 0.22);
-        if (index is 1 or 3 or 6)
-            _ = _sound.PlayAsync("riser", 0.24);
+        // Narrative cards stay silent; the ambience carries the sequence.
 
         if (index is 0 or 1 or 4 or 6 or 7)
             _voice.Speak(cue.Voice);
@@ -746,9 +730,7 @@ public partial class MainWindow : Window
 
         StartRecoveryVisuals();
         _sound.Stop("ambience");
-        _ = _sound.PlayAsync("riser", 0.76);
-        _ = _sound.PlayAsync("restore", 0.88);
-        _ = _sound.PlayAsync("heartbeat", 0.38, loop: true);
+        _ = _sound.PlayAsync("restore", 0.58);
         _voice.Speak("פרוטוקול שחזור הופעל. המערכות חוזרות לחיים בזו אחר זו. הישארו מרוכזים — הליבה עדיין לא יציבה.");
         TriggerFlash(0.34);
     }
@@ -831,8 +813,8 @@ public partial class MainWindow : Window
 
         var width = Math.Max(RecoveryParticlesCanvas.ActualWidth, ActualWidth);
         var height = Math.Max(RecoveryParticlesCanvas.ActualHeight, ActualHeight);
-        var centerX = width * 0.39;
-        var centerY = height * 0.55;
+        var centerX = width * 0.50;
+        var centerY = height * 0.50;
         var energy = 0.5 + RecoveryProgress.Value / 100d * 1.8;
 
         foreach (var particle in _recoveryParticles)
@@ -957,11 +939,6 @@ public partial class MainWindow : Window
             if (activatedIndex >= 0)
                 PulseRecoveryNode(activatedIndex);
 
-            _ = _sound.PlayAsync("restoreTick", 0.70);
-            _ = _sound.PlayAsync("pulse", 0.18);
-            if (restoredCount == 8)
-                _ = _sound.PlayAsync("success", 0.86);
-
             RecoveryLog.Text = restoredCount switch
             {
                 1 => "[RESTORE] MEMORY ARCHIVE RECONNECTED  /  CHECKSUM OK",
@@ -1014,8 +991,7 @@ public partial class MainWindow : Window
         RecoveryStatus.Text = "ALL 8 DEFENSE NODES ONLINE  /  ANTIOCHUS ISOLATED";
         RecoveryLog.Text = "[SYSTEM] RESTORE COMPLETE  /  AWAITING HUMAN COMMAND";
         _voice.Speak("המערכת חזרה לחיים. אנטיוכוס מבודד. מבצע האור האחרון מוכן להתחיל.");
-        _sound.Stop("heartbeat");
-        _ = _sound.PlayAsync("success", 1.0);
+        _ = _sound.PlayAsync("success", 0.68);
         TriggerFlash(0.45);
 
         StartPanel.Visibility = Visibility.Visible;
@@ -1031,7 +1007,7 @@ public partial class MainWindow : Window
         StartButton.IsEnabled = false;
         StartButton.Content = "הצוות מוכן";
         RecoveryStatus.Text = "הצוות מוכן. אפשר להמשיך לשלב הבא כשהתוכן יתווסף.";
-        _ = _sound.PlayAsync("confirm", 0.72);
+        // The button confirms visually; keep the soundtrack quiet.
     }
 
     private void Voice_SpeechUnavailable()
