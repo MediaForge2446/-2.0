@@ -57,6 +57,7 @@ jobs:
           $assetFolder = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Assets/Sfx'
           New-Item -ItemType Directory -Path $assetFolder -Force | Out-Null
           $assets = @(
+            @{ File = 'mixkit-scifi-computer-ambience.mp3'; Id = 2507 },
             @{ File = 'mixkit-whoosh-big.mp3';              Id = 3220 },
             @{ File = 'mixkit-whoosh-deep.mp3';             Id = 2604 },
             @{ File = 'mixkit-sweep-fast.mp3';              Id = 166 },
