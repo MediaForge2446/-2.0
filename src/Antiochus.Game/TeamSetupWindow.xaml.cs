@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -189,7 +188,7 @@ public partial class TeamSetupWindow : Window
         PrivacyStatus.Text = "נשמר ייצוג פנים מוצפן. תמונות ווידאו לא נשמרו.";
         ScanStatus.Text = $"הכינוי ״{nickname}״ נרשם בהצלחה. אפשר להוסיף משתתף נוסף.";
         CameraOverlay.Text = "PROFILE ENROLLED  /  ENCRYPTED";
-        _ = _samples.Clear();
+        _samples.Clear();
         ScanProgress.Value = 5;
     }
 
