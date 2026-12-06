@@ -7,7 +7,7 @@ using OpenCvSharp;
 
 namespace Antiochus.Game;
 
-public partial class TeamSetupWindow : Window
+public partial class TeamSetupWindow : System.Windows.Window
 {
     private readonly FaceProfileStore _store = new();
     private readonly List<FaceProfile> _profiles = [];
