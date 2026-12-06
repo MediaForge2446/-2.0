@@ -100,20 +100,21 @@ public partial class TeamSetupWindow : Window
                     CameraOverlay.Text = faceCount == 0
                         ? "לא זוהו פנים — התקרבו מעט למצלמה"
                         : "זוהו כמה אנשים — יש להישאר לבד מול המצלמה";
-                    return;
                 }
-
-                using var faceRow = faces.Row(0);
-                using var aligned = new Mat();
-                using var feature = new Mat();
-                _recognizer.AlignCrop(_frame, faceRow, aligned);
-                _recognizer.Feature(aligned, feature);
-                var vector = ReadFeature(feature);
-
-                if (_enrolling)
-                    CaptureEnrollmentSample(vector);
                 else
-                    CheckVerificationSample(vector);
+                {
+                    using var faceRow = faces.Row(0);
+                    using var aligned = new Mat();
+                    using var feature = new Mat();
+                    _recognizer.AlignCrop(_frame, faceRow, aligned);
+                    _recognizer.Feature(aligned, feature);
+                    var vector = ReadFeature(feature);
+
+                    if (_enrolling)
+                        CaptureEnrollmentSample(vector);
+                    else
+                        CheckVerificationSample(vector);
+                }
             }
             else
             {
