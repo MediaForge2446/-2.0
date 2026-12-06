@@ -24,6 +24,8 @@ public partial class TeamSetupWindow : System.Windows.Window
     private DateTime _lastSampleUtc = DateTime.MinValue;
     private DateTime _lastMatchUiUtc = DateTime.MinValue;
     private string? _lastRecognizedNickname;
+    private string? _candidateNickname;
+    private int _matchHits;
 
     public TeamSetupWindow()
     {
@@ -103,6 +105,9 @@ public partial class TeamSetupWindow : System.Windows.Window
                 if (_enrolling)
                     ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
                 _lastRecognizedNickname = null;
+                _candidateNickname = null;
+                _matchHits = 0;
+                FinishButton.IsEnabled = false;
             }
             else
             {
@@ -167,16 +172,32 @@ public partial class TeamSetupWindow : System.Windows.Window
 
         if (best.Score >= 0.363)
         {
-            _lastRecognizedNickname = best.Profile.Nickname;
-            CameraOverlay.Text = "זוהה חבר צוות: " + best.Profile.Nickname;
-            MatchOverlay.Text = "IDENTITY MATCH  /  " + best.Score.ToString("P0");
-            RecognitionStatus.Text = "זוהה: " + best.Profile.Nickname;
-            ScanStatus.Text = "הזיהוי הצליח. אפשר להמשיך.";
-            FinishButton.IsEnabled = true;
+            if (_candidateNickname == best.Profile.Nickname)
+                _matchHits++;
+            else
+            {
+                _candidateNickname = best.Profile.Nickname;
+                _matchHits = 1;
+            }
+
+            CameraOverlay.Text = _matchHits >= 5
+                ? "זוהה חבר צוות: " + best.Profile.Nickname
+                : "בודק התאמה...";
+            MatchOverlay.Text = $"IDENTITY MATCH  /  {_matchHits}/5";
+            if (_matchHits >= 5)
+            {
+                _lastRecognizedNickname = best.Profile.Nickname;
+                RecognitionStatus.Text = "זוהה: " + best.Profile.Nickname;
+                ScanStatus.Text = "הזיהוי הצליח. אפשר להמשיך.";
+                FinishButton.IsEnabled = true;
+            }
         }
         else
         {
+            _candidateNickname = null;
+            _matchHits = 0;
             _lastRecognizedNickname = null;
+            FinishButton.IsEnabled = false;
             CameraOverlay.Text = "פנים זוהו — המשתתף עדיין לא רשום";
             MatchOverlay.Text = "NO MATCH  /  NEW MEMBER";
             RecognitionStatus.Text = "המשתתף אינו מופיע ברשימת הצוות. יש לרשום אותו כדי להמשיך.";
