@@ -1053,10 +1053,16 @@ public partial class MainWindow : Window
 
     private void StartButton_Click(object sender, RoutedEventArgs e)
     {
-        StartButton.IsEnabled = false;
-        StartButton.Content = "הצוות מוכן";
-        RecoveryStatus.Text = "הצוות מוכן. אפשר להמשיך לשלב הבא כשהתוכן יתווסף.";
-        // The button confirms visually; keep the soundtrack quiet.
+        var teamWindow = new TeamSetupWindow { Owner = this };
+        var result = teamWindow.ShowDialog();
+
+        if (result == true)
+        {
+            StartButton.IsEnabled = false;
+            StartButton.Content = "הצוות מוכן";
+            RecoveryStatus.Text = "הצוות הוגדר. זיהוי הפנים נשמר מקומית ובהסכמה בלבד.";
+            _ = _sound.PlayAsync("confirm", 0.55);
+        }
     }
 
     private void Voice_SpeechUnavailable()
