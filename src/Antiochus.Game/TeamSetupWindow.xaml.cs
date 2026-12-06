@@ -301,7 +301,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     {
         TeamList.ItemsSource = null;
         TeamList.ItemsSource = _profiles.ToList();
-        FinishButton.IsEnabled = _profiles.Count > 0;
+        FinishButton.IsEnabled = _lastRecognizedNickname is not null;
     }
 
     private void FinishButton_Click(object sender, RoutedEventArgs e)
@@ -312,8 +312,11 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
-        if (_lastRecognizedNickname is null && _profiles.Count == 0)
+        if (_lastRecognizedNickname is null)
+        {
+            ScanStatus.Text = "כדי להמשיך, יש להשלים זיהוי פנים של חבר צוות רשום.";
             return;
+        }
 
         _completed = true;
         DialogResult = true;
