@@ -12,24 +12,24 @@ public partial class TeamSetupWindow : System.Windows.Window
     private readonly FaceProfileStore _store = new();
     private readonly List<FaceProfile> _profiles = [];
     private readonly List<float[]> _samples = [];
-    private readonly DispatcherTimer _cameraTimer = new() { Interval = TimeSpan.FromMilliseconds(90) };
+    private readonly DispatcherTimer _cameraTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
 
     private VideoCapture? _camera;
     private Mat? _frame;
     private FaceDetectorYN? _detector;
     private FaceRecognizerSF? _recognizer;
-    private bool _enrolling;
-    private bool _verifying;
     private bool _cameraReady;
-    private bool _verified;
-    private int _verificationHits;
-    private FaceProfile? _verificationProfile;
+    private bool _enrolling;
+    private bool _completed;
+    private DateTime _lastSampleUtc = DateTime.MinValue;
+    private DateTime _lastMatchUiUtc = DateTime.MinValue;
+    private string? _lastRecognizedNickname;
 
     public TeamSetupWindow()
     {
         InitializeComponent();
         _profiles.AddRange(_store.Load());
-        RefreshProfiles();
+        RefreshTeamList();
         _cameraTimer.Tick += CameraTimer_Tick;
     }
 
@@ -40,9 +40,8 @@ public partial class TeamSetupWindow : System.Windows.Window
             var modelFolder = Path.Combine(AppContext.BaseDirectory, "Assets", "Models");
             var detectorPath = Path.Combine(modelFolder, "face_detection_yunet_2023mar.onnx");
             var recognizerPath = Path.Combine(modelFolder, "face_recognition_sface_2021dec.onnx");
-
             if (!File.Exists(detectorPath) || !File.Exists(recognizerPath))
-                throw new FileNotFoundException("קובצי מודל זיהוי הפנים חסרים בחבילת המשחק.");
+                throw new FileNotFoundException("מודלי זיהוי הפנים חסרים בחבילת המשחק.");
 
             _detector = FaceDetectorYN.Create(
                 detectorPath, "", new OpenCvSharp.Size(640, 480), 0.82f, 0.3f, 5000);
@@ -52,29 +51,31 @@ public partial class TeamSetupWindow : System.Windows.Window
             _camera = new VideoCapture(0, VideoCaptureAPIs.DSHOW);
             if (!_camera.IsOpened())
             {
-                _camera.Release();
                 _camera.Dispose();
                 _camera = new VideoCapture(0, VideoCaptureAPIs.MSMF);
             }
 
             if (!_camera.IsOpened())
-                throw new InvalidOperationException("Windows לא הצליח לפתוח מצלמה. בדקו שהמצלמה מחוברת ושההרשאה מופעלת.");
+                throw new InvalidOperationException("Windows לא הצליח לפתוח מצלמה. בדקו חיבור והרשאות מצלמה.");
 
             _camera.Set(VideoCaptureProperties.FrameWidth, 640);
             _camera.Set(VideoCaptureProperties.FrameHeight, 480);
             _cameraReady = true;
             CameraUnavailable.Visibility = Visibility.Collapsed;
-            CameraOverlay.Text = "המצלמה פעילה — הביטו אל העדשה";
-            ScanStatus.Text = "המצלמה פעילה. אפשר לרשום משתתף חדש או לאמת כינוי קיים.";
+            CameraState.Text = "CAMERA ONLINE";
+            CameraOverlay.Text = "הביטו אל המצלמה";
+            ScanStatus.Text = "המצלמה פעילה. חבר צוות שכבר נרשם יזוהה אוטומטית.";
             _cameraTimer.Start();
+            FinishButton.IsEnabled = _profiles.Count > 0;
         }
         catch (Exception ex)
         {
             CameraUnavailable.Visibility = Visibility.Visible;
-            CameraOverlay.Text = "CAMERA OFFLINE";
+            CameraState.Text = "CAMERA OFFLINE";
+            CameraOverlay.Text = "אין חיבור למצלמה";
             ScanStatus.Text = ex.Message;
+            RecognitionStatus.Text = "כדי להמשיך במשחק נדרשת מצלמה פעילה ורישום פנים.";
             EnrollButton.IsEnabled = false;
-            VerifyButton.IsEnabled = false;
         }
     }
 
@@ -93,37 +94,29 @@ public partial class TeamSetupWindow : System.Windows.Window
             _detector.Detect(_frame, faces);
             var faceCount = faces.Rows;
 
-            if (_enrolling || _verifying)
+            if (faceCount != 1)
             {
-                if (faceCount != 1)
-                {
-                    CameraOverlay.Text = faceCount == 0
-                        ? "לא זוהו פנים — התקרבו מעט למצלמה"
-                        : "זוהו כמה אנשים — יש להישאר לבד מול המצלמה";
-                }
-                else
-                {
-                    using var faceRow = faces.Row(0);
-                    using var aligned = new Mat();
-                    using var feature = new Mat();
-                    _recognizer.AlignCrop(_frame, faceRow, aligned);
-                    _recognizer.Feature(aligned, feature);
-                    var vector = ReadFeature(feature);
-
-                    if (_enrolling)
-                        CaptureEnrollmentSample(vector);
-                    else
-                        CheckVerificationSample(vector);
-                }
+                CameraOverlay.Text = faceCount == 0
+                    ? "לא זוהו פנים — התמקמו מול המצלמה"
+                    : "זוהו כמה אנשים — יש להישאר לבד בפריים";
+                MatchOverlay.Text = "FACE COUNT  /  " + faceCount;
+                if (_enrolling)
+                    ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
+                _lastRecognizedNickname = null;
             }
             else
             {
-                CameraOverlay.Text = faceCount switch
-                {
-                    0 => "ממתין למשתתף מול המצלמה",
-                    1 => "פנים זוהו — המצלמה מוכנה",
-                    _ => "זוהו כמה אנשים בפריים"
-                };
+                using var faceRow = faces.Row(0);
+                using var aligned = new Mat();
+                using var feature = new Mat();
+                _recognizer.AlignCrop(_frame, faceRow, aligned);
+                _recognizer.Feature(aligned, feature);
+                var vector = ReadFeature(feature);
+
+                if (_enrolling)
+                    CaptureEnrollmentSample(vector);
+                else
+                    RecognizeKnownMember(vector);
             }
 
             Cv2.ImEncode(".jpg", _frame, out var bytes);
@@ -138,7 +131,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         }
         catch (Exception ex)
         {
-            StopScan();
+            StopEnrollment();
             ScanStatus.Text = "שגיאה בקריאת המצלמה: " + ex.Message;
         }
     }
@@ -154,12 +147,53 @@ public partial class TeamSetupWindow : System.Windows.Window
         return vector;
     }
 
+    private void RecognizeKnownMember(float[] current)
+    {
+        if (_profiles.Count == 0)
+        {
+            CameraOverlay.Text = "פנים זוהו — מוכנים לרישום";
+            MatchOverlay.Text = "NEW MEMBER  /  ENROLLMENT REQUIRED";
+            return;
+        }
+
+        var best = _profiles
+            .Select(profile => new
+            {
+                Profile = profile,
+                Score = CosineSimilarity(profile.Embedding, current)
+            })
+            .OrderByDescending(item => item.Score)
+            .First();
+
+        if (best.Score >= 0.363)
+        {
+            _lastRecognizedNickname = best.Profile.Nickname;
+            CameraOverlay.Text = "זוהה חבר צוות: " + best.Profile.Nickname;
+            MatchOverlay.Text = "IDENTITY MATCH  /  " + best.Score.ToString("P0");
+            RecognitionStatus.Text = "זוהה: " + best.Profile.Nickname;
+            ScanStatus.Text = "הזיהוי הצליח. אפשר להמשיך.";
+            FinishButton.IsEnabled = true;
+        }
+        else
+        {
+            _lastRecognizedNickname = null;
+            CameraOverlay.Text = "פנים זוהו — המשתתף עדיין לא רשום";
+            MatchOverlay.Text = "NO MATCH  /  NEW MEMBER";
+            RecognitionStatus.Text = "המשתתף אינו מופיע ברשימת הצוות. יש לרשום אותו כדי להמשיך.";
+        }
+    }
+
     private void CaptureEnrollmentSample(float[] vector)
     {
+        if (DateTime.UtcNow - _lastSampleUtc < TimeSpan.FromMilliseconds(450))
+            return;
+
+        _lastSampleUtc = DateTime.UtcNow;
         _samples.Add(vector);
         ScanProgress.Value = _samples.Count;
-        ScanStatus.Text = $"נקלטו {_samples.Count} מתוך 5 דגימות. הזיזו מעט את הראש ושמרו על תאורה טובה.";
-        CameraOverlay.Text = $"FACE ENROLLMENT  /  {_samples.Count} OF 5";
+        CameraOverlay.Text = "רושם תווי פנים...";
+        MatchOverlay.Text = $"ENROLLMENT CAPTURE  /  {_samples.Count} OF 5";
+        ScanStatus.Text = $"נקלטו {_samples.Count} מתוך 5 דגימות. הזיזו מעט את הראש בין הדגימות.";
 
         if (_samples.Count < 5)
             return;
@@ -167,57 +201,71 @@ public partial class TeamSetupWindow : System.Windows.Window
         var nickname = NicknameBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(nickname))
         {
-            StopScan();
-            ScanStatus.Text = "יש להזין כינוי לפני שמירת פרופיל.";
+            StopEnrollment();
+            ScanStatus.Text = "יש להזין כינוי לפני הרישום.";
             return;
         }
 
-        var embedding = AverageAndNormalize(_samples);
-        var existingIndex = _profiles.FindIndex(p =>
-            string.Equals(p.Nickname, nickname, StringComparison.OrdinalIgnoreCase));
+        if (_profiles.Any(p => string.Equals(p.Nickname, nickname, StringComparison.OrdinalIgnoreCase)))
+        {
+            StopEnrollment();
+            ScanStatus.Text = "הכינוי הזה כבר קיים. בחרו כינוי אחר.";
+            return;
+        }
 
-        var profile = new FaceProfile(nickname, embedding, DateTime.UtcNow);
-        if (existingIndex >= 0)
-            _profiles[existingIndex] = profile;
-        else
-            _profiles.Add(profile);
-
+        var profile = new FaceProfile(nickname, AverageAndNormalize(_samples), DateTime.UtcNow);
+        _profiles.Add(profile);
         _store.Save(_profiles);
-        RefreshProfiles(profile);
-        StopScan();
-        _verified = true;
-        PrivacyStatus.Text = "נשמר ייצוג פנים מוצפן. תמונות ווידאו לא נשמרו.";
-        ScanStatus.Text = $"הכינוי ״{nickname}״ נרשם בהצלחה. אפשר להוסיף משתתף נוסף.";
-        CameraOverlay.Text = "PROFILE ENROLLED  /  ENCRYPTED";
-        _samples.Clear();
+        RefreshTeamList();
+        StopEnrollment();
+        FinishButton.IsEnabled = true;
+        RecognitionStatus.Text = $"נוסף לצוות: {nickname}";
+        ScanStatus.Text = $"הרישום הושלם בהצלחה — {nickname}. אפשר לרשום משתתף נוסף.";
+        CameraOverlay.Text = "PROFILE CREATED  /  ENCRYPTED";
+        MatchOverlay.Text = "TEAM MEMBER REGISTERED";
         ScanProgress.Value = 5;
+        _samples.Clear();
+        _lastRecognizedNickname = nickname;
     }
 
-    private void CheckVerificationSample(float[] current)
+    private void EnrollButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_verificationProfile is null)
+        if (!_cameraReady)
+        {
+            ScanStatus.Text = "לא ניתן לרשום משתתף ללא מצלמה פעילה.";
             return;
+        }
 
-        var score = CosineSimilarity(_verificationProfile.Embedding, current);
-        if (score >= 0.363)
-            _verificationHits++;
-        else
-            _verificationHits = Math.Max(0, _verificationHits - 1);
-
-        ScanProgress.Value = Math.Min(5, _verificationHits);
-        ScanStatus.Text = $"בודק התאמה לכינוי ״{_verificationProfile.Nickname}״ — יציבות זיהוי {_verificationHits}/5.";
-        CameraOverlay.Text = $"MATCH CONFIDENCE  /  {score:P0}";
-
-        if (_verificationHits < 5)
+        var nickname = NicknameBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(nickname))
+        {
+            ScanStatus.Text = "הזינו כינוי לפני תחילת הסריקה.";
+            NicknameBox.Focus();
             return;
+        }
 
-        _verified = true;
-        _verifying = false;
-        _cameraTimer.Stop();
-        ScanStatus.Text = $"האימות הצליח. ברוך/ה הבא/ה, {_verificationProfile.Nickname}.";
-        CameraOverlay.Text = "IDENTITY VERIFIED";
+        if (_profiles.Any(p => string.Equals(p.Nickname, nickname, StringComparison.OrdinalIgnoreCase)))
+        {
+            ScanStatus.Text = "הכינוי כבר רשום. בחרו כינוי חדש.";
+            return;
+        }
+
+        // The button itself is the affirmative, explicit consent action.
+        _samples.Clear();
+        ScanProgress.Value = 0;
+        _lastSampleUtc = DateTime.MinValue;
+        _enrolling = true;
+        EnrollButton.IsEnabled = false;
+        FinishButton.IsEnabled = false;
+        ScanStatus.Text = "התחילה סריקה. ודאו שרק המשתתף נמצא מול המצלמה.";
+        CameraOverlay.Text = "INITIALIZING FACE CAPTURE";
+        MatchOverlay.Text = "CONSENT CONFIRMED  /  SCANNING";
+    }
+
+    private void StopEnrollment()
+    {
+        _enrolling = false;
         EnrollButton.IsEnabled = true;
-        VerifyButton.IsEnabled = true;
     }
 
     private static float[] AverageAndNormalize(IReadOnlyList<float[]> vectors)
@@ -238,6 +286,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     {
         if (left.Length != right.Length)
             return 0;
+
         double dot = 0, leftNorm = 0, rightNorm = 0;
         for (var i = 0; i < left.Length; i++)
         {
@@ -248,97 +297,25 @@ public partial class TeamSetupWindow : System.Windows.Window
         return dot / Math.Max(1e-12, Math.Sqrt(leftNorm * rightNorm));
     }
 
-    private void EnrollButton_Click(object sender, RoutedEventArgs e)
+    private void RefreshTeamList()
     {
-        if (!_cameraReady)
-        {
-            ScanStatus.Text = "לא ניתן להפעיל סריקה ללא מצלמה פעילה.";
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(NicknameBox.Text))
-        {
-            ScanStatus.Text = "קודם בחרו כינוי למשתתף.";
-            NicknameBox.Focus();
-            return;
-        }
-        if (!ConsentCheck.IsChecked.GetValueOrDefault())
-        {
-            ScanStatus.Text = "כדי לשמור תבנית פנים נדרשת הסכמה מפורשת. אפשר להמשיך גם בלי זיהוי פנים.";
-            return;
-        }
-
-        _verified = false;
-        _samples.Clear();
-        ScanProgress.Value = 0;
-        _enrolling = true;
-        _verifying = false;
-        _cameraTimer.Start();
-        EnrollButton.IsEnabled = false;
-        VerifyButton.IsEnabled = false;
-        ScanStatus.Text = "מתחילים סריקה. ודאו שרק המשתתף נמצא מול המצלמה.";
-    }
-
-    private void VerifyButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_cameraReady || ProfilePicker.SelectedItem is not FaceProfile profile)
-        {
-            ScanStatus.Text = "בחרו כינוי קיים וודאו שהמצלמה פעילה.";
-            return;
-        }
-
-        _verificationProfile = profile;
-        _verificationHits = 0;
-        _verified = false;
-        _enrolling = false;
-        _verifying = true;
-        ScanProgress.Value = 0;
-        EnrollButton.IsEnabled = false;
-        VerifyButton.IsEnabled = false;
-        _cameraTimer.Start();
-        ScanStatus.Text = $"מתחיל אימות פנים עבור ״{profile.Nickname}״.";
-    }
-
-    private void StopScan()
-    {
-        _enrolling = false;
-        _verifying = false;
-        EnrollButton.IsEnabled = true;
-        VerifyButton.IsEnabled = true;
-        _cameraTimer.Start();
-    }
-
-    private void RefreshProfiles(FaceProfile? selected = null)
-    {
-        ProfilePicker.ItemsSource = null;
-        ProfilePicker.ItemsSource = _profiles.ToList();
-        ProfilePicker.DisplayMemberPath = nameof(FaceProfile.Nickname);
-        if (selected is not null)
-            ProfilePicker.SelectedItem = _profiles.FirstOrDefault(p => p.Nickname == selected.Nickname);
-        else if (_profiles.Count > 0)
-            ProfilePicker.SelectedIndex = 0;
-    }
-
-    private void ProfilePicker_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        if (ProfilePicker.SelectedItem is FaceProfile profile)
-            NicknameBox.Text = profile.Nickname;
-    }
-
-    private void ContinueWithoutFace_Click(object sender, RoutedEventArgs e)
-    {
-        _verified = true;
-        DialogResult = true;
-        Close();
+        TeamList.ItemsSource = null;
+        TeamList.ItemsSource = _profiles.ToList();
+        FinishButton.IsEnabled = _profiles.Count > 0;
     }
 
     private void FinishButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_profiles.Count == 0 && !_verified)
+        if (_profiles.Count == 0)
         {
-            ScanStatus.Text = "עדיין לא נרשם אף חבר צוות. אפשר להמשיך ללא זיהוי פנים.";
+            ScanStatus.Text = "אין עדיין חברי צוות רשומים. יש להשלים רישום פנים.";
             return;
         }
 
+        if (_lastRecognizedNickname is null && _profiles.Count == 0)
+            return;
+
+        _completed = true;
         DialogResult = true;
         Close();
     }
@@ -346,7 +323,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     private void DeleteProfiles_Click(object sender, RoutedEventArgs e)
     {
         var answer = MessageBox.Show(
-            "למחוק לצמיתות את כל תבניות הפנים השמורות במחשב הזה?",
+            "למחוק לצמיתות את כל פרופילי הפנים השמורים במחשב הזה?",
             "מחיקת פרופילי צוות",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -356,10 +333,12 @@ public partial class TeamSetupWindow : System.Windows.Window
 
         _profiles.Clear();
         _store.DeleteAll();
-        RefreshProfiles();
-        _verified = false;
-        PrivacyStatus.Text = "כל תבניות הפנים נמחקו מהמחשב.";
-        ScanStatus.Text = "מאגר פרופילי הפנים ריק.";
+        RefreshTeamList();
+        _lastRecognizedNickname = null;
+        RecognitionStatus.Text = "מאגר פרופילי הצוות נמחק.";
+        ScanStatus.Text = "נדרש לרשום מחדש את חברי הצוות.";
+        CameraOverlay.Text = "NO REGISTERED MEMBERS";
+        MatchOverlay.Text = "ENROLLMENT REQUIRED";
         ScanProgress.Value = 0;
     }
 
@@ -375,7 +354,6 @@ public partial class TeamSetupWindow : System.Windows.Window
     {
         _cameraTimer.Stop();
         _cameraTimer.Tick -= CameraTimer_Tick;
-
         try { _camera?.Release(); } catch { }
         _camera?.Dispose();
         _frame?.Dispose();
