@@ -1,0 +1,226 @@
+<Window x:Class="Antiochus.Game.TeamSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="הכרת הצוות — ANTIOCHUS 2.0"
+        Width="1180" Height="760" MinWidth="1000" MinHeight="680"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        ResizeMode="NoResize" Background="#050B14"
+        Foreground="#F2F6FC" FlowDirection="RightToLeft"
+        Loaded="Window_Loaded" Closing="Window_Closing"
+        KeyDown="Window_KeyDown">
+    <Window.Resources>
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#F7FBFF"/>
+            <Setter Property="Background" Value="#146C70"/>
+            <Setter Property="BorderBrush" Value="#57D9C4"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18,12"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FieldBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#0A1624"/>
+            <Setter Property="Foreground" Value="#F2F6FC"/>
+            <Setter Property="CaretBrush" Value="#73F1D4"/>
+            <Setter Property="BorderBrush" Value="#345268"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.Background>
+            <RadialGradientBrush Center="0.5,0.35" RadiusX="0.9" RadiusY="0.9">
+                <GradientStop Color="#183B4A" Offset="0"/>
+                <GradientStop Color="#0B1A2A" Offset="0.52"/>
+                <GradientStop Color="#03070E" Offset="1"/>
+            </RadialGradientBrush>
+        </Grid.Background>
+        <Border BorderBrush="#426C7D" BorderThickness="1" Margin="14" CornerRadius="18"
+                Background="#D9071421">
+            <Grid Margin="28">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,22">
+                    <StackPanel>
+                        <TextBlock Text="ANTIOCHUS 2.0  /  TEAM IDENTITY PROTOCOL"
+                                   FontFamily="Consolas" FontSize="12" Foreground="#77E7D2"
+                                   FlowDirection="LeftToRight"/>
+                        <TextBlock Text="הכרת הצוות" FontSize="34" FontWeight="Bold" Margin="0,8,0,4"/>
+                        <TextBlock Text="כל משתתף בוחר כינוי ונרשם לצוות. בפעמים הבאות אפשר לזהות אותו מקומית באמצעות סריקת פנים."
+                                   FontSize="15" Foreground="#AFC3D3"/>
+                    </StackPanel>
+                    <Button Content="✕" Width="42" Height="42" HorizontalAlignment="Left"
+                            VerticalAlignment="Top" Background="#1B2C3D" BorderBrush="#496276"
+                            Click="CloseButton_Click"/>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.08*"/>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition Width="0.92*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" CornerRadius="14" BorderBrush="#31566A"
+                            BorderThickness="1" Background="#A9091725" Padding="18">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="LIVE CAMERA SCAN" FontFamily="Consolas"
+                                               Foreground="#77E7D2" FontSize="11"/>
+                                    <TextBlock Text="סריקת פנים" FontSize="22" FontWeight="SemiBold"
+                                               Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Border DockPanel.Dock="Left" Background="#193D3A" CornerRadius="12"
+                                        Padding="10,5" VerticalAlignment="Center">
+                                    <TextBlock Text="LOCAL ONLY" FontFamily="Consolas"
+                                               Foreground="#8CF2D4" FontSize="10"/>
+                                </Border>
+                            </DockPanel>
+                            <Border Grid.Row="1" CornerRadius="12" BorderBrush="#3B6A79"
+                                    BorderThickness="1" Background="#02070D" ClipToBounds="True">
+                                <Grid>
+                                    <Image x:Name="CameraPreview" Stretch="Uniform"
+                                           RenderTransformOrigin="0.5,0.5">
+                                        <Image.RenderTransform><ScaleTransform ScaleX="-1" ScaleY="1"/></Image.RenderTransform>
+                                    </Image>
+                                    <Canvas IsHitTestVisible="False">
+                                        <Border Width="250" Height="310" BorderBrush="#70E6CD"
+                                                BorderThickness="1.5" CornerRadius="110"
+                                                Canvas.Left="50" Canvas.Top="28" Opacity="0.62"/>
+                                        <TextBlock x:Name="CameraOverlay" Text="מאתחל מצלמה..."
+                                                   Foreground="#BDEFE4" FontSize="13"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                                   Margin="0,0,0,18"/>
+                                    </Canvas>
+                                    <Border x:Name="CameraUnavailable" Background="#E9091725"
+                                            Visibility="Collapsed">
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Margin="30">
+                                            <TextBlock Text="◉" FontSize="48" Foreground="#6EDCCB"
+                                                       HorizontalAlignment="Center"/>
+                                            <TextBlock Text="לא נמצאה מצלמה זמינה"
+                                                       FontSize="20" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" Margin="0,12,0,6"/>
+                                            <TextBlock Text="חברו מצלמת USB או בדקו הרשאות מצלמה ב-Windows."
+                                                       TextWrapping="Wrap" TextAlignment="Center"
+                                                       Foreground="#AFC3D3" MaxWidth="330"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Row="2" Margin="0,14,0,0">
+                                <TextBlock x:Name="ScanStatus" Text="המצלמה תופעל רק במסך זה."
+                                           Foreground="#B5C9D8" FontSize="13"/>
+                                <ProgressBar x:Name="ScanProgress" Height="5" Margin="0,10,0,0"
+                                             Minimum="0" Maximum="5" Value="0"
+                                             Background="#1B3345" Foreground="#69E6C8"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" CornerRadius="14" BorderBrush="#31566A"
+                            BorderThickness="1" Background="#A9091725" Padding="22">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="CREATE TEAM PROFILE" FontFamily="Consolas"
+                                           Foreground="#77E7D2" FontSize="11"/>
+                                <TextBlock Text="מי מצטרף למבצע?" FontSize="22"
+                                           FontWeight="SemiBold" Margin="0,5,0,14"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="הכינוי שיופיע במשחק" Foreground="#B7C9D8"
+                                           FontSize="13" Margin="0,0,0,7"/>
+                                <TextBox x:Name="NicknameBox" Style="{StaticResource FieldBox}"
+                                         MaxLength="20" FlowDirection="RightToLeft"
+                                         ToolTip="לדוגמה: מכבי, נר ראשון, הקוסם"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Margin="0,16,0,12">
+                                <TextBlock Text="אימות בפעמים הבאות" Foreground="#B7C9D8"
+                                           FontSize="13" Margin="0,0,0,7"/>
+                                <ComboBox x:Name="ProfilePicker" Height="40"
+                                          Background="#0A1624" Foreground="#F2F6FC"
+                                          BorderBrush="#345268" BorderThickness="1"
+                                          SelectionChanged="ProfilePicker_SelectionChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3">
+                                <Border Background="#102638" BorderBrush="#34566A"
+                                        BorderThickness="1" CornerRadius="10" Padding="12"
+                                        Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="פרטיות ובחירה חופשית" FontWeight="SemiBold"
+                                                   Foreground="#E9F6F7" FontSize="14"/>
+                                        <TextBlock Text="סריקת הפנים היא רשות בלבד. בהסכמה, נשמר במחשב רק ייצוג מתמטי מוצפן — לא תמונת פנים ולא וידאו. הנתונים אינם נשלחים לרשת וניתן למחוק אותם בכל עת. אפשר לשחק גם בלי סריקת פנים."
+                                                   Foreground="#AFC3D3" FontSize="12"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="0,7,0,0"/>
+                                        <CheckBox x:Name="ConsentCheck" Content="אני מסכים/ה לשמירת תבנית פנים מקומית לצורך זיהוי במשחק"
+                                                  Foreground="#D9E9F0" FontSize="12"
+                                                  Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="PrivacyStatus" Text="לא נשמרות תמונות פנים."
+                                           Foreground="#78DCC7" FontSize="12"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Margin="0,12,0,0">
+                                <Button x:Name="EnrollButton" Content="סריקת פנים ושמירת כינוי"
+                                        Style="{StaticResource ActionButton}"
+                                        Click="EnrollButton_Click"/>
+                                <Button x:Name="VerifyButton" Content="אימות המשתתף שנבחר"
+                                        Margin="0,9,0,0" Background="#172F46"
+                                        BorderBrush="#4D7792" Style="{StaticResource ActionButton}"
+                                        Click="VerifyButton_Click"/>
+                                <Button Content="המשך ללא זיהוי פנים"
+                                        Margin="0,9,0,0" Background="Transparent"
+                                        BorderBrush="#506477" Style="{StaticResource ActionButton}"
+                                        Click="ContinueWithoutFace_Click"/>
+                                <Button Content="מחיקת כל פרופילי הפנים מהמחשב"
+                                        Margin="0,12,0,0" Background="Transparent"
+                                        BorderBrush="#704A55" Foreground="#E9AAB3"
+                                        Padding="8,7" FontSize="11"
+                                        Click="DeleteProfiles_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <DockPanel Grid.Row="2" Margin="0,18,0,0">
+                    <TextBlock Text="FACE MATCHING RUNS ON THIS PC  •  NO CLOUD UPLOAD"
+                               FontFamily="Consolas" FontSize="10" Foreground="#6F8A9F"
+                               FlowDirection="LeftToRight" VerticalAlignment="Center"/>
+                    <Button Content="סיום והמשך" DockPanel.Dock="Left"
+                            Style="{StaticResource ActionButton}" Padding="28,11"
+                            Click="FinishButton_Click"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
