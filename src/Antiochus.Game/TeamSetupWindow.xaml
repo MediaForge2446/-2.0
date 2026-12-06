@@ -179,15 +179,15 @@
                                     <StackPanel>
                                         <TextBlock Text="פרטיות ובחירה חופשית" FontWeight="SemiBold"
                                                    Foreground="#E9F6F7" FontSize="14"/>
-                                        <TextBlock Text="סריקת הפנים היא רשות בלבד. בהסכמה, נשמר במחשב רק ייצוג מתמטי מוצפן — לא תמונת פנים ולא וידאו. הנתונים אינם נשלחים לרשת וניתן למחוק אותם בכל עת. אפשר לשחק גם בלי סריקת פנים."
+                                        <TextBlock Text="סריקת הפנים היא רשות בלבד. בהסכמה, נשמר במחשב רק ייצוג מתמטי מוצפן — לא תמונת פנים ולא וידאו. הנתונים אינם נשלחים לרשת וניתן למחוק אותם בכל עת. למשתתפים מתחת לגיל 18 נדרשת הסכמת הורה/אפוטרופוס. אפשר לשחק גם בלי סריקת פנים."
                                                    Foreground="#AFC3D3" FontSize="12"
                                                    TextWrapping="Wrap" LineHeight="19" Margin="0,7,0,0"/>
-                                        <CheckBox x:Name="ConsentCheck" Content="אני מסכים/ה לשמירת תבנית פנים מקומית לצורך זיהוי במשחק"
+                                        <CheckBox x:Name="ConsentCheck" Content="אני מסכים/ה לשמירת תבנית פנים מקומית (ובהיותי קטין/ה — באישור הורה/אפוטרופוס)"
                                                   Foreground="#D9E9F0" FontSize="12"
                                                   Margin="0,10,0,0"/>
                                     </StackPanel>
                                 </Border>
-                                <TextBlock x:Name="PrivacyStatus" Text="לא נשמרות תמונות פנים."
+                                <TextBlock x:Name="PrivacyStatus" Text="זיהוי פנים הוא כלי נוחות למשחק, לא אמצעי אבטחה חסין זיופים."
                                            Foreground="#78DCC7" FontSize="12"/>
                             </StackPanel>
                             <StackPanel Grid.Row="4" Margin="0,12,0,0">
