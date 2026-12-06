@@ -45,7 +45,7 @@ public partial class TeamSetupWindow : System.Windows.Window
                 throw new FileNotFoundException("קובצי מודל זיהוי הפנים חסרים בחבילת המשחק.");
 
             _detector = FaceDetectorYN.Create(
-                detectorPath, "", new Size(640, 480), 0.82f, 0.3f, 5000);
+                detectorPath, "", new OpenCvSharp.Size(640, 480), 0.82f, 0.3f, 5000);
             _recognizer = FaceRecognizerSF.Create(recognizerPath, "");
             _frame = new Mat();
 
