@@ -187,7 +187,12 @@ jobs:
           }
 
           function Test-GameLaunch([string[]] $arguments, [string] $label) {
-            $process = Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory (Split-Path $exe) -PassThru
+            if ($arguments.Count -eq 0) {
+              $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+            }
+            else {
+              $process = Start-Process -FilePath $exe -ArgumentList ($arguments -join ' ') -WorkingDirectory (Split-Path $exe) -PassThru
+            }
             try {
               $deadline = (Get-Date).AddSeconds(25)
               $windowFound = $false
