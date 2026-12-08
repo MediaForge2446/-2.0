@@ -5,17 +5,26 @@ namespace Antiochus.Game;
 
 public partial class App : Application
 {
+    public static bool IsTestMode { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnMainWindowClose;
 
-        var launchGame = e.Args.Any(arg =>
-            string.Equals(arg, "--launch-game", StringComparison.OrdinalIgnoreCase));
+        var launchGame = HasArgument(e.Args, "--launch-game");
+        IsTestMode = HasArgument(e.Args, "--test-mode");
+        var openTeam = HasArgument(e.Args, "--open-team");
+
+        if (launchGame && openTeam)
+        {
+            OpenTeamAndPuzzle();
+            return;
+        }
 
         if (launchGame)
         {
-            var gameWindow = new MainWindow();
+            var gameWindow = new MainWindow(IsTestMode);
             MainWindow = gameWindow;
             gameWindow.Show();
             return;
@@ -37,5 +46,24 @@ public partial class App : Application
                 MessageBoxImage.Error);
             Shutdown(-1);
         }
+    }
+
+    private static bool HasArgument(string[] args, string value) =>
+        args.Any(arg => string.Equals(arg, value, StringComparison.OrdinalIgnoreCase));
+
+    private void OpenTeamAndPuzzle()
+    {
+        var teamWindow = new TeamSetupWindow();
+        MainWindow = teamWindow;
+        var teamResult = teamWindow.ShowDialog();
+
+        if (teamResult == true)
+        {
+            var puzzleWindow = new PuzzleOneWindow();
+            MainWindow = puzzleWindow;
+            puzzleWindow.ShowDialog();
+        }
+
+        Shutdown();
     }
 }
