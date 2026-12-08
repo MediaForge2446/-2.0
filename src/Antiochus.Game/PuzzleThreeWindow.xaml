@@ -185,8 +185,8 @@
                 <Border Style="{StaticResource PanelCard}">
                     <StackPanel>
                         <TextBlock Text="FIREWALL / SECURITY" Style="{StaticResource Eyebrow}" Foreground="#F08B8B"/>
-                        <TextBlock Text="היזהרו מהסימנים האדומים במבוך." FontSize="15" FontWeight="SemiBold" Margin="0,7,0,0"/>
-                        <TextBlock Text="הסימנים האדומים נמצאים במסלולים צדדיים. מגע בהם גורע 12 שניות בלבד — לא חוזרים לאחור. יש כמה דרכים להגיע לכל ממסר."
+                        <TextBlock Text="שדות חומת האש פעילים לאורך הרשת." FontSize="15" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                        <TextBlock Text="מגע בשדה אדום גורע 12 שניות ומחזיר אתכם לנקודת האות האחרונה. השדה נשאר פעיל — למדו מהמסלול שנכשל ובחרו דרך אחרת."
                                    FontSize="12" Foreground="#AFC0D1" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         <TextBlock x:Name="CheckpointText" Text="LAST SIGNAL  /  START" FontFamily="Consolas" FontSize="10"
                                    Foreground="#72E6D2" Margin="0,12,0,0"/>
@@ -272,7 +272,7 @@
                                     </StackPanel>
                                 </Border>
                             </Grid>
-                            <TextBlock Text="חצים או W/A/S/D לתנועה. השעון הכללי ממשיך לרדת. מלכודת מורידה 12 שניות, אך לא מחזירה אתכם לאחור."
+                            <TextBlock Text="חצים או W/A/S/D לתנועה. השעון הכללי ממשיך לרדת. פגיעה בשדה אדום גורעת 12 שניות ומחזירה לנקודת הביקורת האחרונה. השדה נשאר פעיל."
                                        Foreground="#B9C9D8" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="0,18,0,0"/>
                             <Button Content="הפעלת המבוך — השעון הכללי ממשיך" Style="{StaticResource ActionButton}"
                                     HorizontalAlignment="Center" Margin="0,28,0,0" Click="BeginMazeButton_Click"/>

@@ -143,7 +143,7 @@ The game uses a single **60-minute countdown** for the whole operation. It start
 - Each regular MIRROR-01 hint: **−2 minutes**.
 - Wrong ARCHIVE-02 timeline, QR token, Caesar decoding or final ledger code: **−30 seconds per wrong submission**.
 - Wrong face-recovery PIN in any mission: **−30 seconds**.
-- NEURAL MAZE firewall trap: **−12 seconds**, then return to the last relay checkpoint.
+- NEURAL MAZE firewall trap: **−12 seconds**, then roll back to the last relay checkpoint; the trap remains active until the mission is completed.
 - Ordinary maze walls only block movement; they do not subtract time.
 - When the shared clock reaches 00:00, the current mission locks. Normal play cannot restart the clock or create a free retry.
 - There is no bonus-time question mechanic yet. That is a later feature, not part of this build.
@@ -173,9 +173,9 @@ The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE 
 - Puzzle layouts use scrollable content and a smaller minimum window size for laptop displays, with Hebrew language/font settings applied consistently.
 
 
-### Maze routing update
+### Maze difficulty and fair-routing update
 
-NEURAL MAZE now opens 20 cross-passages in the generated maze, creating loops and alternate routes. The three relays are placed on a verified safe route to the exit. Four red firewall hazards are placed only in optional side branches and are not placed on or adjacent to that safe route. Touching one subtracts 12 seconds and removes that marker, but the player stays where they are—there is no forced rollback or replay.
+NEURAL MAZE keeps the 20 cross-passages and now uses a longer junction-to-junction route with eight active firewall fields — two in each checkpoint sector. The direct-looking corridor is deliberately risky; each sector has at least one verified hazard-free bypass, but the bypass is longer and requires reading junctions rather than following the obvious line. A collision costs 12 seconds and rolls the player back to the last checkpoint (START or the most recently collected relay). The red field stays active, so repeating the same failed route causes another penalty. The relays remain saved after rollback, and the exit opens only after A, B and C are collected.
 
 ### Player-facing clue cleanup
 

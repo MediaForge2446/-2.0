@@ -68,20 +68,36 @@ jobs:
           }
 
           $mazeXaml = Get-Content -LiteralPath 'src/Antiochus.Game/PuzzleThreeWindow.xaml' -Raw
-          if ($mazeXaml.Contains('חוזרים לנקודת הביקורת')) {
-            throw 'Player-facing maze text still describes a forced rollback on trap contact.'
+          if (-not $mazeXaml.Contains('מחזיר אתכם לנקודת האות האחרונה')) {
+            throw 'Player-facing maze briefing must clearly explain the checkpoint rollback.'
+          }
+          if (-not $mazeXaml.Contains('השדה נשאר פעיל')) {
+            throw 'Player-facing maze briefing must explain that a triggered firewall field remains active.'
+          }
+          if ($mazeXaml.Contains('הסימנים האדומים נמצאים במסלולים צדדיים')) {
+            throw 'Maze UI leaks trap placement and makes the safe route too obvious.'
           }
 
           $mazeCode = Get-Content -LiteralPath 'src/Antiochus.Game/PuzzleThreeWindow.xaml.cs' -Raw
-          foreach ($required in @('OpenAlternatePassages', 'FindShortestPath', 'safeRouteCells')) {
+          foreach ($required in @(
+            'OpenAlternatePassages',
+            'PlaceChallengingFirewallTraps',
+            'HasSafeRouteForEverySector',
+            'placedInSector == 2',
+            '_hazards.Count != 8',
+            '_hazards.Contains(next)',
+            '_playerCell = _checkpointCell',
+            'PlacePlayerMarker(animateRollback: true)',
+            'ApplyPenalty(TimeSpan.FromSeconds(TrapPenaltySeconds))'
+          )) {
             if (-not $mazeCode.Contains($required)) {
-              throw "Maze routing regression: required safe multi-route component missing: $required"
+              throw "Maze difficulty/rollback regression: required component missing: $required"
             }
           }
-          if ($mazeCode.Contains('_playerCell = _checkpoint;')) {
-            throw 'Maze hazard logic still teleports the player back to the last checkpoint.'
+          if ($mazeCode.Contains('_hazards.Remove(next)')) {
+            throw 'Firewall fields must stay active after a collision so players must learn the bypass.'
           }
-          Write-Host 'Player-facing puzzle text and non-rollback multi-route maze checks passed.'
+          Write-Host 'Maze validation passed: eight active traps, two per sector, verified safe detours and checkpoint rollback.'
       - name: Smoke-test Unicode shortcut rename
         shell: pwsh
         run: |
