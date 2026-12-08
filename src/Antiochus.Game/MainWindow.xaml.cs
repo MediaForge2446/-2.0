@@ -1060,8 +1060,23 @@ public partial class MainWindow : Window
         {
             StartButton.IsEnabled = false;
             StartButton.Content = "הצוות מוכן";
-            RecoveryStatus.Text = "הצוות הוגדר. זיהוי הפנים נשמר מקומית ובהסכמה בלבד.";
+            RecoveryStatus.Text = "הצוות הוגדר. פותח את משימת MIRROR-01...";
             _ = _sound.PlayAsync("confirm", 0.55);
+
+            var puzzleWindow = new PuzzleOneWindow { Owner = this };
+            var puzzleResult = puzzleWindow.ShowDialog();
+            if (puzzleResult == true)
+            {
+                RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק והאות ה׳ נשמרה.";
+                StartButton.Content = "המשימה הראשונה הושלמה";
+                _ = _sound.PlayAsync("success", 0.72);
+            }
+            else
+            {
+                RecoveryStatus.Text = "המשימה נסגרה לפני השלמה. אפשר להפעיל אותה מחדש.";
+                StartButton.Content = "התחל שוב את המשימה";
+                StartButton.IsEnabled = true;
+            }
         }
     }
 
