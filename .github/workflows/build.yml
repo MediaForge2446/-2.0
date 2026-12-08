@@ -141,7 +141,7 @@ jobs:
           $printFolder = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Printables'
           New-Item -ItemType Directory -Path $printFolder -Force | Out-Null
           $printables = @(
-            'Operator-Guide-Three-Puzzles.html',
+            'Operator-Guide-Three-Puzzles.md',
             'PuzzleTwo-PrintPack.html'
           )
           foreach ($file in $printables) {
