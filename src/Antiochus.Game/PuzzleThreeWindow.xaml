@@ -326,6 +326,6 @@
         </Border>
 
         <Border x:Name="ScreenFlash" Panel.ZIndex="100" IsHitTestVisible="False"
-                Opacity="0" Background="#8B8BE6D2"/ Grid.RowSpan="3">
+                Opacity="0" Background="#8B8BE6D2" Grid.RowSpan="3"/>
     </Grid>
 </Window>
