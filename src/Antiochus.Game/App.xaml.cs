@@ -18,6 +18,7 @@ public partial class App : Application
 
         if (launchGame && openTeam)
         {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
             OpenTeamAndPuzzle();
             return;
         }
