@@ -123,7 +123,7 @@ public partial class PuzzleOneWindow : Window
             PlayerPinBox.Clear();
             PlayerPinBox.IsEnabled = false;
             VerifyPlayerButton.IsEnabled = false;
-            MarkPlayerVerified(selected, "זיהוי פנים");
+            MarkPlayerVerified(selected, authWindow.AuthenticatedViaRecoveryCode ? "קוד גיבוי" : "זיהוי פנים");
             return;
         }
         PlayerPinBox.Clear();
