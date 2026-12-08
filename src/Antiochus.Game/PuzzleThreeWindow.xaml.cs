@@ -4,7 +4,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
-using System.Windows.Threading;
 using Antiochus.Game.Services;
 
 namespace Antiochus.Game;
@@ -75,10 +74,10 @@ public partial class PuzzleThreeWindow : Window
         ContinueAfterTeamButton.IsEnabled = false;
         BuildMaze();
         UpdateRemainingTime();
-        if (_missionClock.IsExpired) ShowTimeout();
         UpdateRelayDisplay();
         MissionStateText.Text = "AUTHENTICATION REQUIRED";
         MazeStatusText.Text = "אמתו את כל חברי הצוות כדי להיכנס למבוך.";
+        if (_missionClock.IsExpired) ShowTimeout();
     }
 
     private void PlayerBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -555,16 +554,11 @@ public partial class PuzzleThreeWindow : Window
             : "מלכודת אדומה גורעת 12 שניות מהשעון הכללי של המבצע.";
     }
 
-    private void UpdateRelayDisplayAfterReset()
-    {
-        UpdateRelayDisplay();
-    }
-
     private void ShowTimeout()
     {
         TimeoutOverlay.Visibility = Visibility.Visible;
         MissionStateText.Text = "TIME EXPIRED / FIREWALL LOCKDOWN";
-        MazeStatusText.Text = "הזמן אזל. נסו שוב או קראו למפעיל.";
+        MazeStatusText.Text = "הזמן הכולל אזל. המבצע ננעל — קראו למפעיל.";
         _ = _sound.PlayAsync("impact", 0.6);
     }
 
