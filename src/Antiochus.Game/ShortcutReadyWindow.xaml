@@ -69,7 +69,7 @@
                     </Border>
                     <TextBlock Text="ההכנה הושלמה." FontSize="34" FontWeight="Bold"
                                Foreground="#F4F7FB" HorizontalAlignment="Center" Margin="0,23,0,12"/>
-                    <TextBlock Text="קיצור דרך בשם ״משחק חנוכה״ נוסף לשולחן העבודה האמיתי של Windows."
+                    <TextBlock Text="שני קיצורי דרך נוספו לשולחן העבודה האמיתי של Windows: ״משחק חנוכה״ למשחק רגיל, ו״בדיקת משחק חנוכה״ לפתיחה ישירה של מסך הצוות."
                                FontSize="17" Foreground="#C0CFDC" HorizontalAlignment="Center"
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="500"/>
                     <TextBlock Text="סגור את החלון כדי לחזור לשולחן העבודה. שם לחץ פעמיים על האייקון ״משחק חנוכה״ — ורק אז תתחיל ההשתלטות."
