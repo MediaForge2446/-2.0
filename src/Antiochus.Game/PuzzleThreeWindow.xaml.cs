@@ -30,7 +30,6 @@ public partial class PuzzleThreeWindow : Window
     private readonly HashSet<Cell> _hazards = [];
     private readonly Cell _startCell = new(1, 1);
     private Cell _playerCell = new(1, 1);
-    private Cell _checkpoint = new(1, 1);
     private Cell _exitCell;
     private Ellipse? _playerMarker;
     private Border? _exitMarker;
@@ -221,7 +220,6 @@ public partial class PuzzleThreeWindow : Window
         _hazards.Clear();
         _moves = 0;
         _playerCell = _startCell;
-        _checkpoint = _startCell;
         _lastMoveUtc = DateTime.MinValue;
 
         for (var x = 0; x < MazeWidth; x++)
@@ -608,7 +606,6 @@ public partial class PuzzleThreeWindow : Window
 
         if (_relayCells.Contains(next) && _collectedRelays.Add(next))
         {
-            _checkpoint = next;
             CheckpointText.Text = $"LAST SIGNAL  /  RELAY {_collectedRelays.Count}";
             if (_relayMarkers.TryGetValue(next, out var relayMarker))
                 MazeCanvas.Children.Remove(relayMarker);
@@ -796,7 +793,6 @@ public partial class PuzzleThreeWindow : Window
                     _playerCell = nextRelay;
                     PlacePlayerMarker();
                     _ = _collectedRelays.Add(nextRelay);
-                    _checkpoint = nextRelay;
                     if (_relayMarkers.TryGetValue(nextRelay, out var marker))
                         MazeCanvas.Children.Remove(marker);
                     UpdateRelayDisplay();
