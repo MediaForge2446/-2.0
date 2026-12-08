@@ -169,7 +169,7 @@
                         </StackPanel>
 
                         <DockPanel Grid.Row="4" Margin="0,20,0,0">
-                            <Button Content="רמז ראשון  ·  ‎−2 דקות" Style="{StaticResource DarkButton}" Click="HintButton_Click"/>
+                            <Button x:Name="HintButton" Content="רמז ראשון  ·  ‎−2 דקות" Style="{StaticResource DarkButton}" Click="HintButton_Click"/>
                             <TextBlock x:Name="HintStatus" Text="3 רמזים זמינים" Foreground="#91A7C0" VerticalAlignment="Center" Margin="14,0,0,0"/>
                             <TextBlock Text="שימו לב: כל טעות עולה 30 שניות" Foreground="#6F849E" FontSize="11" VerticalAlignment="Center" DockPanel.Dock="Left"/>
                         </DockPanel>
