@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -30,6 +31,7 @@ public partial class PuzzleOneWindow : Window
     private int _hintsUsed;
     private bool _solved;
     private bool _missionStarted;
+    private bool _allowClose;
     private int _developerHintIndex;
 
     public PuzzleOneWindow()
@@ -180,7 +182,8 @@ public partial class PuzzleOneWindow : Window
         }
         if (!FaceProfilePin.Verify(PlayerPinBox.Password, player))
         {
-            TeamStatus.Text = "הקוד אינו תואם לפרופיל שנבחר.";
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+            TeamStatus.Text = "קוד שגוי — נגרעו 30 שניות. בדקו שהקוד שייך למשתתף שנבחר.";
             PlayerPinBox.Clear();
             PlayerPinBox.Focus();
             return;
@@ -258,6 +261,13 @@ public partial class PuzzleOneWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape)
+        {
+            Close();
+            e.Handled = true;
+            return;
+        }
+
         if (!App.IsTestMode)
             return;
 
@@ -391,8 +401,25 @@ public partial class PuzzleOneWindow : Window
     private static string Normalize(string value) =>
         new(value.Where(char.IsLetter).Select(char.ToLowerInvariant).ToArray());
 
+    private void ExitMissionButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_allowClose || _solved || _missionClock.Remaining <= TimeSpan.Zero)
+            return;
+
+        var answer = MessageBox.Show(this,
+            "היציאה תחזיר למסך הראשי. השעון ימשיך לרדת, וההתקדמות בחידה הזאת תתחיל מחדש כשתפתחו אותה שוב. לצאת?",
+            "יציאה מ-MIRROR-01", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes)
+            e.Cancel = true;
+        else
+            _allowClose = true;
+    }
+
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
+        _allowClose = true;
         DialogResult = _solved;
         Close();
     }
