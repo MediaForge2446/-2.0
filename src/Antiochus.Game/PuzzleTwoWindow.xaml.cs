@@ -328,6 +328,11 @@ public partial class PuzzleTwoWindow : Window
     private void CompletePuzzle()
     {
         if (_solved) return;
+        if (_missionClock.Remaining <= TimeSpan.Zero)
+        {
+            ShowMissionExpired();
+            return;
+        }
         _solved = true;
         FinalCodeStatus.Text = "חותם הגנזך שוחרר. ARCHIVE-SEAL-02 נשמר.";
         MissionStatusText.Text = "ARCHIVE RESTORED  /  SEAL-02 ACQUIRED";
@@ -343,7 +348,11 @@ public partial class PuzzleTwoWindow : Window
 
     private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateRemainingTime();
 
-    private void MissionClock_TimeExpired(object? sender, EventArgs e) => ShowMissionExpired();
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        if (!_solved)
+            ShowMissionExpired();
+    }
 
     private void UpdateRemainingTime()
     {
