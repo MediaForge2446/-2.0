@@ -724,7 +724,7 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void FinishButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_missionClock.IsExpired)
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero)
         {
             RecognitionStatus.Text = "הזמן אזל. האימות הסתיים והמבצע ננעל.";
             return;
