@@ -218,7 +218,7 @@ public partial class PuzzleTwoWindow : Window
         else
         {
             _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
-            TimelineStatus.Text = "הסדר אינו מדויק. נגרעו 30 שניות. בדקו מי קדם למרד, מי פעל אחריו ומתי טוהר המקדש.";
+            TimelineStatus.Text = "הסדר אינו תואם למסמכי הארכיון. נגרעו 30 שניות. בדקו מחדש את הרצף.";
             TimelineStatus.Foreground = Brushes.Salmon;
             _ = _sound.PlayAsync("glitch", 0.45);
             TriggerFlash(true);
@@ -252,7 +252,7 @@ public partial class PuzzleTwoWindow : Window
         var answer = NormalizeWord(DecodedWordBox.Text);
         if (answer is "SHELF" or "מדף" or "ספרים" or "מדףספרים")
         {
-            QrStatus.Text = "הפענוח הושלם: SHELF. יעד הארכיון נחשף — מדף הספרים.";
+            QrStatus.Text = "הפענוח אומת. אות נוסף נחשף במערכת הארכיון."
             QrStatus.Foreground = new SolidColorBrush(Color.FromRgb(139, 230, 210));
             ShowPanel(HuntPanel);
             SetActiveStep(3);
@@ -265,7 +265,7 @@ public partial class PuzzleTwoWindow : Window
         else
         {
             _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
-            QrStatus.Text = "פענוח שגוי — נגרעו 30 שניות. הזיזו כל אות שלושה מקומות לאחור.";
+            QrStatus.Text = "הפענוח לא אומת — נגרעו 30 שניות. בדקו שוב את הקשר בין המפתח להודעה."
             QrStatus.Foreground = Brushes.Salmon;
             _ = _sound.PlayAsync("glitch", 0.4);
             TriggerFlash(true);
@@ -284,7 +284,7 @@ public partial class PuzzleTwoWindow : Window
         }
 
         HuntStepNumber.Text = "04";
-        HuntLocationClue.Text = "כל ארבעת הממצאים נאספו. חזרו למעטפת ARCHIVE-02 שעל מדף הספרים וסדרו אותם לפי ארבעת כללי הגנזך.";
+        HuntLocationClue.Text = "כל ארבעת הממצאים נאספו. החומרים הדרושים לשחזור נמצאים כעת בידיכם. פתחו את מנגנון הקוד."
         HuntProgressText.Text = "4 מתוך 4 ממצאים נאספו";
         FoundItemButton.Content = "פתחו את מנגנון הקוד";
         FoundItemButton.Click -= FoundItemButton_Click;
@@ -318,7 +318,7 @@ public partial class PuzzleTwoWindow : Window
         }
 
         _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
-        FinalCodeStatus.Text = "החותם דחה את הקוד — נגרעו 30 שניות. בדקו את סדר הממצאים — לא את סדר החיפוש.";
+        FinalCodeStatus.Text = "החותם דחה את הרצף — נגרעו 30 שניות. בדקו שוב את הקשרים בין ארבעת הממצאים."
         FinalCodeStatus.Foreground = Brushes.Salmon;
         FinalCodeBox.Clear();
         _ = _sound.PlayAsync("glitch", 0.55);
