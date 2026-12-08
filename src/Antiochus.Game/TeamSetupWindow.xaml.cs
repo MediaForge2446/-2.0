@@ -76,6 +76,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             NicknameBox.Visibility = Visibility.Collapsed;
             EnrollButton.Visibility = Visibility.Collapsed;
             RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. קוד הגיבוי נעול וייפתח רק אחרי כשל או חוסר ודאות בזיהוי.";
+            FooterInstruction.Text = "אמתו את כל חברי הצוות לפי הסדר. קוד גיבוי ייפתח רק אחרי כשל בזיהוי.";
         }
         foreach (var oldProfile in _profiles.Where(p => p.HasFaceTemplates && !p.HasPin).ToList())
         {
@@ -88,7 +89,10 @@ public partial class TeamSetupWindow : System.Windows.Window
         if (_newRecoveryCodes.Count > 0) _store.Save(_profiles);
 
         if (!_authenticationOnly)
+        {
             RecognitionStatus.Text = "רישום פנים הוא שלב ההצטרפות. קוד גיבוי ייווצר אוטומטית וישמש רק אם הזיהוי נכשל.";
+            FooterInstruction.Text = "רשמו כל משתתף בנפרד. לחצו „רישום פנים” שוב כדי להוסיף חברים נוספים, וסיימו רק כשכולם רשומים.";
+        }
 
         if (_newRecoveryCodes.Count > 0)
         {
@@ -565,11 +569,11 @@ public partial class TeamSetupWindow : System.Windows.Window
         _candidateNickname = nickname;
         _pendingIdentityNickname = nickname;
         _matchHits = RecognitionHitCount;
-        FinishButton.Content = "זה אני — המשך כ־" + nickname;
+        FinishButton.Content = "סיום רישום הצוות והמשך";
         FinishButton.IsEnabled = true;
-        NotMeButton.IsEnabled = true;
+        NotMeButton.IsEnabled = false;
         RecognitionStatus.Text = $"נוצר פרופיל עבור {nickname}. זיהוי הפנים הוא אמצעי האימות הראשי.";
-        ScanStatus.Text = "הרישום הושלם. קוד גיבוי נוצר אוטומטית למקרה שהזיהוי ייכשל.";
+        ScanStatus.Text = "הפרופיל נשמר. לחצו „רישום פנים” כדי להוסיף משתתף נוסף, או „סיום רישום הצוות” כשתסיימו. קוד הגיבוי נוצר אוטומטית.";
         MessageBox.Show(this, $"הרישום של {nickname} הושלם.\n\nקוד הגיבוי: {recoveryCode}\n\nשמרו אותו. משתמשים בו רק אם זיהוי הפנים נכשל.", "קוד גיבוי", MessageBoxButton.OK, MessageBoxImage.Information);
         CameraOverlay.Text = "PROFILE CREATED";
         MatchOverlay.Text = "12 FACE TEMPLATES  /  FACE-FIRST";
