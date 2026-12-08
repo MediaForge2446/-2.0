@@ -41,7 +41,6 @@ public partial class PuzzleThreeWindow : Window
     private bool _backupMode;
     private bool _teamComplete;
     private bool _allowClose;
-    private DateTime _lastWallPenaltyUtc = DateTime.MinValue;
     private DateTime _lastMoveUtc = DateTime.MinValue;
 
     private readonly record struct Cell(int X, int Y);
@@ -495,16 +494,7 @@ public partial class PuzzleThreeWindow : Window
         if (next.X < 0 || next.X >= MazeWidth || next.Y < 0 || next.Y >= MazeHeight ||
             _walls[next.X, next.Y])
         {
-            if ((now - _lastWallPenaltyUtc).TotalSeconds >= 1.0)
-            {
-                _missionClock.ApplyPenalty(TimeSpan.FromSeconds(2));
-                _lastWallPenaltyUtc = now;
-                MazeStatusText.Text = "הקיר חסם את הדרך. נגרעו 2 שניות — תכננו מסלול חלופי.";
-            }
-            else
-            {
-                MazeStatusText.Text = "אין מעבר בכיוון הזה. חפשו נתיב פתוח במבוך.";
-            }
+            MazeStatusText.Text = "אין מעבר בכיוון הזה. חפשו נתיב פתוח במבוך.";
             _ = _sound.PlayAsync("confirm", 0.18);
             return;
         }
