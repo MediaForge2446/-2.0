@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ANTIOCHUS 2.0 — ARCHIVE-02"
         Width="1440" Height="900" MinWidth="960" MinHeight="600"
-        WindowStartupLocation="CenterOwner" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
         WindowStyle="None"
         Background="#070E19"
         Foreground="#F4F7FB"
