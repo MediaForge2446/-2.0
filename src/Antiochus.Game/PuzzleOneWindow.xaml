@@ -7,7 +7,7 @@
         WindowStyle="None" ResizeMode="NoResize"
         Background="#050914" Foreground="#F5F7FF"
         FlowDirection="RightToLeft" Loaded="Window_Loaded" Closed="Window_Closed"
-        PreviewKeyDown="Window_PreviewKeyDown">
+        PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
         <LinearGradientBrush x:Key="PanelBrush" StartPoint="0,0" EndPoint="1,1">
@@ -89,6 +89,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="42" Height="42" CornerRadius="12" Background="#193F4C" BorderBrush="#4F9F9B" BorderThickness="1">
@@ -109,6 +110,8 @@
                         <TextBlock Text="זמן שנותר" Foreground="#8EA4BF" FontSize="11" HorizontalAlignment="Right"/>
                         <TextBlock x:Name="TimerText" Text="60:00" FontFamily="Consolas" FontSize="27" FontWeight="Bold" Foreground="#FFD58B" HorizontalAlignment="Right"/>
                     </StackPanel>
+                    <Button Grid.Column="3" Content="יציאה" Style="{StaticResource DarkButton}"
+                            Margin="14,0,0,0" Click="ExitMissionButton_Click"/>
                 </Grid>
             </Border>
 
