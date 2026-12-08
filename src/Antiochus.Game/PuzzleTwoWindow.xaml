@@ -344,6 +344,7 @@
         <Border Grid.Row="3" Background="#C70B1727" BorderBrush="#334C63" BorderThickness="0,1,0,0" Padding="24,5">
             <DockPanel>
                 <TextBlock Text="ARCHIVE-02  /  THE MACCABEAN LEDGER" FontFamily="Consolas" FontSize="10" Foreground="#718BA5" DockPanel.Dock="Left"/>
+                <TextBlock Text="כל טעות גורעת 30 שניות מהשעון הכללי" FontSize="10" Foreground="#E7B5A5" VerticalAlignment="Center" Margin="18,0,0,0"/>
                 <TextBlock x:Name="MissionStatusText" Text="ממתין לאימות הצוות" FontSize="11" Foreground="#AFC1D2"/>
             </DockPanel>
         </Border>
