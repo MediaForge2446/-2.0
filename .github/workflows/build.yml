@@ -19,6 +19,36 @@ jobs:
         run: dotnet restore ANTIOCHUS-2.0.sln
       - name: Build
         run: dotnet build ANTIOCHUS-2.0.sln -c Release --no-restore -warnaserror
+      - name: Smoke-test full-window mission overlays
+        shell: pwsh
+        run: |
+          $checks = @(
+            @{
+              Path = 'src/Antiochus.Game/PuzzleTwoWindow.xaml'
+              ExpectedSpan = '4'
+              Names = @('TeamGateOverlay', 'BriefingOverlay', 'SolvedOverlay', 'MissionExpiredOverlay', 'ScreenFlash')
+            },
+            @{
+              Path = 'src/Antiochus.Game/PuzzleThreeWindow.xaml'
+              ExpectedSpan = '3'
+              Names = @('TeamGateOverlay', 'BriefingOverlay', 'SolvedOverlay', 'TimeoutOverlay', 'ScreenFlash')
+            }
+          )
+          $xNs = 'http://schemas.microsoft.com/winfx/2006/xaml'
+          foreach ($check in $checks) {
+            [xml]$doc = Get-Content -LiteralPath $check.Path -Raw
+            $ns = New-Object System.Xml.XmlNamespaceManager($doc.NameTable)
+            $ns.AddNamespace('x', $xNs)
+            foreach ($name in $check.Names) {
+              $node = $doc.SelectSingleNode("//*[@x:Name='$name']", $ns)
+              if ($null -eq $node) { throw "Overlay '$name' missing from $($check.Path)" }
+              $span = $node.GetAttribute('Grid.RowSpan')
+              if ($span -ne $check.ExpectedSpan) {
+                throw "Overlay '$name' in $($check.Path) has Grid.RowSpan='$span'; expected '$($check.ExpectedSpan)'."
+              }
+            }
+          }
+          Write-Host 'Mission overlay coverage verified: all modal layers span the complete window.'
       - name: Smoke-test Unicode shortcut rename
         shell: pwsh
         run: |
