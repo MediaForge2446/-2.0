@@ -71,12 +71,8 @@ public partial class TeamSetupWindow : System.Windows.Window
         }
         if (_newRecoveryCodes.Count > 0) _store.Save(_profiles);
 
-        var profilesMissingPin = _profiles.Count(profile => profile.HasFaceTemplates && !profile.HasPin);
-        if (profilesMissingPin > 0)
-        {
-            RecognitionStatus.Text =
-                $"{profilesMissingPin} פרופילים קיימים דורשים הגדרת קוד אישי בן 6 ספרות. יש לעדכן כל משתתף פעם אחת.";
-        }
+        if (!_authenticationOnly)
+            RecognitionStatus.Text = "רישום פנים הוא שלב ההצטרפות. קוד גיבוי ייווצר אוטומטית וישמש רק אם הזיהוי נכשל.";
 
         if (_newRecoveryCodes.Count > 0)
         {
