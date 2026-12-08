@@ -60,9 +60,14 @@ public partial class App : Application
 
         if (teamResult == true)
         {
-            var puzzleWindow = new PuzzleOneWindow();
-            MainWindow = puzzleWindow;
-            puzzleWindow.ShowDialog();
+            var puzzleOne = new PuzzleOneWindow();
+            MainWindow = puzzleOne;
+            if (puzzleOne.ShowDialog() == true)
+            {
+                var puzzleTwo = new PuzzleTwoWindow();
+                MainWindow = puzzleTwo;
+                puzzleTwo.ShowDialog();
+            }
         }
 
         Shutdown();
