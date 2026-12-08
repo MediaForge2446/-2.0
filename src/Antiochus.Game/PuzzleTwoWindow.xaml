@@ -354,7 +354,7 @@
                             <TextBlock Text="ANTIOCHUS BIOMETRIC GATE" Style="{StaticResource Eyebrow}" HorizontalAlignment="Center"/>
                             <TextBlock Text="אימות צוות לפני פתיחת הגנזך" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                             <TextBlock Text="כל משתתף מאמת את עצמו בזיהוי פנים. קוד גיבוי זמין רק אם הזיהוי נכשל או אינו חד־משמעי." Foreground="#B7C8D8" FontSize="15" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,22"/>
-                            <ComboBox x:Name="PlayerBox" Height="45" FontSize="16" DisplayMemberPath="Nickname" VerticalContentAlignment="Center"/>
+                            <ComboBox x:Name="PlayerBox" SelectionChanged="PlayerBox_SelectionChanged" Height="45" FontSize="16" DisplayMemberPath="Nickname" VerticalContentAlignment="Center"/>
                             <Button x:Name="FaceAuthButton" Content="◉  אימות פנים — סריקה חיה" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" Click="FaceAuthButton_Click"/>
                             <PasswordBox x:Name="PlayerPinBox" Height="44" MaxLength="6" FontSize="18" IsEnabled="False" FlowDirection="LeftToRight" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,12,0,0"/>
                             <Button x:Name="BackupButton" Content="קוד גיבוי — רק אם זיהוי הפנים נכשל" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Click="BackupButton_Click"/>
