@@ -34,6 +34,8 @@ public partial class PuzzleOneWindow : Window
     private bool _allowClose;
     private int _developerHintIndex;
 
+    public bool WasSolved => _solved;
+
     public PuzzleOneWindow()
     {
         InitializeComponent();
@@ -263,7 +265,15 @@ public partial class PuzzleOneWindow : Window
     {
         if (e.Key == Key.Escape)
         {
-            Close();
+            if (_solved)
+            {
+                _allowClose = true;
+                DialogResult = true;
+            }
+            else
+            {
+                Close();
+            }
             e.Handled = true;
             return;
         }
