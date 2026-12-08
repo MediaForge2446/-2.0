@@ -52,7 +52,28 @@ jobs:
             }
           }
       - name: Publish
-        run: dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained false -o artifacts/Antiochus-win-x64
+        run: dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained true -o artifacts/Antiochus-win-x64
+      - name: Verify self-contained Windows publish output
+        shell: pwsh
+        run: |
+          $publish = Resolve-Path 'artifacts/Antiochus-win-x64'
+          $required = @(
+            'Antiochus.Game.exe',
+            'Antiochus.Game.dll',
+            'Antiochus.Game.deps.json',
+            'Antiochus.Game.runtimeconfig.json'
+          )
+          foreach ($file in $required) {
+            $path = Join-Path $publish $file
+            if (-not (Test-Path -LiteralPath $path)) {
+              throw "Required app publish file is missing: $file"
+            }
+          }
+          $opencv = Get-ChildItem -LiteralPath $publish -Recurse -Filter 'OpenCvSharpExtern.dll' -File
+          if (-not $opencv) {
+            throw 'OpenCV native runtime was not included in the Windows publish output.'
+          }
+          Write-Host 'Self-contained Windows publish output verified.'
       - name: Package local face recognition models
         shell: pwsh
         run: |
