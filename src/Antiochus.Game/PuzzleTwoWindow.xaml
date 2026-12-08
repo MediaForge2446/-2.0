@@ -275,7 +275,7 @@
                     </Border>
                     <Border x:Name="CipherPanel" Style="{StaticResource PanelCard}" Visibility="Collapsed">
                         <TextBlock Text="ההודעה המוצפנת" Style="{StaticResource Eyebrow}"/>
-                        <TextBlock Text="OHGJHU" FontFamily="Consolas" FontSize="42" FontWeight="Bold" Foreground="#F2CC88" HorizontalAlignment="Center" Margin="0,14"/>
+                        <TextBlock Text="VKHOI" FontFamily="Consolas" FontSize="42" FontWeight="Bold" Foreground="#F2CC88" HorizontalAlignment="Center" Margin="0,14"/>
                         <TextBlock Text="המפתח שהתקבל בערוץ BRAVO: CAESAR SHIFT 3 BACK" FontFamily="Consolas" FontSize="14" Foreground="#8BE6D2" HorizontalAlignment="Center"/>
                         <TextBlock Text="הזיזו כל אות שלוש מקומות לאחור באלפבית האנגלי. איזו מילה מתקבלת?" FontSize="16" Foreground="#D3DFEA" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,10,0,12"/>
                         <Grid>
