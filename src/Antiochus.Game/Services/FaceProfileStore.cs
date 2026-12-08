@@ -1,10 +1,26 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Antiochus.Game.Services;
 
-public sealed record FaceProfile(string Nickname, float[] Embedding, DateTime EnrolledUtc);
+// The optional Samples property keeps old encrypted profiles readable.
+// Profiles created by the new flow contain 12 independently captured templates.
+public sealed record FaceProfile(
+    string Nickname,
+    float[] Embedding,
+    DateTime EnrolledUtc,
+    float[][]? Samples = null)
+{
+    [JsonIgnore]
+    public bool HasReliableSamples => Samples is { Length: >= 12 };
+
+    [JsonIgnore]
+    public string ProfileStatus => HasReliableSamples
+        ? "זיהוי פעיל"
+        : "נדרש רישום מחדש";
+}
 
 public sealed class FaceProfileStore
 {
@@ -22,6 +38,7 @@ public sealed class FaceProfileStore
             var protectedBytes = File.ReadAllBytes(_path);
             var json = ProtectedData.Unprotect(
                 protectedBytes, null, DataProtectionScope.CurrentUser);
+
             return JsonSerializer.Deserialize<List<FaceProfile>>(json) ?? [];
         }
         catch (CryptographicException)
