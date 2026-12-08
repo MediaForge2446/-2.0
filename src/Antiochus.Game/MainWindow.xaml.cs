@@ -1128,7 +1128,7 @@ public partial class MainWindow : Window
                 _ = _sound.PlayAsync("confirm", 0.55);
 
                 var puzzleOne = new PuzzleOneWindow { Owner = this };
-                if (puzzleOne.ShowDialog() != true)
+                if (puzzleOne.ShowDialog() != true && !puzzleOne.WasSolved)
                 {
                     RecoveryStatus.Text = _missionClock.IsExpired
                         ? "הזמן אזל במהלך MIRROR-01. המבצע נעול."
@@ -1151,7 +1151,7 @@ public partial class MainWindow : Window
                 _ = _sound.PlayAsync("riser", 0.45);
 
                 var puzzleTwo = new PuzzleTwoWindow { Owner = this };
-                if (puzzleTwo.ShowDialog() == true)
+                if (puzzleTwo.ShowDialog() == true || puzzleTwo.WasSolved)
                 {
                     _puzzleTwoCompleted = true;
                     RecoveryStatus.Text = "ARCHIVE-02 הושלם. חותם הגנזך ARCHIVE-SEAL-02 חולץ. שני נרות דולקים.";
@@ -1182,7 +1182,7 @@ public partial class MainWindow : Window
             _ = _sound.PlayAsync("riser", 0.52);
 
             var puzzleThree = new PuzzleThreeWindow { Owner = this };
-            if (puzzleThree.ShowDialog() == true)
+            if (puzzleThree.ShowDialog() == true || puzzleThree.WasSolved)
             {
                 _puzzleThreeCompleted = true;
                 RecoveryStatus.Text = "NEURAL MAZE הושלם. חותם MAZE-SEAL-03 חולץ. שלושה נרות דולקים.";
@@ -1221,7 +1221,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleOneWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved || puzzleWindow.WasSolved || puzzleWindow.WasSolved
             ? "מצב בדיקות: MIRROR-01 הושלם וחותם השמש נשמר."
             : "מצב בדיקות: המשימה נסגרה בלי השלמה.";
     }
