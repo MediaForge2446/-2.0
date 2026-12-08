@@ -323,21 +323,30 @@
                         <TextBlock Text="02  /  רישום משתתף" Style="{StaticResource Eyebrow}"/>
                         <TextBlock Text="צירוף חבר צוות" Style="{StaticResource SectionTitle}"
                                    FlowDirection="RightToLeft" Margin="0,5,0,3"/>
-                        <TextBlock Text="כל אדם צריך פרופיל נפרד. בזמן הרישום יש להישאר לבד מול המצלמה ולנוע מעט בין הדגימות."
+                        <TextBlock Text="כל אדם צריך פרופיל נפרד וקוד אישי משלו. בזמן הרישום יש להישאר לבד מול המצלמה ולנוע מעט בין הדגימות."
                                    FontSize="12" Foreground="#71849A"
                                    FlowDirection="RightToLeft" TextWrapping="Wrap"
-                                   Margin="0,0,0,15"/>
+                                   Margin="0,0,0,12"/>
                         <TextBlock Text="כינוי במשחק" FontSize="12" Foreground="#40566D"
                                    FontWeight="SemiBold" Margin="0,0,0,6"
                                    FlowDirection="RightToLeft"/>
-                        <ui:TextBox x:Name="NicknameBox" Height="44" MaxLength="20"
+                        <ui:TextBox x:Name="NicknameBox" Height="42" MaxLength="20"
                                     PlaceholderText="לדוגמה: נר ראשון, המכבי, אליה"
                                     FontSize="14" FlowDirection="RightToLeft"
                                     Padding="11,8" Background="#F8FAFC"
                                     Foreground="#17283C" BorderBrush="#D5E0EB"
                                     BorderThickness="1"/>
+                        <TextBlock Text="קוד אישי — 6 ספרות" FontSize="12"
+                                   Foreground="#40566D" FontWeight="SemiBold"
+                                   Margin="0,11,0,6" FlowDirection="RightToLeft"/>
+                        <PasswordBox x:Name="PinBox" Height="40" MaxLength="6"
+                                     FontSize="15" FlowDirection="LeftToRight"
+                                     HorizontalContentAlignment="Center"
+                                     Padding="10,7" Background="#F8FAFC"
+                                     Foreground="#17283C" BorderBrush="#D5E0EB"
+                                     BorderThickness="1"/>
                         <Button x:Name="EnrollButton" Content="התחל סריקה ורשום משתתף"
-                                Style="{StaticResource PrimaryButton}" Height="46"
+                                Style="{StaticResource PrimaryButton}" Height="44"
                                 Margin="0,12,0,0" Click="EnrollButton_Click"/>
                         <Border Background="#F0F7FF" BorderBrush="#D9E8FB"
                                 BorderThickness="1" CornerRadius="9" Padding="11"
@@ -438,13 +447,30 @@
                                    FlowDirection="RightToLeft"/>
 
                         <StackPanel Grid.Row="3" Margin="0,12,0,0">
+                            <TextBlock Text="אימות נוסף במקרה של דמיון בין בני משפחה"
+                                       FontSize="11" FontWeight="SemiBold"
+                                       Foreground="#526A82" FlowDirection="RightToLeft"
+                                       Margin="1,0,1,7"/>
+                            <PasswordBox x:Name="VerificationPinBox" Height="38"
+                                         MaxLength="6" FontSize="14"
+                                         FlowDirection="LeftToRight"
+                                         HorizontalContentAlignment="Center"
+                                         Padding="10,6" Background="#F8FAFC"
+                                         Foreground="#17283C" BorderBrush="#D5E0EB"
+                                         BorderThickness="1"/>
+                            <Button x:Name="VerifySelectedButton"
+                                    Content="אמת את המשתתף שנבחר ברשימה"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="40" Margin="0,7,0,0"
+                                    Click="VerifySelectedButton_Click"/>
                             <Button x:Name="NotMeButton"
-                                    Content="זו לא הזהות שלי — רישום אדם אחר"
+                                    Content="זו לא הזהות שלי — בחירה ידנית"
                                     Style="{StaticResource SecondaryButton}"
-                                    IsEnabled="False" Click="NotMeButton_Click"/>
+                                    Margin="0,7,0,0" IsEnabled="False"
+                                    Click="NotMeButton_Click"/>
                             <Button Content="מחיקת פרופילי הצוות"
                                     Style="{StaticResource DangerButton}"
-                                    Margin="0,8,0,0" Click="DeleteProfiles_Click"/>
+                                    Margin="0,7,0,0" Click="DeleteProfiles_Click"/>
                         </StackPanel>
                     </Grid>
                 </ui:Card>
