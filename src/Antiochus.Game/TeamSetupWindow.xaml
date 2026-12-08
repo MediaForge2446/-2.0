@@ -596,8 +596,10 @@
                     <StackPanel>
                         <TextBlock Text="מוכנים לצאת למשימה?"
                                    FontSize="11" FontWeight="SemiBold" Foreground="#36516D"/>
-                        <TextBlock Text="המשך יתאפשר רק לאחר אימות זהות של משתתף."
-                                   FontSize="10" Foreground="#8394A6"/>
+                        <TextBlock x:Name="FooterInstruction"
+                                   Text="רשמו את כל חברי הקבוצה. אפשר להוסיף משתתפים לפני סיום הרישום."
+                                   FontSize="10" Foreground="#8394A6"
+                                   TextWrapping="Wrap"/>
                     </StackPanel>
                 </StackPanel>
                 <Button x:Name="FinishButton" Grid.Column="1"
