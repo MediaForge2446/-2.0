@@ -92,6 +92,17 @@ public partial class PuzzleTwoWindow : Window
         return image;
     }
 
+    private void PlayerBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_teamComplete) return;
+        _backupMode = false;
+        PlayerPinBox.Clear();
+        PlayerPinBox.IsEnabled = false;
+        BackupButton.IsEnabled = false;
+        BackupButton.Content = "קוד גיבוי — רק אם זיהוי הפנים נכשל";
+        TeamStatus.Text = "נבחר משתתף. התחילו באימות פנים; קוד הגיבוי ייפתח רק אם הסריקה תיכשל.";
+    }
+
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
         if (PlayerBox.SelectedItem is not FaceProfile selected) return;
