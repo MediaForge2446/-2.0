@@ -175,3 +175,38 @@ NEURAL MAZE now opens 20 cross-passages in the generated maze, creating loops an
 ### Player-facing clue cleanup
 
 ARCHIVE-02 no longer displays the chronology answer hints, the exact shelf/envelope location, the operator-only prep note or the physical ledger's ordering rules. Incorrect-answer feedback no longer explains the solution method or chronology. Those details remain in the separate operator-materials artifact.
+
+
+## Test-mode keyboard shortcuts
+
+Launch `Antiochus.Game.exe --test-mode` to enable developer shortcuts. The desktop shortcut `בדיקת משחק חנוכה` also enables test mode but opens the team-enrollment flow directly.
+
+**Main window**
+- F1 — show the test-key list.
+- F6 — jump directly into team enrollment and the mission flow.
+- F7 — skip the cinematic takeover/recovery and reveal the Start button.
+- F8 — open MIRROR-01 directly.
+- F9 — open ARCHIVE-02 directly.
+- F10 — open NEURAL MAZE directly.
+
+**MIRROR-01**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification.
+- F7 — reveal the next hint without a time penalty.
+- F8 — mark the puzzle solved.
+- F9 — add five minutes (test mode only).
+- F10 — reset the shared mission clock to 60:00 (test mode only).
+
+**ARCHIVE-02**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification.
+- F7 — advance one sub-stage at a time; repeat to finish the mission.
+- F8 — solve the mission immediately.
+
+**NEURAL MAZE**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification and show the briefing.
+- F7 — collect the next relay; after all three, the next press completes the exit.
+- F8 — solve the maze immediately.
+
+All shortcuts above are disabled in normal play.
