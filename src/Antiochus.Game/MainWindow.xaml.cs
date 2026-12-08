@@ -1221,7 +1221,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleOneWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved || puzzleWindow.WasSolved || puzzleWindow.WasSolved
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved
             ? "מצב בדיקות: MIRROR-01 הושלם וחותם השמש נשמר."
             : "מצב בדיקות: המשימה נסגרה בלי השלמה.";
     }
@@ -1235,7 +1235,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleTwoWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved
             ? "מצב בדיקות: ARCHIVE-02 הושלם וחותם הגנזך נשמר."
             : "מצב בדיקות: ARCHIVE-02 נסגר לפני השלמה.";
     }
@@ -1249,7 +1249,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleThreeWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved
             ? "מצב בדיקות: NEURAL MAZE הושלם וחותם MAZE-SEAL-03 נשמר."
             : "מצב בדיקות: NEURAL MAZE נסגר לפני השלמה.";
     }
