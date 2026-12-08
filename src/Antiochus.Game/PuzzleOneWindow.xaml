@@ -218,15 +218,16 @@
                             <StackPanel>
                                 <TextBlock Text="TEAM LINK  /  REQUIRED" Style="{StaticResource Eyebrow}"/>
                                 <TextBlock Text="אימות כל חברי הצוות" FontSize="23" FontWeight="Bold" Margin="0,5,0,0"/>
-                                <TextBlock Text="כל משתתף מאמת את עצמו בקוד האישי שלו לפני הגשת פתרון." Foreground="#9FB2C9" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                <TextBlock Text="כל משתתף מאמת את עצמו בזיהוי פנים. קוד גיבוי זמין רק אם הזיהוי נכשל." Foreground="#9FB2C9" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
                             </StackPanel>
                             <Grid Grid.Row="1" Margin="0,12,0,12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
                                 <ComboBox x:Name="PlayerBox" Height="43" FontSize="14" VerticalContentAlignment="Center" DisplayMemberPath="Nickname"/>
-                                <PasswordBox x:Name="PlayerPinBox" Grid.Column="1" Height="43" Margin="8,0,0,0" MaxLength="6" FontSize="17" VerticalContentAlignment="Center"/>
+                                <PasswordBox x:Name="PlayerPinBox" Grid.Column="1" Height="43" Margin="8,0,0,0" MaxLength="6" FontSize="17" VerticalContentAlignment="Center" IsEnabled="False"/>
                             </Grid>
                             <StackPanel Grid.Row="2">
-                                <Button x:Name="VerifyPlayerButton" Content="אימות משתתף" Style="{StaticResource DarkButton}" Click="VerifyPlayerButton_Click"/>
+                                <Button x:Name="FaceAuthButton" Content="◉  אימות פנים — סריקה חיה" Style="{StaticResource ActionButton}" Click="FaceAuthButton_Click" IsEnabled="False"/>
+                                <Button x:Name="VerifyPlayerButton" Content="קוד גיבוי · רק אם זיהוי הפנים נכשל" Style="{StaticResource DarkButton}" Margin="0,8,0,0" Click="VerifyPlayerButton_Click"/>
                                 <TextBlock x:Name="TeamStatus" Text="0 מתוך 0 אומתו" Foreground="#F2C77F" FontSize="12" Margin="0,10,0,0"/>
                                 <ItemsControl x:Name="VerifiedList" Margin="0,6,0,0">
                                     <ItemsControl.ItemTemplate>
@@ -338,5 +339,6 @@
                 <Button Content="חזרה" Style="{StaticResource DarkButton}" Margin="0,24,0,0" Click="ContinueButton_Click"/>
             </StackPanel>
         </Border>
+        <Border x:Name="ScreenFlash" Panel.ZIndex="100" IsHitTestVisible="False" Opacity="0" Background="#AA6FFFD9"/>
     </Grid>
 </Window>
