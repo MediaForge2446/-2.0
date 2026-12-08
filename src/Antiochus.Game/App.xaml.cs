@@ -66,7 +66,12 @@ public partial class App : Application
             {
                 var puzzleTwo = new PuzzleTwoWindow();
                 MainWindow = puzzleTwo;
-                puzzleTwo.ShowDialog();
+                if (puzzleTwo.ShowDialog() == true)
+                {
+                    var puzzleThree = new PuzzleThreeWindow();
+                    MainWindow = puzzleThree;
+                    puzzleThree.ShowDialog();
+                }
             }
         }
 
