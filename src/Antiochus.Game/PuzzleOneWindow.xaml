@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ANTIOCHUS 2.0 — MIRROR-01"
         Width="1440" Height="900" MinWidth="960" MinHeight="600"
-        WindowStartupLocation="CenterOwner" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
         WindowStyle="None" ResizeMode="NoResize"
         Background="#050914" Foreground="#F5F7FF"
         FlowDirection="RightToLeft" Loaded="Window_Loaded" Closed="Window_Closed"
