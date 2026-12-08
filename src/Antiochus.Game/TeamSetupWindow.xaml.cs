@@ -249,6 +249,15 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
+        // Once a stable face candidate is offered, keep it until the user
+        // explicitly confirms or rejects it; a brief frame loss must not
+        // silently revoke the confirmation button.
+        if (_pendingIdentityNickname is not null && FinishButton.IsEnabled && !_enrolling)
+        {
+            UpdateCameraPreview(result.ImageBytes);
+            return;
+        }
+
         if (result.FaceCount != 1)
         {
             CameraOverlay.Text = result.FaceCount == 0
@@ -284,17 +293,22 @@ public partial class TeamSetupWindow : System.Windows.Window
             }
         }
 
-        if (result.ImageBytes is { Length: > 0 } bytes)
-        {
-            using var stream = new MemoryStream(bytes);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            CameraPreview.Source = bitmap;
-        }
+        UpdateCameraPreview(result.ImageBytes);
+    }
+
+    private void UpdateCameraPreview(byte[]? imageBytes)
+    {
+        if (imageBytes is not { Length: > 0 })
+            return;
+
+        using var stream = new MemoryStream(imageBytes);
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        CameraPreview.Source = bitmap;
     }
 
     private void ApplyCameraError(string message)
@@ -406,6 +420,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             _candidateNickname = best.Profile.Nickname;
             _matchHits = 1;
             _pendingIdentityNickname = null;
+            AuthenticatedViaRecoveryCode = false;
             FinishButton.IsEnabled = false;
             NotMeButton.IsEnabled = false;
         }
@@ -418,6 +433,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         if (_matchHits >= RecognitionHitCount)
         {
             _pendingIdentityNickname = best.Profile.Nickname;
+            AuthenticatedViaRecoveryCode = false;
             FinishButton.Content = "זה אני — המשך כ־" + best.Profile.Nickname;
             FinishButton.IsEnabled = true;
             NotMeButton.IsEnabled = true;
@@ -721,7 +737,6 @@ public partial class TeamSetupWindow : System.Windows.Window
         }
 
         AuthenticatedNickname = _pendingIdentityNickname;
-        AuthenticatedViaRecoveryCode = false;
         _completed = true;
         DialogResult = true;
         Close();
@@ -730,6 +745,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     private void NotMeButton_Click(object sender, RoutedEventArgs e)
     {
         ClearPendingMatch();
+        AuthenticatedViaRecoveryCode = false;
         TeamList.SelectedItem = null;
         VerificationPinBox.Clear();
         RecognitionStatus.Text = "זיהוי הפנים לא הצליח או אינו חד־משמעי. בחרו את המשתתף והשתמשו בקוד הגיבוי שלו.";
@@ -772,6 +788,8 @@ public partial class TeamSetupWindow : System.Windows.Window
 
         _pendingIdentityNickname = selected.Nickname;
         _candidateNickname = selected.Nickname;
+        _cameraTimer.Stop();
+        AuthenticatedViaRecoveryCode = true;
         FinishButton.Content = "הקוד אומת — המשך כ־" + selected.Nickname;
         FinishButton.IsEnabled = true;
         NotMeButton.IsEnabled = false;
