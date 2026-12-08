@@ -153,9 +153,9 @@ The maze is generated deterministically for repeatable testing. It is intended f
 
 ## Operator guide and printables
 
-The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It includes the player-facing sequence, preparation instructions, every operator code and solution, time penalties and test shortcuts. The separate `Printables/PuzzleTwo-PrintPack.html` contains the physical cards, envelope insert and hide locations for ARCHIVE-02.
+The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It contains the operator-only answers, setup locations, penalties and test shortcuts. `Printables/PuzzleTwo-PrintPack.html` contains the physical clue cards and envelope insert.
 
-Both files are copied into the Windows publish artifact under `Printables`.
+**Important:** operator answers and printables are no longer placed inside the player-facing game folder. GitHub Actions publishes them as a separate `ANTIOCHUS-Operator-Materials` artifact, while `ANTIOCHUS-2.0-win-x64` contains only the game and runtime assets.
 
 
 ## UI and flow quality pass
@@ -166,3 +166,12 @@ Both files are copied into the Windows publish artifact under `Printables`.
 - Mission time uses a monotonic stopwatch-based calculation, so a blocked or busy UI thread does not silently pause the countdown.
 - Puzzle windows have a visible exit control and an Escape/close confirmation. Leaving a puzzle does not stop the clock; reopening the current puzzle restarts that puzzle from its beginning while preserving remaining mission time.
 - Puzzle layouts use scrollable content and a smaller minimum window size for laptop displays, with Hebrew language/font settings applied consistently.
+
+
+### Maze routing update
+
+NEURAL MAZE now opens 20 cross-passages in the generated maze, creating loops and alternate routes. The three relays are placed on a verified safe route to the exit. Four red firewall hazards are placed only in optional side branches and are not placed on or adjacent to that safe route. Touching one subtracts 12 seconds and removes that marker, but the player stays where they are—there is no forced rollback or replay.
+
+### Player-facing clue cleanup
+
+ARCHIVE-02 no longer displays the chronology answer hints, the exact shelf/envelope location, the operator-only prep note or the physical ledger's ordering rules. Incorrect-answer feedback no longer explains the solution method or chronology. Those details remain in the separate operator-materials artifact.
