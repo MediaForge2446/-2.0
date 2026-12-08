@@ -75,7 +75,7 @@ public partial class PuzzleTwoWindow : Window
         MissionStatusText.Text = "ממתין לאימות כל חברי הצוות";
         FaceAuthButton.IsEnabled = true;
         PlayerPinBox.IsEnabled = false;
-        BackupButton.IsEnabled = true;
+        BackupButton.IsEnabled = false;
         ContinueAfterTeamButton.IsEnabled = false;
     }
 
@@ -109,6 +109,7 @@ public partial class PuzzleTwoWindow : Window
 
         _backupMode = true;
         PlayerPinBox.IsEnabled = true;
+        BackupButton.IsEnabled = true;
         PlayerPinBox.Clear();
         PlayerPinBox.Focus();
         TeamStatus.Text = result == true
@@ -156,7 +157,7 @@ public partial class PuzzleTwoWindow : Window
         ContinueAfterTeamButton.IsEnabled = _teamComplete;
         FaceAuthButton.IsEnabled = !_teamComplete;
         PlayerBox.IsEnabled = !_teamComplete;
-        BackupButton.IsEnabled = !_teamComplete;
+        BackupButton.IsEnabled = _backupMode && !_teamComplete;
         MissionStatusText.Text = _teamComplete ? "כל חברי הצוות אומתו — הארכיון מוכן" : $"{player.Nickname} אומת. העבירו את המחשב למשתתף הבא.";
         TriggerFlash();
         _ = _sound.PlayAsync(_teamComplete ? "success" : "confirm", 0.58);
