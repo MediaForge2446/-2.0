@@ -95,11 +95,11 @@ public partial class App : Application
             {
                 var puzzleOne = new PuzzleOneWindow();
                 MainWindow = puzzleOne;
-                if (puzzleOne.ShowDialog() == true)
+                if (puzzleOne.ShowDialog() == true || puzzleOne.WasSolved)
                 {
                     var puzzleTwo = new PuzzleTwoWindow();
                     MainWindow = puzzleTwo;
-                    if (puzzleTwo.ShowDialog() == true)
+                    if (puzzleTwo.ShowDialog() == true || puzzleTwo.WasSolved)
                     {
                         var puzzleThree = new PuzzleThreeWindow();
                         MainWindow = puzzleThree;
