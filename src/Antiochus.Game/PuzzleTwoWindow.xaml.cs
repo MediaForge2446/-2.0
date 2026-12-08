@@ -36,6 +36,8 @@ public partial class PuzzleTwoWindow : Window
     private bool _teamComplete;
     private bool _allowClose;
 
+    public bool WasSolved => _solved;
+
     public PuzzleTwoWindow()
     {
         InitializeComponent();
@@ -445,7 +447,15 @@ public partial class PuzzleTwoWindow : Window
     {
         if (e.Key == Key.Escape)
         {
-            Close();
+            if (_solved)
+            {
+                _allowClose = true;
+                DialogResult = true;
+            }
+            else
+            {
+                Close();
+            }
             e.Handled = true;
             return;
         }
