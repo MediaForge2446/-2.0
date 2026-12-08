@@ -1147,6 +1147,8 @@ public partial class MainWindow : Window
             _running = false;
             _voice.Cancel();
             _sound.StopAll();
+            ShowOnly(RecoveryScene);
+            Takeover.Visibility = Visibility.Visible;
             FinishSequence();
             e.Handled = true;
             return;
