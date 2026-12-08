@@ -161,7 +161,8 @@ public partial class PuzzleOneWindow : Window
 
     private void UpdateClockText()
     {
-        TimerText.Text = $"{(int)Math.Ceiling(_remaining.TotalMinutes):00}:{_remaining.Seconds:00}";
+        var totalSeconds = Math.Max(0, (int)Math.Ceiling(_remaining.TotalSeconds));
+        TimerText.Text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
         TimerText.Foreground = _remaining.TotalMinutes <= 5
             ? new SolidColorBrush(Color.FromRgb(255, 105, 117))
             : _remaining.TotalMinutes <= 10
