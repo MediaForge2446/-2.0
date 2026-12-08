@@ -70,6 +70,11 @@
             <Ellipse Width="480" Height="480" Canvas.Left="1080" Canvas.Top="-260" Stroke="#3D8E9A" StrokeThickness="1" StrokeDashArray="2 8"/>
         </Canvas>
 
+        <Grid IsHitTestVisible="False" Panel.ZIndex="0" Opacity="0.34">
+            <Ellipse x:Name="OrbitRingA" Width="980" Height="980" Stroke="#315A819A" StrokeThickness="1" StrokeDashArray="2 12" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.RenderTransform><RotateTransform CenterX="490" CenterY="490"/></Ellipse.RenderTransform></Ellipse>
+            <Ellipse x:Name="OrbitRingB" Width="720" Height="720" Stroke="#3A4B9A91" StrokeThickness="1" StrokeDashArray="1 7" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.RenderTransform><RotateTransform CenterX="360" CenterY="360"/></Ellipse.RenderTransform></Ellipse>
+            <Ellipse x:Name="PulseHalo" Width="560" Height="560" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.10"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#6D72E9D5" Offset="0"/><GradientStop Color="#0072E9D5" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+        </Grid>
         <Grid Margin="34,24,34,24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="78"/>
