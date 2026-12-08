@@ -17,7 +17,7 @@ public partial class App : Application
 
         _singleInstanceMutex = new Mutex(
             initiallyOwned: true,
-            name: @"Local\\ANTIOCHUS-2.0-GAME",
+            name: @"Local\ANTIOCHUS-2.0-GAME",
             createdNew: out _ownsSingleInstanceMutex);
 
         if (!_ownsSingleInstanceMutex)
