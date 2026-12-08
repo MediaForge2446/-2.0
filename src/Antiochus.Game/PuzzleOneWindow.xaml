@@ -108,7 +108,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
                         <TextBlock Text="זמן שנותר" Foreground="#8EA4BF" FontSize="11" HorizontalAlignment="Right"/>
-                        <TextBlock x:Name="TimerText" Text="60:00" FontFamily="Consolas" FontSize="27" FontWeight="Bold" Foreground="#FFD58B" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="TimerText" Text="60:00" FontFamily="Consolas" FontSize="27" FontWeight="Bold" Foreground="#FFD58B" HorizontalAlignment="Right" FlowDirection="LeftToRight"/>
                     </StackPanel>
                     <Button Grid.Column="3" Content="יציאה" Style="{StaticResource DarkButton}"
                             Margin="14,0,0,0" Click="ExitMissionButton_Click"/>
