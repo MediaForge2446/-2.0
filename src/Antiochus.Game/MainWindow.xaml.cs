@@ -14,6 +14,7 @@ namespace Antiochus.Game;
 public partial class MainWindow : Window
 {
     private readonly SoundService _sound = new();
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
     private readonly NarrationService _voice = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly ObservableCollection<string> _logs = new();
@@ -167,10 +168,13 @@ public partial class MainWindow : Window
 
         _timer.Tick += Timer_Tick;
         _voice.SpeechUnavailable += Voice_SpeechUnavailable;
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        UpdateMissionClockHud();
         SetupCodeRain();
         SetupCinematicOverlays();
         BeginTakeover();
@@ -1053,6 +1057,38 @@ public partial class MainWindow : Window
             });
     }
 
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateMissionClockHud();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        UpdateMissionClockHud();
+        RecoveryStatus.Text = "00:00 — הזמן להצלת המחשב אזל. המבצע ננעל.";
+        StartButton.Content = "הזמן אזל — המבצע ננעל";
+        StartButton.IsEnabled = false;
+    }
+
+    private void UpdateMissionClockHud()
+    {
+        if (OperationClockBadge is null || OperationClockText is null)
+            return;
+
+        if (!_missionClock.IsStarted)
+        {
+            OperationClockBadge.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        OperationClockBadge.Visibility = Visibility.Visible;
+        var totalSeconds = Math.Max(0, (int)Math.Ceiling(_missionClock.Remaining.TotalSeconds));
+        OperationClockText.Text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+        OperationClockText.Foreground = totalSeconds <= 300
+            ? new SolidColorBrush(Color.FromRgb(255, 105, 117))
+            : new SolidColorBrush(Color.FromRgb(255, 213, 139));
+        OperationClockLabel.Text = totalSeconds <= 300
+            ? "דחוף — פחות מחמש דקות"
+            : "הזמן שנותר להצלת המחשב";
+    }
+
     private void StartButton_Click(object sender, RoutedEventArgs e) =>
         OpenTeamSetupAndPuzzle();
 
@@ -1364,6 +1400,8 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _timer.Stop();
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
         _voice.Dispose();
         _sound.Dispose();
     }
