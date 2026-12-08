@@ -62,7 +62,7 @@ public partial class PuzzleTwoWindow : Window
 
         try
         {
-            AlphaQrImage.Source = CreateQrBitmap("ANTIOCHUS 2.0 | ARCHIVE-02 | CHANNEL ALPHA | CIPHERTEXT: OHGJHU | TOKEN: A7K9Q2");
+            AlphaQrImage.Source = CreateQrBitmap("ANTIOCHUS 2.0 | ARCHIVE-02 | CHANNEL ALPHA | CIPHERTEXT: VKHOI | TOKEN: A7K9Q2");
             BetaQrImage.Source = CreateQrBitmap("ANTIOCHUS 2.0 | ARCHIVE-02 | CHANNEL BRAVO | KEY: CAESAR SHIFT 3 BACK | TOKEN: M4R8X1");
         }
         catch (Exception ex)
