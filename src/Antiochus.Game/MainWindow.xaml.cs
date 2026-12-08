@@ -1067,7 +1067,7 @@ public partial class MainWindow : Window
             var puzzleResult = puzzleWindow.ShowDialog();
             if (puzzleResult == true)
             {
-                RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק והאות ה׳ נשמרה.";
+                RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק וחותם השמש SUN-SEAL-01 חולץ.";
                 StartButton.Content = "המשימה הראשונה הושלמה";
                 _ = _sound.PlayAsync("success", 0.72);
             }

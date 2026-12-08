@@ -323,8 +323,8 @@
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="✦" FontSize="62" Foreground="#9AF3D2" HorizontalAlignment="Center"/>
                     <TextBlock Text="הצופן פוענח" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                    <TextBlock Text="הניצוץ הראשון חזר למערכת." FontSize="18" Foreground="#B5D5D2" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                    <TextBlock Text="האות שנמצאה: ה׳" FontSize="24" Foreground="#FFD58B" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+                    <TextBlock Text="הודעת המחתרת פוענחה: ״שמש״. הניצוץ הראשון חזר למערכת." FontSize="18" Foreground="#B5D5D2" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    <TextBlock Text="חותם ראשון חולץ: ☼  /  SUN-SEAL-01" FontSize="24" Foreground="#FFD58B" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,18,0,0"/>
                     <Button Content="המשך" Style="{StaticResource ActionButton}" Width="180" Margin="0,28,0,0" Click="ContinueButton_Click"/>
                 </StackPanel>
             </Border>
