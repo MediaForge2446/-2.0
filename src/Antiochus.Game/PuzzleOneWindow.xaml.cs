@@ -60,6 +60,9 @@ public partial class PuzzleOneWindow : Window
             PlayerBox.IsEnabled = false;
             PlayerPinBox.IsEnabled = false;
             AnswerStatus.Text = "נדרש צוות רשום לפני תחילת המשימה.";
+            MissionBriefingOverlay.Visibility = Visibility.Collapsed;
+            MessageBox.Show("לא נמצאו משתתפים רשומים. חזרו למסך הכרת הצוות ורשמו את חברי הקבוצה.", "ANTIOCHUS 2.0", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Close();
             return;
         }
         UpdateClockText();
@@ -80,7 +83,7 @@ public partial class PuzzleOneWindow : Window
         AnswerStatus.Text = "השעון התחיל. אמתו את כל חברי הצוות כדי לפתוח את שדה הפענוח.";
         TeamStatus.Text = $"0 מתוך {_players.Count} אומתו — השעון פעיל";
         _clock.Start();
-        _ = _sound.PlayAsync("machine", 0.48);
+        _ = _sound.PlayAsync("turbine", 0.48);
         PlayerPinBox.Focus();
     }
 
@@ -129,7 +132,8 @@ public partial class PuzzleOneWindow : Window
             _clock.Stop();
             _candles[0] = new CandleViewModel { Label = "01", IsLit = true };
             CandleStatus.Text = "1 / 8 נרות שוחררו  ·  השמש דולק";
-            AnswerStatus.Text = "הפענוח הצליח. האות הראשונה נשמרה.";
+            AnswerStatus.Text = "הפענוח הצליח. חותם המפתח הראשון נשמר.";
+            _ = _sound.PlayAsync("success", 0.78);
             SolvedOverlay.Visibility = Visibility.Visible;
         }
         else
