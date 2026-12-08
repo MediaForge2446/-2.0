@@ -29,6 +29,7 @@ public partial class PuzzleOneWindow : Window
     private int _hintsRemaining = 3;
     private int _hintsUsed;
     private bool _solved;
+    private bool _missionStarted;
 
     public PuzzleOneWindow()
     {
@@ -62,10 +63,30 @@ public partial class PuzzleOneWindow : Window
             return;
         }
         UpdateClockText();
+        AnswerStatus.Text = "קראו את תדריך המשימה ולחצו על הפעלת המבצע כדי להתחיל את השעון.";
+        VerifyPlayerButton.IsEnabled = false;
+        PlayerBox.IsEnabled = false;
+        PlayerPinBox.IsEnabled = false;
+    }
+
+    private void StartMissionButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_missionStarted || _players.Count == 0) return;
+        _missionStarted = true;
+        MissionBriefingOverlay.Visibility = Visibility.Collapsed;
+        VerifyPlayerButton.IsEnabled = true;
+        PlayerBox.IsEnabled = true;
+        PlayerPinBox.IsEnabled = true;
+        AnswerStatus.Text = "השעון התחיל. אמתו את כל חברי הצוות כדי לפתוח את שדה הפענוח.";
+        TeamStatus.Text = $"0 מתוך {_players.Count} אומתו — השעון פעיל";
+        _clock.Start();
+        _ = _sound.PlayAsync("machine", 0.48);
+        PlayerPinBox.Focus();
     }
 
     private void VerifyPlayerButton_Click(object sender, RoutedEventArgs e)
     {
+        if (!_missionStarted || _remaining <= TimeSpan.Zero) return;
         if (PlayerBox.SelectedItem is not FaceProfile player) return;
         if (!FaceProfilePin.Verify(PlayerPinBox.Password, player))
         {
@@ -86,7 +107,9 @@ public partial class PuzzleOneWindow : Window
             : "האימות הושלם למשתתף זה. העבירו את המקלדת למשתתף הבא.";
         if (allVerified)
         {
-            _clock.Start();
+            VerifyPlayerButton.IsEnabled = false;
+            PlayerBox.IsEnabled = false;
+            PlayerPinBox.IsEnabled = false;
             _ = _sound.PlayAsync("confirm", 0.62);
             AnswerBox.Focus();
         }
@@ -94,7 +117,7 @@ public partial class PuzzleOneWindow : Window
 
     private void SubmitButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_verified.Count != _players.Count || _players.Count == 0)
+        if (!_missionStarted || _verified.Count != _players.Count || _players.Count == 0)
         {
             AnswerStatus.Text = "לפני הגשת תשובה יש לאמת את כל חברי הצוות.";
             return;
@@ -126,7 +149,7 @@ public partial class PuzzleOneWindow : Window
 
     private void HintButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_hintsRemaining <= 0) return;
+        if (!_missionStarted || _solved || _remaining <= TimeSpan.Zero || _hintsRemaining <= 0) return;
         _hintsRemaining--;
         _hintsUsed++;
         _remaining = _remaining > TimeSpan.FromMinutes(2) ? _remaining - TimeSpan.FromMinutes(2) : TimeSpan.Zero;
@@ -146,6 +169,7 @@ public partial class PuzzleOneWindow : Window
 
     private void Clock_Tick(object? sender, EventArgs e)
     {
+        if (!_missionStarted || _solved) return;
         if (_remaining > TimeSpan.Zero) _remaining -= TimeSpan.FromSeconds(1);
         UpdateClockText();
         if (_remaining <= TimeSpan.Zero)
