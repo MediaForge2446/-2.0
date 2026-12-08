@@ -178,6 +178,47 @@ jobs:
               throw "Operator material was not copied into the build artifact: $file"
             }
           }
+      - name: Smoke-test first launch and shortcut launch
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Antiochus.Game.exe'
+          if (-not (Test-Path -LiteralPath $exe)) {
+            throw 'The Windows game executable was not published.'
+          }
+
+          function Test-GameLaunch([string[]] $arguments, [string] $label) {
+            $process = Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory (Split-Path $exe) -PassThru
+            try {
+              $deadline = (Get-Date).AddSeconds(25)
+              $windowFound = $false
+              while ((Get-Date) -lt $deadline) {
+                $process.Refresh()
+                if ($process.HasExited) {
+                  throw "$label exited before the main game window appeared (exit code $($process.ExitCode))."
+                }
+                if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -like '*ANTIOCHUS*') {
+                  $windowFound = $true
+                  break
+                }
+                Start-Sleep -Milliseconds 250
+              }
+              if (-not $windowFound) {
+                throw "$label did not show the ANTIOCHUS main window within 25 seconds."
+              }
+              Write-Host "$label reached the ANTIOCHUS main window."
+            }
+            finally {
+              if (-not $process.HasExited) {
+                Stop-Process -Id $process.Id -Force
+                $process.WaitForExit()
+              }
+            }
+          }
+
+          # Normal first launch also creates the two desktop shortcuts.
+          Test-GameLaunch @() 'First launch'
+          # This is the command line used by the normal desktop shortcut.
+          Test-GameLaunch @('--launch-game') 'Shortcut launch'
       - uses: actions/upload-artifact@v4
         with:
           name: ANTIOCHUS-2.0-win-x64
