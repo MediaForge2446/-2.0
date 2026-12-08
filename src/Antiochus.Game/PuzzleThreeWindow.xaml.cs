@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -39,6 +40,8 @@ public partial class PuzzleThreeWindow : Window
     private bool _solved;
     private bool _backupMode;
     private bool _teamComplete;
+    private bool _allowClose;
+    private DateTime _lastWallPenaltyUtc = DateTime.MinValue;
     private DateTime _lastMoveUtc = DateTime.MinValue;
 
     private readonly record struct Cell(int X, int Y);
@@ -62,6 +65,7 @@ public partial class PuzzleThreeWindow : Window
             MessageBox.Show(this,
                 "לא נמצאו פרופילי פנים תקינים. חזרו להכרת הצוות ורשמו את המשתתפים.",
                 "ANTIOCHUS 2.0", MessageBoxButton.OK, MessageBoxImage.Warning);
+            _allowClose = true;
             DialogResult = false;
             Close();
             return;
@@ -98,7 +102,8 @@ public partial class PuzzleThreeWindow : Window
 
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
-        if (PlayerBox.SelectedItem is not FaceProfile selected ||
+        if (_missionClock.Remaining <= TimeSpan.Zero ||
+            PlayerBox.SelectedItem is not FaceProfile selected ||
             _verified.Contains(selected.Nickname))
             return;
 
@@ -134,7 +139,8 @@ public partial class PuzzleThreeWindow : Window
 
         if (!FaceProfilePin.Verify(PlayerPinBox.Password, selected))
         {
-            TeamStatus.Text = "קוד הגיבוי אינו תואם לפרופיל שנבחר.";
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+            TeamStatus.Text = "קוד גיבוי שגוי — נגרעו 30 שניות. בדקו את הקוד ונסו שוב.";
             PlayerPinBox.Clear();
             PlayerPinBox.Focus();
             return;
@@ -475,11 +481,11 @@ public partial class PuzzleThreeWindow : Window
 
     private void MovePlayer(int dx, int dy)
     {
-        if (!_missionStarted || _solved || TimeoutOverlay.Visibility == Visibility.Visible || _missionClock.IsExpired)
+        if (!_missionStarted || _solved || TimeoutOverlay.Visibility == Visibility.Visible || _missionClock.Remaining <= TimeSpan.Zero)
             return;
 
         var now = DateTime.UtcNow;
-        if ((now - _lastMoveUtc).TotalMilliseconds < 85)
+        if ((now - _lastMoveUtc).TotalMilliseconds < 180)
             return;
         _lastMoveUtc = now;
 
@@ -487,7 +493,16 @@ public partial class PuzzleThreeWindow : Window
         if (next.X < 0 || next.X >= MazeWidth || next.Y < 0 || next.Y >= MazeHeight ||
             _walls[next.X, next.Y])
         {
-            MazeStatusText.Text = "אין מעבר בכיוון הזה. חפשו נתיב פתוח במבוך.";
+            if ((now - _lastWallPenaltyUtc).TotalSeconds >= 1.0)
+            {
+                _missionClock.ApplyPenalty(TimeSpan.FromSeconds(2));
+                _lastWallPenaltyUtc = now;
+                MazeStatusText.Text = "הקיר חסם את הדרך. נגרעו 2 שניות — תכננו מסלול חלופי.";
+            }
+            else
+            {
+                MazeStatusText.Text = "אין מעבר בכיוון הזה. חפשו נתיב פתוח במבוך.";
+            }
             _ = _sound.PlayAsync("confirm", 0.18);
             return;
         }
@@ -564,6 +579,7 @@ public partial class PuzzleThreeWindow : Window
 
     private void ReturnButton_Click(object sender, RoutedEventArgs e)
     {
+        _allowClose = true;
         DialogResult = false;
         Close();
     }
@@ -572,6 +588,11 @@ public partial class PuzzleThreeWindow : Window
     {
         if (_solved)
             return;
+        if (_missionClock.Remaining <= TimeSpan.Zero)
+        {
+            ShowTimeout();
+            return;
+        }
 
         _solved = true;
         MissionStateText.Text = "CORE RESTORED / MAZE-SEAL-03 ACQUIRED";
@@ -590,8 +611,25 @@ public partial class PuzzleThreeWindow : Window
             });
     }
 
+    private void ExitMissionButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_allowClose || _solved || _missionClock.Remaining <= TimeSpan.Zero)
+            return;
+
+        var answer = MessageBox.Show(this,
+            "היציאה תחזיר למסך הראשי. השעון ימשיך לרדת, והמסלול במבוך יאופס כשתפתחו אותו שוב. לצאת?",
+            "יציאה מ-NEURAL MAZE", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes)
+            e.Cancel = true;
+        else
+            _allowClose = true;
+    }
+
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
+        _allowClose = true;
         DialogResult = _solved;
         Close();
     }
