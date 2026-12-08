@@ -245,6 +245,79 @@
             </Grid>
         </Grid>
 
+
+        <Border x:Name="MissionBriefingOverlay" Background="#F0050913" Panel.ZIndex="50">
+            <Grid>
+                <Ellipse Width="900" Height="900" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsHitTestVisible="False" Opacity="0.55">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#6A1D8B82" Offset="0"/>
+                            <GradientStop Color="#25224B65" Offset="0.58"/>
+                            <GradientStop Color="#00000000" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Border Width="860" MaxHeight="760" Padding="48" CornerRadius="30"
+                        Background="#F0142237" BorderBrush="#6687B7B0" BorderThickness="1"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <TextBlock Text="ANTIOCHUS 2.0  /  FIELD OPERATION" FontFamily="Consolas"
+                                       FontSize="12" FontWeight="Bold" Foreground="#82E9D4"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="MIRROR-01" FontFamily="Consolas" FontSize="46"
+                                       FontWeight="Bold" Foreground="#F4D69D"
+                                       HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                            <TextBlock Text="כתב המראה" FontSize="38" FontWeight="Bold"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            <TextBlock Text="הודעה מוצפנת אותרה בארכיון המחתרת החשמונאית"
+                                       FontSize="17" Foreground="#AFC3D8"
+                                       HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                            <Border Background="#142F40" BorderBrush="#3A7180" BorderThickness="1"
+                                    CornerRadius="18" Padding="24" Margin="0,30,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="הודעת המחתרת  /  מסווג"
+                                               FontSize="13" FontWeight="Bold" Foreground="#82E9D4"/>
+                                    <TextBlock Text="״אם הגעתם לכאן, סימן שאנטיוכוס הצליח לנעול את מקור האור. השארנו לכם הודעה אחת — אבל היא נכתבה בשפה שהאויב אינו מבין.״"
+                                               FontSize="21" LineHeight="34" TextWrapping="Wrap"
+                                               Foreground="#F0F4F8" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Margin="0,24,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Background="#111F32" CornerRadius="14" Padding="18" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="מטרת המשימה" Foreground="#82E9D4" FontWeight="Bold"/>
+                                        <TextBlock Text="לפענח את ההודעה, להחזיר את הניצוץ הראשון ולחלץ את חותם המפתח."
+                                                   Foreground="#C3D0DE" FontSize="15" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#111F32" CornerRadius="14" Padding="18" Margin="8,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="כללי המבצע" Foreground="#F2C77F" FontWeight="Bold"/>
+                                        <TextBlock Text="כל חברי הצוות חייבים לאמת נוכחות. רמז עולה 2 דקות. תשובה שגויה עולה 30 שניות."
+                                                   Foreground="#C3D0DE" FontSize="15" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="השעון יתחיל רק בלחיצה. מרגע ההפעלה עומדות לרשותכם 60 דקות למבצע."
+                                       Foreground="#F2C77F" FontSize="15" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,26,0,0"/>
+                            <Button Content="הפעלת המבצע  —  התחלת 60 הדקות"
+                                    Style="{StaticResource ActionButton}" Padding="34,17"
+                                    HorizontalAlignment="Center" Margin="0,24,0,0"
+                                    Click="StartMissionButton_Click"/>
+                            <TextBlock Text="MIRROR-01  /  TEAM AUTHENTICATION REQUIRED"
+                                       FontFamily="Consolas" FontSize="10" Foreground="#7189A4"
+                                       HorizontalAlignment="Center" Margin="0,18,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+
         <Border x:Name="SolvedOverlay" Background="#E8071423" Visibility="Collapsed">
             <Border Width="650" Padding="42" CornerRadius="28" Background="#102C37" BorderBrush="#83E7C8" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel HorizontalAlignment="Center">
