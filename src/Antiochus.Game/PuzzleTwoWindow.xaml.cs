@@ -20,7 +20,7 @@ public partial class PuzzleTwoWindow : Window
     private readonly List<FaceProfile> _players;
     private readonly HashSet<string> _verified = new(StringComparer.OrdinalIgnoreCase);
     private readonly ObservableCollection<string> _verifiedLabels = [];
-    private readonly DispatcherTimer _elapsedTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
     private readonly string[] _huntClues =
     [
         "אני שומר על החלב ועל הירקות קרים גם ביום חם. חפשו ליד הדלת שלי.",
@@ -29,7 +29,6 @@ public partial class PuzzleTwoWindow : Window
         "כאן יושבים לנוח אחרי מסע ארוך. חפשו בין הכריות."
     ];
     private int _huntIndex;
-    private int _elapsedSeconds;
     private bool _missionStarted;
     private bool _solved;
     private bool _backupMode;
@@ -42,12 +41,8 @@ public partial class PuzzleTwoWindow : Window
         PlayerBox.ItemsSource = _players;
         if (_players.Count > 0) PlayerBox.SelectedIndex = 0;
         VerifiedList.ItemsSource = _verifiedLabels;
-        _elapsedTimer.Tick += (_, _) =>
-        {
-            if (!_missionStarted || _solved) return;
-            _elapsedSeconds++;
-            MissionElapsedText.Text = $"{_elapsedSeconds / 60:00}:{_elapsedSeconds % 60:00}";
-        };
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -72,6 +67,8 @@ public partial class PuzzleTwoWindow : Window
         }
 
         TeamStatus.Text = $"0 מתוך {_players.Count} אומתו";
+        UpdateRemainingTime();
+        if (_missionClock.IsExpired) ShowMissionExpired();
         MissionStatusText.Text = "ממתין לאימות כל חברי הצוות";
         FaceAuthButton.IsEnabled = true;
         PlayerPinBox.IsEnabled = false;
@@ -185,11 +182,12 @@ public partial class PuzzleTwoWindow : Window
     private void BeginArchiveButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_teamComplete || _missionStarted) return;
+        if (_missionClock.IsExpired) { ShowMissionExpired(); return; }
+        _missionClock.StartIfNeeded();
         _missionStarted = true;
         BriefingOverlay.Visibility = Visibility.Collapsed;
         TimelinePanel.Visibility = Visibility.Visible;
         SetActiveStep(1);
-        _elapsedTimer.Start();
         MissionStatusText.Text = "ARCHIVE-02 ACTIVE  /  שחזור ציר זמן";
         _ = _sound.PlayAsync("turbine", 0.48);
         _ = _sound.PlayAsync("riser", 0.28);
@@ -213,7 +211,8 @@ public partial class PuzzleTwoWindow : Window
         }
         else
         {
-            TimelineStatus.Text = "הסדר אינו מדויק. בדקו מי קדם למרד, מי פעל אחריו ומתי טוהר המקדש.";
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+            TimelineStatus.Text = "הסדר אינו מדויק. נגרעו 30 שניות. בדקו מי קדם למרד, מי פעל אחריו ומתי טוהר המקדש.";
             TimelineStatus.Foreground = Brushes.Salmon;
             _ = _sound.PlayAsync("glitch", 0.45);
             TriggerFlash(true);
@@ -226,7 +225,8 @@ public partial class PuzzleTwoWindow : Window
         var beta = NormalizeToken(BetaTokenBox.Text);
         if (alpha != AlphaToken || beta != BetaToken)
         {
-            QrStatus.Text = "אחד האסימונים אינו תואם לשידור. ודאו שכל טלפון סרק QR אחר.";
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+            QrStatus.Text = "אסימון שגוי — נגרעו 30 שניות. ודאו שכל טלפון סרק QR אחר.";
             QrStatus.Foreground = Brushes.Salmon;
             _ = _sound.PlayAsync("glitch", 0.44);
             TriggerFlash(true);
@@ -258,7 +258,8 @@ public partial class PuzzleTwoWindow : Window
         }
         else
         {
-            QrStatus.Text = "המילה עדיין מוצפנת. הזיזו כל אות שלושה מקומות לאחור.";
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+            QrStatus.Text = "פענוח שגוי — נגרעו 30 שניות. הזיזו כל אות שלושה מקומות לאחור.";
             QrStatus.Foreground = Brushes.Salmon;
             _ = _sound.PlayAsync("glitch", 0.4);
             TriggerFlash(true);
@@ -310,7 +311,8 @@ public partial class PuzzleTwoWindow : Window
             return;
         }
 
-        FinalCodeStatus.Text = "החותם דחה את הקוד. בדקו את סדר הממצאים — לא את סדר החיפוש.";
+        _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+        FinalCodeStatus.Text = "החותם דחה את הקוד — נגרעו 30 שניות. בדקו את סדר הממצאים — לא את סדר החיפוש.";
         FinalCodeStatus.Foreground = Brushes.Salmon;
         FinalCodeBox.Clear();
         _ = _sound.PlayAsync("glitch", 0.55);
@@ -321,7 +323,6 @@ public partial class PuzzleTwoWindow : Window
     {
         if (_solved) return;
         _solved = true;
-        _elapsedTimer.Stop();
         FinalCodeStatus.Text = "חותם הגנזך שוחרר. ARCHIVE-SEAL-02 נשמר.";
         MissionStatusText.Text = "ARCHIVE RESTORED  /  SEAL-02 ACQUIRED";
         _ = _sound.PlayAsync("reveal", 0.66);
@@ -332,6 +333,31 @@ public partial class PuzzleTwoWindow : Window
         {
             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
         });
+    }
+
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateRemainingTime();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e) => ShowMissionExpired();
+
+    private void UpdateRemainingTime()
+    {
+        var seconds = Math.Max(0, (int)Math.Ceiling(_missionClock.Remaining.TotalSeconds));
+        MissionRemainingText.Text = $"{seconds / 60:00}:{seconds % 60:00}";
+        MissionRemainingText.Foreground = seconds <= 300
+            ? Brushes.Salmon
+            : new SolidColorBrush(Color.FromRgb(243, 209, 143));
+    }
+
+    private void ShowMissionExpired()
+    {
+        MissionExpiredOverlay.Visibility = Visibility.Visible;
+        MissionStatusText.Text = "OPERATION TIME EXPIRED / SYSTEM LOCKED";
+        TimelineAnswerBox.IsEnabled = false;
+        AlphaTokenBox.IsEnabled = false;
+        BetaTokenBox.IsEnabled = false;
+        DecodedWordBox.IsEnabled = false;
+        FinalCodeBox.IsEnabled = false;
+        _ = _sound.PlayAsync("impact", 0.62);
     }
 
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
@@ -473,7 +499,8 @@ public partial class PuzzleTwoWindow : Window
 
     private void Window_Closed(object? sender, EventArgs e)
     {
-        _elapsedTimer.Stop();
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
         _sound.Dispose();
     }
 }
