@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="ANTIOCHUS 2.0 — מרכז הצטרפות וזיהוי צוות"
-        Width="1500" Height="960" MinWidth="1024" MinHeight="720"
+        Width="1500" Height="960" MinWidth="960" MinHeight="600"
         Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
-    WindowStartupLocation="CenterScreen" WindowState="Maximized"
+    WindowStartupLocation="CenterOwner" WindowState="Maximized"
         ResizeMode="CanResize" Background="#F2F5FA" Foreground="#172B45"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded" Closing="Window_Closing" KeyDown="Window_KeyDown"
@@ -166,6 +166,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel VerticalAlignment="Center">
@@ -208,6 +209,19 @@
                                    HorizontalAlignment="Right" Margin="0,12,2,0"
                                    FlowDirection="RightToLeft"/>
                     </StackPanel>
+                    <Border x:Name="MissionClockBadge" Grid.Column="2" Visibility="Collapsed"
+                            Background="#153049" BorderBrush="#D6AD65" BorderThickness="1"
+                            CornerRadius="13" Padding="14,9" Margin="18,0,0,0"
+                            VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="זמן שנותר להצלת המחשב" FontSize="10"
+                                       Foreground="#C5D4E3" HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="MissionClockText" Text="60:00"
+                                       FontFamily="Consolas" FontSize="23" FontWeight="Bold"
+                                       Foreground="#F2D18E" FlowDirection="LeftToRight"
+                                       HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Grid>
         </Border>
