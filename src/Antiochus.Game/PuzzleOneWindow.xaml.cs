@@ -85,7 +85,7 @@ public partial class PuzzleOneWindow : Window
     private void StartMissionButton_Click(object sender, RoutedEventArgs e)
     {
         if (_missionStarted || _players.Count == 0) return;
-        if (_missionClock.IsExpired)
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero)
         {
             _missionStarted = true;
             ShowMissionExpired();
