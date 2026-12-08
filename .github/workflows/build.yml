@@ -18,7 +18,7 @@ jobs:
       - name: Restore
         run: dotnet restore ANTIOCHUS-2.0.sln
       - name: Build
-        run: dotnet build ANTIOCHUS-2.0.sln -c Release --no-restore
+        run: dotnet build ANTIOCHUS-2.0.sln -c Release --no-restore -warnaserror
       - name: Smoke-test Unicode shortcut rename
         shell: pwsh
         run: |
@@ -52,7 +52,28 @@ jobs:
             }
           }
       - name: Publish
-        run: dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained false -o artifacts/Antiochus-win-x64
+        run: dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained true -o artifacts/Antiochus-win-x64
+      - name: Verify self-contained Windows publish output
+        shell: pwsh
+        run: |
+          $publish = Resolve-Path 'artifacts/Antiochus-win-x64'
+          $required = @(
+            'Antiochus.Game.exe',
+            'Antiochus.Game.dll',
+            'Antiochus.Game.deps.json',
+            'Antiochus.Game.runtimeconfig.json'
+          )
+          foreach ($file in $required) {
+            $path = Join-Path $publish $file
+            if (-not (Test-Path -LiteralPath $path)) {
+              throw "Required app publish file is missing: $file"
+            }
+          }
+          $opencv = Get-ChildItem -LiteralPath $publish -Recurse -Filter 'OpenCvSharpExtern.dll' -File
+          if (-not $opencv) {
+            throw 'OpenCV native runtime was not included in the Windows publish output.'
+          }
+          Write-Host 'Self-contained Windows publish output verified.'
       - name: Package local face recognition models
         shell: pwsh
         run: |
@@ -157,6 +178,60 @@ jobs:
               throw "Operator material was not copied into the build artifact: $file"
             }
           }
+      - name: Smoke-test first launch and shortcut launch
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Antiochus.Game.exe'
+          if (-not (Test-Path -LiteralPath $exe)) {
+            throw 'The Windows game executable was not published.'
+          }
+
+          function Test-GameLaunch([string[]] $arguments, [string] $label) {
+            if ($arguments.Count -eq 0) {
+              $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+            }
+            else {
+              $process = Start-Process -FilePath $exe -ArgumentList ($arguments -join ' ') -WorkingDirectory (Split-Path $exe) -PassThru
+            }
+            try {
+              $deadline = (Get-Date).AddSeconds(25)
+              $windowFound = $false
+              while ((Get-Date) -lt $deadline) {
+                $process.Refresh()
+                if ($process.HasExited) {
+                  throw "$label exited before the main game window appeared (exit code $($process.ExitCode))."
+                }
+                if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -like '*ANTIOCHUS*') {
+                  $windowFound = $true
+                  break
+                }
+                Start-Sleep -Milliseconds 250
+              }
+              if (-not $windowFound) {
+                throw "$label did not show the ANTIOCHUS main window within 25 seconds."
+              }
+              Write-Host "$label reached the ANTIOCHUS main window."
+            }
+            finally {
+              if (-not $process.HasExited) {
+                Stop-Process -Id $process.Id -Force
+                $process.WaitForExit()
+              }
+            }
+          }
+
+          # Normal first launch also creates the two desktop shortcuts.
+          Test-GameLaunch @() 'First launch'
+          $desktop = [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::DesktopDirectory)
+          foreach ($shortcut in @('משחק חנוכה.lnk', 'בדיקת משחק חנוכה.lnk')) {
+            $shortcutPath = Join-Path $desktop $shortcut
+            if (-not (Test-Path -LiteralPath $shortcutPath)) {
+              throw "First launch did not create the expected desktop shortcut: $shortcut"
+            }
+          }
+          Write-Host 'Both Hebrew desktop shortcuts were created.'
+          # This is the command line used by the normal desktop shortcut.
+          Test-GameLaunch @('--launch-game') 'Shortcut launch'
       - uses: actions/upload-artifact@v4
         with:
           name: ANTIOCHUS-2.0-win-x64

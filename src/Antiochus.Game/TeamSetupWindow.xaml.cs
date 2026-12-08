@@ -1,4 +1,6 @@
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -20,6 +22,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     private const int MinimumSupportingSamples = 7;
 
     private readonly FaceProfileStore _store = new();
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
     private readonly List<FaceProfile> _profiles = [];
     private readonly List<float[]> _samples = [];
     private readonly DispatcherTimer _cameraTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
@@ -30,12 +33,21 @@ public partial class TeamSetupWindow : System.Windows.Window
     private FaceRecognizerSF? _recognizer;
     private bool _cameraReady;
     private bool _enrolling;
-    private bool _completed;
     private DateTime _lastSampleUtc = DateTime.MinValue;
     private DateTime _lastRecognitionSampleUtc = DateTime.MinValue;
     private string? _candidateNickname;
     private string? _pendingIdentityNickname;
     private int _matchHits;
+    private bool _pinFallbackUnlocked;
+    private DateTime _faceFailureSinceUtc = DateTime.MinValue;
+    private int _cameraFrameInFlight;
+    private int _cameraResourcesDisposed;
+    private bool _isClosing;
+    private Task<CameraFrameResult>? _cameraFrameTask;
+
+    private sealed record CameraFrameResult(int FaceCount, float[]? Feature, byte[]? ImageBytes, string? Error);
+
+    public bool AuthenticatedViaRecoveryCode { get; private set; }
 
     public string? AuthenticatedNickname { get; private set; }
 
@@ -47,19 +59,24 @@ public partial class TeamSetupWindow : System.Windows.Window
         RefreshTeamList();
         ScanProgress.Maximum = EnrollmentSampleCount;
         _cameraTimer.Tick += CameraTimer_Tick;
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         FinishButton.IsEnabled = false;
         NotMeButton.IsEnabled = false;
-        VerifySelectedButton.IsEnabled = true;
+        UpdateMissionClockBadge();
+        VerifySelectedButton.IsEnabled = false;
+        VerificationPinBox.IsEnabled = false;
         if (_authenticationOnly)
         {
             Title = "ANTIOCHUS 2.0 — אימות פנים";
             NicknameBox.Visibility = Visibility.Collapsed;
             EnrollButton.Visibility = Visibility.Collapsed;
-            RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. אם המצלמה או ההתאמה נכשלות, אפשר לבחור משתתף ולהשתמש בקוד הגיבוי.";
+            RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. קוד הגיבוי נעול וייפתח רק אחרי כשל או חוסר ודאות בזיהוי.";
+            FooterInstruction.Text = "אמתו את כל חברי הצוות לפי הסדר. קוד גיבוי ייפתח רק אחרי כשל בזיהוי.";
         }
         foreach (var oldProfile in _profiles.Where(p => p.HasFaceTemplates && !p.HasPin).ToList())
         {
@@ -72,7 +89,10 @@ public partial class TeamSetupWindow : System.Windows.Window
         if (_newRecoveryCodes.Count > 0) _store.Save(_profiles);
 
         if (!_authenticationOnly)
+        {
             RecognitionStatus.Text = "רישום פנים הוא שלב ההצטרפות. קוד גיבוי ייווצר אוטומטית וישמש רק אם הזיהוי נכשל.";
+            FooterInstruction.Text = "רשמו כל משתתף בנפרד. לחצו „רישום פנים” שוב כדי להוסיף חברים נוספים, וסיימו רק כשכולם רשומים.";
+        }
 
         if (_newRecoveryCodes.Count > 0)
         {
@@ -119,8 +139,9 @@ public partial class TeamSetupWindow : System.Windows.Window
             CameraState.Text = "CAMERA OFFLINE";
             CameraOverlay.Text = "אין חיבור למצלמה";
             ScanStatus.Text = ex.Message;
-            RecognitionStatus.Text = "כדי להמשיך במשחק נדרשת מצלמה פעילה ורישום פנים.";
+            RecognitionStatus.Text = "המצלמה או מודלי זיהוי הפנים אינם זמינים. אפשר להמשיך באמצעות קוד הגיבוי של המשתתף שנבחר.";
             EnrollButton.IsEnabled = false;
+            UnlockPinFallback("המצלמה לא זמינה. קוד הגיבוי נפתח.");
         }
     }
 
@@ -144,60 +165,177 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void CameraTimer_Tick(object? sender, EventArgs e)
     {
-        if (!_cameraReady || _camera is null || _frame is null ||
+        if (!_cameraReady || _isClosing || _camera is null || _frame is null ||
             _detector is null || _recognizer is null)
             return;
 
+        if (Interlocked.CompareExchange(ref _cameraFrameInFlight, 1, 0) != 0)
+            return;
+
+        var camera = _camera;
+        var frame = _frame;
+        var detector = _detector;
+        var recognizer = _recognizer;
+
+        _cameraFrameTask = Task.Run(() => CaptureAndAnalyze(camera, frame, detector, recognizer));
+        _ = _cameraFrameTask.ContinueWith(task =>
+        {
+            if (_isClosing || Dispatcher.HasShutdownStarted)
+            {
+                Interlocked.Exchange(ref _cameraFrameInFlight, 0);
+                return;
+            }
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Interlocked.Exchange(ref _cameraFrameInFlight, 0);
+                if (_isClosing || !IsLoaded)
+                    return;
+
+                if (task.IsFaulted)
+                {
+                    ApplyCameraError(task.Exception?.GetBaseException().Message ?? "שגיאה לא ידועה");
+                    return;
+                }
+
+                ApplyCameraFrame(task.Result);
+            }));
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
+
+    private static CameraFrameResult CaptureAndAnalyze(
+        VideoCapture camera,
+        Mat frame,
+        FaceDetectorYN detector,
+        FaceRecognizerSF recognizer)
+    {
         try
         {
-            if (!_camera.Read(_frame) || _frame.Empty())
-                return;
+            if (!camera.Read(frame) || frame.Empty())
+                return new CameraFrameResult(-1, null, null, "לא התקבלה תמונה מהמצלמה.");
 
             using var faces = new Mat();
-            _detector.Detect(_frame, faces);
+            detector.Detect(frame, faces);
             var faceCount = faces.Rows;
+            float[]? featureVector = null;
 
-            if (faceCount != 1)
-            {
-                CameraOverlay.Text = faceCount == 0
-                    ? "לא זוהו פנים — התמקמו מול המצלמה"
-                    : "זוהו כמה אנשים — יש להישאר לבד בפריים";
-                MatchOverlay.Text = "FACE COUNT  /  " + faceCount;
-                if (_enrolling)
-                    ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
-                ClearPendingMatch();
-            }
-            else
+            if (faceCount == 1)
             {
                 using var faceRow = faces.Row(0);
                 using var aligned = new Mat();
                 using var feature = new Mat();
-                _recognizer.AlignCrop(_frame, faceRow, aligned);
-                _recognizer.Feature(aligned, feature);
-                var vector = ReadFeature(feature);
-
-                if (_enrolling)
-                    CaptureEnrollmentSample(vector);
-                else
-                    RecognizeKnownMember(vector);
+                recognizer.AlignCrop(frame, faceRow, aligned);
+                recognizer.Feature(aligned, feature);
+                featureVector = ReadFeature(feature);
             }
 
-            Cv2.ImEncode(".jpg", _frame, out var bytes);
-            using var stream = new MemoryStream(bytes);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            CameraPreview.Source = bitmap;
+            Cv2.ImEncode(".jpg", frame, out var bytes);
+            return new CameraFrameResult(faceCount, featureVector, bytes, null);
         }
         catch (Exception ex)
         {
-            StopEnrollment();
-            ClearPendingMatch();
-            ScanStatus.Text = "שגיאה בקריאת המצלמה: " + ex.Message;
+            return new CameraFrameResult(-1, null, null, ex.Message);
         }
+    }
+
+    private void ApplyCameraFrame(CameraFrameResult result)
+    {
+        if (!string.IsNullOrWhiteSpace(result.Error))
+        {
+            ApplyCameraError(result.Error);
+            return;
+        }
+
+        if (result.FaceCount < 0)
+        {
+            ApplyCameraError("לא התקבלה תמונה תקינה מהמצלמה.");
+            return;
+        }
+
+        // Once a stable face candidate is offered, keep it until the user
+        // explicitly confirms or rejects it; a brief frame loss must not
+        // silently revoke the confirmation button.
+        if (_pendingIdentityNickname is not null && FinishButton.IsEnabled && !_enrolling)
+        {
+            UpdateCameraPreview(result.ImageBytes);
+            return;
+        }
+
+        if (result.FaceCount != 1)
+        {
+            CameraOverlay.Text = result.FaceCount == 0
+                ? "לא זוהו פנים — התמקמו מול המצלמה"
+                : "זוהו כמה אנשים — יש להישאר לבד בפריים";
+            MatchOverlay.Text = "FACE COUNT  /  " + result.FaceCount;
+            if (_enrolling)
+            {
+                ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
+            }
+            else if (_faceFailureSinceUtc == DateTime.MinValue)
+            {
+                _faceFailureSinceUtc = DateTime.UtcNow;
+            }
+            else if ((DateTime.UtcNow - _faceFailureSinceUtc).TotalSeconds >= 2.0)
+            {
+                UnlockPinFallback(result.FaceCount == 0
+                    ? "לא זוהו פנים במשך שתי שניות. קוד הגיבוי נפתח."
+                    : "זוהו כמה אנשים בפריים. קוד הגיבוי נפתח כדי לא לבחור זהות שגויה.");
+            }
+
+            ClearPendingMatch();
+        }
+        else
+        {
+            _faceFailureSinceUtc = DateTime.MinValue;
+            if (result.Feature is not null)
+            {
+                if (_enrolling)
+                    CaptureEnrollmentSample(result.Feature);
+                else
+                    RecognizeKnownMember(result.Feature);
+            }
+        }
+
+        UpdateCameraPreview(result.ImageBytes);
+    }
+
+    private void UpdateCameraPreview(byte[]? imageBytes)
+    {
+        if (imageBytes is not { Length: > 0 })
+            return;
+
+        using var stream = new MemoryStream(imageBytes);
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        CameraPreview.Source = bitmap;
+    }
+
+    private void ApplyCameraError(string message)
+    {
+        StopEnrollment();
+        ClearPendingMatch();
+        UnlockPinFallback("אירעה שגיאה בעיבוד זיהוי הפנים. קוד הגיבוי נפתח.");
+        ScanStatus.Text = "שגיאה בקריאת המצלמה: " + message;
+    }
+
+    private void DisposeCameraResources()
+    {
+        if (Interlocked.Exchange(ref _cameraResourcesDisposed, 1) != 0)
+            return;
+
+        try { _camera?.Release(); } catch { }
+        _camera?.Dispose();
+        _camera = null;
+        _frame?.Dispose();
+        _frame = null;
+        _detector?.Dispose();
+        _detector = null;
+        _recognizer?.Dispose();
+        _recognizer = null;
     }
 
     private static float[] ReadFeature(Mat feature)
@@ -255,7 +393,8 @@ public partial class TeamSetupWindow : System.Windows.Window
             ClearPendingMatch();
             CameraOverlay.Text = "לא נמצאה התאמה בטוחה";
             RecognitionStatus.Text =
-                $"ההתאמה חלשה או לא עקבית ({scoreSummary}; {best.Support}/12 דגימות תומכות). אפשר לבחור פרופיל ולאמת בקוד האישי.";
+                $"ההתאמה חלשה או לא עקבית ({scoreSummary}; {best.Support}/12 דגימות תומכות). קוד הגיבוי נפתח."; 
+            UnlockPinFallback("לא נמצאה התאמת פנים בטוחה. קוד הגיבוי נפתח.");
             return;
         }
 
@@ -267,6 +406,7 @@ public partial class TeamSetupWindow : System.Windows.Window
                 ? $"הפרופילים של {best.Profile.Nickname} ושל {runnerUp.Profile.Nickname} דומים מדי לזיהוי פנים בטוח ({scoreSummary}). בחרו את המשתתף ברשימה והזינו את הקוד האישי שלו."
                 : $"שתי ההתאמות קרובות מדי ({scoreSummary}). לא אבחר שחקן אוטומטית. בחרו את השם ברשימה והזינו את הקוד האישי.";
             ScanStatus.Text = "זיהוי הפנים לא משמש להכרעה בין המשתתפים במקרה של ספק.";
+            UnlockPinFallback("הפרופילים דומים מדי או שההתאמה אינה חד־משמעית. קוד הגיבוי נפתח.");
             return;
         }
 
@@ -283,6 +423,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             _candidateNickname = best.Profile.Nickname;
             _matchHits = 1;
             _pendingIdentityNickname = null;
+            AuthenticatedViaRecoveryCode = false;
             FinishButton.IsEnabled = false;
             NotMeButton.IsEnabled = false;
         }
@@ -295,6 +436,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         if (_matchHits >= RecognitionHitCount)
         {
             _pendingIdentityNickname = best.Profile.Nickname;
+            AuthenticatedViaRecoveryCode = false;
             FinishButton.Content = "זה אני — המשך כ־" + best.Profile.Nickname;
             FinishButton.IsEnabled = true;
             NotMeButton.IsEnabled = true;
@@ -427,11 +569,11 @@ public partial class TeamSetupWindow : System.Windows.Window
         _candidateNickname = nickname;
         _pendingIdentityNickname = nickname;
         _matchHits = RecognitionHitCount;
-        FinishButton.Content = "זה אני — המשך כ־" + nickname;
+        FinishButton.Content = "סיום רישום הצוות והמשך";
         FinishButton.IsEnabled = true;
-        NotMeButton.IsEnabled = true;
+        NotMeButton.IsEnabled = false;
         RecognitionStatus.Text = $"נוצר פרופיל עבור {nickname}. זיהוי הפנים הוא אמצעי האימות הראשי.";
-        ScanStatus.Text = "הרישום הושלם. קוד גיבוי נוצר אוטומטית למקרה שהזיהוי ייכשל.";
+        ScanStatus.Text = "הפרופיל נשמר. לחצו „רישום פנים” כדי להוסיף משתתף נוסף, או „סיום רישום הצוות” כשתסיימו. קוד הגיבוי נוצר אוטומטית.";
         MessageBox.Show(this, $"הרישום של {nickname} הושלם.\n\nקוד הגיבוי: {recoveryCode}\n\nשמרו אותו. משתמשים בו רק אם זיהוי הפנים נכשל.", "קוד גיבוי", MessageBoxButton.OK, MessageBoxImage.Information);
         CameraOverlay.Text = "PROFILE CREATED";
         MatchOverlay.Text = "12 FACE TEMPLATES  /  FACE-FIRST";
@@ -498,6 +640,49 @@ public partial class TeamSetupWindow : System.Windows.Window
         EnrollButton.IsEnabled = true;
     }
 
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateMissionClockBadge();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        UpdateMissionClockBadge();
+        FinishButton.IsEnabled = false;
+        VerifySelectedButton.IsEnabled = false;
+        VerificationPinBox.IsEnabled = false;
+        RecognitionStatus.Text = "00:00 — הזמן להצלת המחשב אזל. האימות ננעל.";
+        ScanStatus.Text = "קראו למפעיל המשחק.";
+    }
+
+    private void UpdateMissionClockBadge()
+    {
+        if (MissionClockBadge is null || MissionClockText is null)
+            return;
+
+        if (!_missionClock.IsStarted)
+        {
+            MissionClockBadge.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        MissionClockBadge.Visibility = Visibility.Visible;
+        var seconds = Math.Max(0, (int)Math.Ceiling(_missionClock.Remaining.TotalSeconds));
+        MissionClockText.Text = $"{seconds / 60:00}:{seconds % 60:00}";
+        MissionClockText.Foreground = seconds <= 300
+            ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 105, 117))
+            : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(242, 209, 142));
+    }
+
+    private void UnlockPinFallback(string message)
+    {
+        if (_pinFallbackUnlocked)
+            return;
+
+        _pinFallbackUnlocked = true;
+        VerificationPinBox.IsEnabled = true;
+        VerifySelectedButton.IsEnabled = true;
+        ScanStatus.Text = message;
+        VerificationPinBox.Focus();
+    }
+
     private void ClearPendingMatch()
     {
         _candidateNickname = null;
@@ -546,6 +731,12 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void FinishButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero)
+        {
+            RecognitionStatus.Text = "הזמן אזל. האימות הסתיים והמבצע ננעל.";
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(_pendingIdentityNickname))
         {
             ScanStatus.Text = "תחילה יש לזהות משתתף או לאמת קוד אישי.";
@@ -553,18 +744,19 @@ public partial class TeamSetupWindow : System.Windows.Window
         }
 
         AuthenticatedNickname = _pendingIdentityNickname;
-        _completed = true;
         DialogResult = true;
         Close();
     }
 
     private void NotMeButton_Click(object sender, RoutedEventArgs e)
     {
+        _cameraTimer.Stop();
         ClearPendingMatch();
+        AuthenticatedViaRecoveryCode = false;
         TeamList.SelectedItem = null;
         VerificationPinBox.Clear();
         RecognitionStatus.Text = "זיהוי הפנים לא הצליח או אינו חד־משמעי. בחרו את המשתתף והשתמשו בקוד הגיבוי שלו.";
-        ScanStatus.Text = "קוד הגיבוי הוא מסלול חלופי בלבד — לא נדרש כשהזיהוי מצליח.";
+        UnlockPinFallback("קוד הגיבוי נפתח כי זיהוי הפנים נכשל או לא היה חד־משמעי.");
         CameraOverlay.Text = "MANUAL IDENTITY CHECK";
         MatchOverlay.Text = "SELECT PROFILE  /  ENTER PIN";
         VerificationPinBox.Focus();
@@ -572,6 +764,18 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void VerifySelectedButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_missionClock.IsExpired)
+        {
+            RecognitionStatus.Text = "הזמן אזל. קוד הגיבוי אינו יכול לפתוח את המבצע.";
+            return;
+        }
+
+        if (!_pinFallbackUnlocked)
+        {
+            RecognitionStatus.Text = "קוד הגיבוי נעול. תחילה יש לנסות זיהוי פנים.";
+            return;
+        }
+
         if (TeamList.SelectedItem is not FaceProfile selected)
         {
             RecognitionStatus.Text = "בחרו תחילה משתתף מרשימת חברי הצוות.";
@@ -581,19 +785,24 @@ public partial class TeamSetupWindow : System.Windows.Window
         var pin = VerificationPinBox.Password;
         if (!FaceProfilePin.Verify(pin, selected))
         {
+            if (MissionClockService.Instance.IsStarted)
+                MissionClockService.Instance.ApplyPenalty(TimeSpan.FromSeconds(30));
             VerificationPinBox.Clear();
-            RecognitionStatus.Text = "הקוד האישי אינו נכון. נסו שוב.";
+            RecognitionStatus.Text = "הקוד האישי אינו נכון — נגרעו 30 שניות מזמן המבצע. נסו שוב.";
             VerificationPinBox.Focus();
             return;
         }
 
         _pendingIdentityNickname = selected.Nickname;
         _candidateNickname = selected.Nickname;
+        _cameraTimer.Stop();
+        AuthenticatedViaRecoveryCode = true;
         FinishButton.Content = "הקוד אומת — המשך כ־" + selected.Nickname;
         FinishButton.IsEnabled = true;
         NotMeButton.IsEnabled = false;
         VerificationPinBox.Clear();
         AuthenticatedNickname = selected.Nickname;
+        AuthenticatedViaRecoveryCode = true;
         RecognitionStatus.Text = $"אימות הגיבוי הצליח עבור {selected.Nickname}.";
         ScanStatus.Text = "הזהות אומתה באמצעות קוד הגיבוי כי זיהוי הפנים לא הצליח.";
         CameraOverlay.Text = "PIN VERIFIED";
@@ -633,12 +842,23 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        _isClosing = true;
         _cameraTimer.Stop();
         _cameraTimer.Tick -= CameraTimer_Tick;
-        try { _camera?.Release(); } catch { }
-        _camera?.Dispose();
-        _frame?.Dispose();
-        _detector?.Dispose();
-        _recognizer?.Dispose();
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
+
+        if (_cameraFrameTask is { IsCompleted: false } activeTask)
+        {
+            _ = activeTask.ContinueWith(
+                _ => DisposeCameraResources(),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
+        else
+        {
+            DisposeCameraResources();
+        }
     }
 }

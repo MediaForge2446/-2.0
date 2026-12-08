@@ -2,13 +2,13 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ANTIOCHUS 2.0 — NEURAL MAZE"
-        Width="1450" Height="920" MinWidth="1120" MinHeight="720"
-        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Width="1450" Height="920" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
         Background="#050914" Foreground="#F4F7FB"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
-        Closed="Window_Closed">
+        Closed="Window_Closed" Closing="Window_Closing">
     <Window.Resources>
         <Style x:Key="PanelCard" TargetType="{x:Type Border}">
             <Setter Property="Background" Value="#111F31"/>
@@ -68,6 +68,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="ANTIOCHUS 2.0  /  MISSION 03" Style="{StaticResource Eyebrow}"/>
@@ -84,6 +85,8 @@
                                    FontWeight="Bold" Foreground="#F4D28E" FlowDirection="LeftToRight"/>
                     </StackPanel>
                 </Border>
+                <Button Grid.Column="3" Content="יציאה" Style="{StaticResource SecondaryButton}"
+                        Margin="14,0,0,0" Click="ExitMissionButton_Click" VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
@@ -123,7 +126,7 @@
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Column="1">
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel><StackPanel Grid.Column="1">
                 <Border Style="{StaticResource PanelCard}" Background="#15263B" BorderBrush="#92784A">
                     <StackPanel>
                         <TextBlock Text="MISSION CLOCK" Style="{StaticResource Eyebrow}" Foreground="#F2C77F"/>
@@ -183,7 +186,7 @@
                     <StackPanel>
                         <TextBlock Text="FIREWALL / SECURITY" Style="{StaticResource Eyebrow}" Foreground="#F08B8B"/>
                         <TextBlock Text="היזהרו מהסימנים האדומים במבוך." FontSize="15" FontWeight="SemiBold" Margin="0,7,0,0"/>
-                        <TextBlock Text="כניסה למשבצת אדומה מפעילה מלכודת: מאבדים 12 שניות וחוזרים לנקודת הביקורת האחרונה. ממסר שנאסף הופך לנקודת ביקורת."
+                        <TextBlock Text="כניסה למשבצת אדומה מפעילה מלכודת: מאבדים 12 שניות וחוזרים לנקודת הביקורת. ממסר שנאסף הופך לנקודת ביקורת."
                                    FontSize="12" Foreground="#AFC0D1" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         <TextBlock x:Name="CheckpointText" Text="CHECKPOINT  /  START" FontFamily="Consolas" FontSize="10"
                                    Foreground="#72E6D2" Margin="0,12,0,0"/>
@@ -199,7 +202,7 @@
                                    FontSize="12" Foreground="#AFC0D1" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
-            </StackPanel>
+            </StackPanel></StackPanel></ScrollViewer>
         </Grid>
 
         <Border Grid.Row="2" Background="#D8091423" BorderBrush="#29445F" BorderThickness="0,1,0,0" Padding="24,6">
@@ -296,7 +299,7 @@
                                    HorizontalAlignment="Center" Margin="0,22,0,0"/>
                         <TextBlock Text="🕯          🕯          🕯" FontSize="38"
                                    HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                        <Button Content="המשך לחידה הבאה" Style="{StaticResource ActionButton}"
+                        <Button Content="סיום שלב 03" Style="{StaticResource ActionButton}"
                                 Width="250" Margin="0,28,0,0" Click="ContinueButton_Click"/>
                     </StackPanel>
                 </Border>

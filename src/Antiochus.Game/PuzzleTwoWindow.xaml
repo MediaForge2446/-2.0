@@ -2,14 +2,15 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ANTIOCHUS 2.0 — ARCHIVE-02"
-        WindowState="Maximized"
+        Width="1440" Height="900" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
         WindowStyle="None"
         Background="#070E19"
         Foreground="#F4F7FB"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded"
         Closed="Window_Closed"
-        PreviewKeyDown="Window_PreviewKeyDown">
+        PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
     <Window.Resources>
         <LinearGradientBrush x:Key="PageBrush" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#0A1728" Offset="0"/>
@@ -127,6 +128,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="ANTIOCHUS 2.0   /   ARCHIVE DIVISION" Style="{StaticResource Eyebrow}"/>
@@ -142,6 +144,8 @@
                         <TextBlock Text="LOCAL SECURE SESSION" FontFamily="Consolas" FontSize="10" Foreground="#C9D7E4"/>
                     </StackPanel>
                 </Border>
+                <Button Grid.Column="3" Content="יציאה" Style="{StaticResource SecondaryButton}"
+                        Margin="14,0,0,0" Click="ExitMissionButton_Click" VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
@@ -340,6 +344,7 @@
         <Border Grid.Row="3" Background="#C70B1727" BorderBrush="#334C63" BorderThickness="0,1,0,0" Padding="24,5">
             <DockPanel>
                 <TextBlock Text="ARCHIVE-02  /  THE MACCABEAN LEDGER" FontFamily="Consolas" FontSize="10" Foreground="#718BA5" DockPanel.Dock="Left"/>
+                <TextBlock Text="כל טעות גורעת 30 שניות מהשעון הכללי" FontSize="10" Foreground="#E7B5A5" VerticalAlignment="Center" Margin="18,0,0,0"/>
                 <TextBlock x:Name="MissionStatusText" Text="ממתין לאימות הצוות" FontSize="11" Foreground="#AFC1D2"/>
             </DockPanel>
         </Border>

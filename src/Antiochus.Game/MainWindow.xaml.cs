@@ -14,6 +14,7 @@ namespace Antiochus.Game;
 public partial class MainWindow : Window
 {
     private readonly SoundService _sound = new();
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
     private readonly NarrationService _voice = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly ObservableCollection<string> _logs = new();
@@ -167,10 +168,13 @@ public partial class MainWindow : Window
 
         _timer.Tick += Timer_Tick;
         _voice.SpeechUnavailable += Voice_SpeechUnavailable;
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        UpdateMissionClockHud();
         SetupCodeRain();
         SetupCinematicOverlays();
         BeginTakeover();
@@ -1053,9 +1057,42 @@ public partial class MainWindow : Window
             });
     }
 
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateMissionClockHud();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        UpdateMissionClockHud();
+        RecoveryStatus.Text = "00:00 — הזמן להצלת המחשב אזל. המבצע ננעל.";
+        StartButton.Content = "הזמן אזל — המבצע ננעל";
+        StartButton.IsEnabled = false;
+    }
+
+    private void UpdateMissionClockHud()
+    {
+        if (OperationClockBadge is null || OperationClockText is null)
+            return;
+
+        if (!_missionClock.IsStarted)
+        {
+            OperationClockBadge.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        OperationClockBadge.Visibility = Visibility.Visible;
+        var totalSeconds = Math.Max(0, (int)Math.Ceiling(_missionClock.Remaining.TotalSeconds));
+        OperationClockText.Text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+        OperationClockText.Foreground = totalSeconds <= 300
+            ? new SolidColorBrush(Color.FromRgb(255, 105, 117))
+            : new SolidColorBrush(Color.FromRgb(255, 213, 139));
+        OperationClockLabel.Text = totalSeconds <= 300
+            ? "דחוף — פחות מחמש דקות"
+            : "הזמן שנותר להצלת המחשב";
+    }
+
     private void StartButton_Click(object sender, RoutedEventArgs e) =>
         OpenTeamSetupAndPuzzle();
 
+    private bool _teamSetupCompleted;
     private bool _puzzleOneCompleted;
     private bool _puzzleTwoCompleted;
     private bool _puzzleThreeCompleted;
@@ -1067,85 +1104,111 @@ public partial class MainWindow : Window
         _voice.Cancel();
         _sound.StopAll();
 
-        if (!_puzzleOneCompleted)
+        try
         {
-            var teamWindow = new TeamSetupWindow { Owner = this };
-            var teamResult = teamWindow.ShowDialog();
-            if (teamResult != true)
+            if (!_teamSetupCompleted)
             {
-                RecoveryStatus.Text = "רישום הצוות לא הושלם. אפשר לנסות שוב.";
+                RecoveryStatus.Text = "פותחים את רישום הצוות ואימות הפנים...";
+                var teamWindow = new TeamSetupWindow { Owner = this };
+                var teamResult = teamWindow.ShowDialog();
+                if (teamResult != true)
+                {
+                    RecoveryStatus.Text = "רישום הצוות לא הושלם. אפשר לנסות שוב.";
+                    return;
+                }
+
+                _teamSetupCompleted = true;
+            }
+
+            if (!_puzzleOneCompleted)
+            {
+                StartButton.IsEnabled = false;
+                StartButton.Content = "פותח את MIRROR-01...";
+                RecoveryStatus.Text = "הצוות מוכן. פותחים את חידת כתב המראה.";
+                _ = _sound.PlayAsync("confirm", 0.55);
+
+                var puzzleOne = new PuzzleOneWindow { Owner = this };
+                if (puzzleOne.ShowDialog() != true && !puzzleOne.WasSolved)
+                {
+                    RecoveryStatus.Text = _missionClock.IsExpired
+                        ? "הזמן אזל במהלך MIRROR-01. המבצע נעול."
+                        : "MIRROR-01 נסגר לפני השלמה. אפשר להמשיך מאותה חידה; השעון לא מתאפס.";
+                    StartButton.Content = _missionClock.IsExpired ? "הזמן אזל — המבצע ננעל" : "המשך ל-MIRROR-01";
+                    StartButton.IsEnabled = !_missionClock.IsExpired;
+                    return;
+                }
+
+                _puzzleOneCompleted = true;
+                RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק וחותם SUN-SEAL-01 חולץ.";
+                _ = _sound.PlayAsync("success", 0.72);
+            }
+
+            if (!_puzzleTwoCompleted)
+            {
+                StartButton.IsEnabled = false;
+                StartButton.Content = "פותח את ARCHIVE-02...";
+                RecoveryStatus.Text = "חותם השמש אומת. פותחים את גנזך החשמונאים ARCHIVE-02...";
+                _ = _sound.PlayAsync("riser", 0.45);
+
+                var puzzleTwo = new PuzzleTwoWindow { Owner = this };
+                if (puzzleTwo.ShowDialog() == true || puzzleTwo.WasSolved)
+                {
+                    _puzzleTwoCompleted = true;
+                    RecoveryStatus.Text = "ARCHIVE-02 הושלם. חותם הגנזך ARCHIVE-SEAL-02 חולץ. שני נרות דולקים.";
+                    _ = _sound.PlayAsync("success", 0.82);
+                }
+                else
+                {
+                    RecoveryStatus.Text = _missionClock.IsExpired
+                        ? "הזמן אזל במהלך ARCHIVE-02. המבצע נעול."
+                        : "ARCHIVE-02 נסגר. אפשר לפתוח אותו שוב; השעון ימשיך מאותה נקודה.";
+                    StartButton.Content = _missionClock.IsExpired ? "הזמן אזל — המבצע ננעל" : "המשך ל-ARCHIVE-02";
+                    StartButton.IsEnabled = !_missionClock.IsExpired;
+                    return;
+                }
+            }
+
+            if (_puzzleThreeCompleted)
+            {
+                RecoveryStatus.Text = "שלוש החידות הראשונות הושלמו. שלושה נרות דולקים.";
+                StartButton.Content = "שלוש החידות הושלמו";
+                StartButton.IsEnabled = false;
                 return;
             }
 
             StartButton.IsEnabled = false;
-            StartButton.Content = "הצוות מוכן";
-            RecoveryStatus.Text = "הצוות הוגדר. פותח את משימת MIRROR-01...";
-            _ = _sound.PlayAsync("confirm", 0.55);
+            StartButton.Content = "פותח את NEURAL MAZE...";
+            RecoveryStatus.Text = "חותם הגנזך אומת. פותחים את מבוך הליבה NEURAL MAZE...";
+            _ = _sound.PlayAsync("riser", 0.52);
 
-            var puzzleOne = new PuzzleOneWindow { Owner = this };
-            if (puzzleOne.ShowDialog() != true)
+            var puzzleThree = new PuzzleThreeWindow { Owner = this };
+            if (puzzleThree.ShowDialog() == true || puzzleThree.WasSolved)
             {
-                RecoveryStatus.Text = "MIRROR-01 נסגר לפני השלמה. אפשר לנסות שוב.";
-                StartButton.Content = "התחל שוב את MIRROR-01";
-                StartButton.IsEnabled = true;
-                return;
-            }
-
-            _puzzleOneCompleted = true;
-            RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק וחותם SUN-SEAL-01 חולץ.";
-            _ = _sound.PlayAsync("success", 0.72);
-        }
-
-        if (!_puzzleTwoCompleted)
-        {
-            StartButton.IsEnabled = false;
-            StartButton.Content = "פותח את ARCHIVE-02...";
-            RecoveryStatus.Text = "חותם השמש אומת. פותח את גנזך החשמונאים ARCHIVE-02...";
-            _ = _sound.PlayAsync("riser", 0.45);
-
-            var puzzleTwo = new PuzzleTwoWindow { Owner = this };
-            if (puzzleTwo.ShowDialog() == true)
-            {
-                _puzzleTwoCompleted = true;
-                RecoveryStatus.Text = "ARCHIVE-02 הושלם. חותם הגנזך ARCHIVE-SEAL-02 חולץ. שני נרות דולקים.";
-                _ = _sound.PlayAsync("success", 0.82);
+                _puzzleThreeCompleted = true;
+                RecoveryStatus.Text = "NEURAL MAZE הושלם. חותם MAZE-SEAL-03 חולץ. שלושה נרות דולקים.";
+                StartButton.Content = "שלוש החידות הושלמו";
+                StartButton.IsEnabled = false;
+                _ = _sound.PlayAsync("success", 0.9);
             }
             else
             {
-                RecoveryStatus.Text = "הגנזך נסגר לפני חילוץ החותם. אפשר להמשיך ממנו שוב.";
-                StartButton.Content = "המשך ל-ARCHIVE-02";
-                StartButton.IsEnabled = true;
-                return;
+                RecoveryStatus.Text = _missionClock.IsExpired
+                    ? "הזמן אזל במהלך NEURAL MAZE. המבצע נעול."
+                    : "NEURAL MAZE נסגר. אפשר לפתוח אותו שוב; השעון ממשיך לרדת.";
+                StartButton.Content = _missionClock.IsExpired ? "הזמן אזל — המבצע ננעל" : "המשך ל-NEURAL MAZE";
+                StartButton.IsEnabled = !_missionClock.IsExpired;
             }
         }
-
-        if (_puzzleThreeCompleted)
+        catch (Exception ex)
         {
-            RecoveryStatus.Text = "שלוש המשימות הראשונות הושלמו. שלושה נרות דולקים.";
-            StartButton.Content = "שלוש המשימות הושלמו";
-            StartButton.IsEnabled = false;
-            return;
-        }
-
-        StartButton.IsEnabled = false;
-        StartButton.Content = "פותח את NEURAL MAZE...";
-        RecoveryStatus.Text = "חותם הגנזך אומת. פותח את מבוך הליבה NEURAL MAZE...";
-        _ = _sound.PlayAsync("riser", 0.52);
-
-        var puzzleThree = new PuzzleThreeWindow { Owner = this };
-        if (puzzleThree.ShowDialog() == true)
-        {
-            _puzzleThreeCompleted = true;
-            RecoveryStatus.Text = "NEURAL MAZE הושלם. חותם MAZE-SEAL-03 חולץ. שלושה נרות דולקים.";
-            StartButton.Content = "שלוש המשימות הושלמו";
-            StartButton.IsEnabled = false;
-            _ = _sound.PlayAsync("success", 0.9);
-        }
-        else
-        {
-            RecoveryStatus.Text = "מבוך הליבה נסגר לפני חילוץ החותם. אפשר להמשיך ממנו שוב.";
-            StartButton.Content = "המשך ל-NEURAL MAZE";
-            StartButton.IsEnabled = true;
+            RecoveryStatus.Text = "הייתה תקלה בפתיחת שלב. פרטי התקלה הוצגו למפעיל.";
+            StartButton.Content = _missionClock.IsExpired ? "הזמן אזל — המבצע ננעל" : "נסה לפתוח שוב";
+            StartButton.IsEnabled = !_missionClock.IsExpired;
+            MessageBox.Show(this,
+                "לא הצלחנו לפתוח את אחד מחלונות המשחק. המשחק הראשי נשאר פתוח והשעון לא אופס.\n\n" + ex,
+                "ANTIOCHUS 2.0 — שגיאה בפתיחת שלב",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 
@@ -1158,7 +1221,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleOneWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved
             ? "מצב בדיקות: MIRROR-01 הושלם וחותם השמש נשמר."
             : "מצב בדיקות: המשימה נסגרה בלי השלמה.";
     }
@@ -1172,7 +1235,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleTwoWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved
             ? "מצב בדיקות: ARCHIVE-02 הושלם וחותם הגנזך נשמר."
             : "מצב בדיקות: ARCHIVE-02 נסגר לפני השלמה.";
     }
@@ -1186,7 +1249,7 @@ public partial class MainWindow : Window
 
         var puzzleWindow = new PuzzleThreeWindow { Owner = this };
         var result = puzzleWindow.ShowDialog();
-        RecoveryStatus.Text = result == true
+        RecoveryStatus.Text = result == true || puzzleWindow.WasSolved
             ? "מצב בדיקות: NEURAL MAZE הושלם וחותם MAZE-SEAL-03 נשמר."
             : "מצב בדיקות: NEURAL MAZE נסגר לפני השלמה.";
     }
@@ -1364,6 +1427,8 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _timer.Stop();
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
         _voice.Dispose();
         _sound.Dispose();
     }

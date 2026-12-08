@@ -1,13 +1,14 @@
 # ANTIOCHUS 2.0 — מבצע האור האחרון
 
-משחק חדר בריחה קולנועי לחנוכה. גרסת המשחק כוללת סביבת Windows אמיתית, רצף השתלטות מדומה ומהיר, שחזור שמונת מנגנוני ההגנה, הכרת צוות מקומית ואת משימת הפתיחה MIRROR-01 — ״כתב המראה״. יתר שבע החידות עדיין בפיתוח.
+משחק חדר בריחה קולנועי לחנוכה. גרסת המשחק כוללת רצף פתיחה קולנועי, שחזור שמונת מנגנוני ההגנה, רישום צוות וזיהוי פנים מקומי, ושלוש המשימות הראשונות: MIRROR-01, ARCHIVE-02 ו-NEURAL MAZE. חמש המשימות הנותרות עדיין בפיתוח.
 
 ## איך מתחילים
 
-1. מריצים פעם אחת את `Antiochus.Game.exe` מתוך חבילת הפרסום.
-2. התוכנה יוצרת בשולחן העבודה האמיתי של Windows קיצור דרך בשם **משחק חנוכה** עם אייקון חנוכייה מקורי.
-3. לוחצים על **הצג את שולחן העבודה** בחלון ההכנה. החלון נסגר וחוזרים לשולחן העבודה הרגיל — לא צילום מסך ולא שולחן עבודה מדומה.
-4. לוחצים פעמיים על **משחק חנוכה**. רק קיצור הדרך הזה מפעיל את המשחק; הוא מעביר את הפרמטר `--launch-game` לתוכנה.
+1. מריצים את `Antiochus.Game.exe` מתוך חבילת הפרסום.
+2. בהפעלה הראשונה התוכנה יוצרת בשולחן העבודה שני קיצורי דרך: **משחק חנוכה** ו-**בדיקת משחק חנוכה**.
+3. המשחק נפתח מיד באותו חלון — אין צורך לסגור חלון הכנה, לעבור לשולחן העבודה או לפתוח קיצור נוסף.
+4. לוחצים על **התחלת המשחק** כדי לרשום את הצוות ולהיכנס לרצף הפתיחה. הקיצור הרגיל מפעיל את אותו מסלול גם בהפעלות הבאות.
+5. קיצור **בדיקת משחק חנוכה** מיועד למפעיל בלבד ופותח ישירות את מסך רישום/אימות הצוות במצב בדיקות.
 
 ## רצף הפתיח — 02:00 דקות
 
@@ -30,7 +31,7 @@
 
 האפקטים מגיעים מספריית Mixkit ומשולבים כחלק מהמשחק, לא כספריית צלילים עצמאית. תנאי הרישיון: [Mixkit Free Sound Effects License](https://mixkit.co/license/#sfxFree).
 
-לקריינות משתמשים בקול עברי של Windows (Asaf) דרך SAPI. במסך ההכנה יש כפתור לפתיחת הגדרות קורא הטקסטים; שם בוחרים **הוסף קולות מדור קודם > הוסף קולות > עברית**. אחרי התקנת הקול, המשחק יאתר אותו אוטומטית. אם לא מותקן קול, הכתוביות ואפקטי הקול ממשיכים לפעול. זו קריינות TTS, לא הקלטה אנושית.
+לקריינות משתמשים בקול עברי של Windows (Asaf) דרך SAPI. אם לא מותקן קול עברי, הקריינות לא תושמע והמשחק יציג הנחיה להוסיף קול עברי דרך **הגדרות Windows > נגישות > קורא טקסטים > הוסף קולות**. הכתוביות ואפקטי הקול ממשיכים לפעול גם ללא קול. זו קריינות TTS, לא הקלטה אנושית.
 
 ## רצף השחזור המחודש
 
@@ -43,25 +44,25 @@
 ```powershell
 dotnet restore ANTIOCHUS-2.0.sln
 dotnet build ANTIOCHUS-2.0.sln -c Release
-dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained false -o artifacts/Antiochus-win-x64
+dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained true -o artifacts/Antiochus-win-x64
 ```
 
-GitHub Actions מריץ Restore, Build, Publish ומעלה את תיקיית הפרסום כ־Artifact.
+GitHub Actions מריץ Restore, Build, Publish ומעלה את תיקיית הפרסום כ־Artifact. הפרסום הוא self-contained x64 וכולל את ‎.NET Desktop Runtime, כך שאין צורך להתקין ‎.NET בנפרד במחשב המשחק.
 
 ## גבולות הגרסה
 
-הפתיח מסתיים בכפתור **התחלת המשחק**. לאחריו נפתח מסך הכרת הצוות, ובהמשך משימת MIRROR-01. במשימה הראשונה מוצג תדריך קולנועי; שעון 60 הדקות מתחיל רק בלחיצה על ״הפעלת המבצע״. כל המשתתפים הרשומים חייבים לאמת נוכחות בקוד האישי שלהם לפני ששדה התשובה נפתח. תשובה נכונה מדליקה את הנר הראשון. שבע המשימות הנותרות עדיין אינן ממומשות.
+הפתיח מסתיים בכפתור **התחלת המשחק**. לאחריו נפתח מסך הכרת הצוות; עם סיום הרישום נפתחת MIRROR-01. תדריך המשימה מוצג לפני תחילת הזמן. שעון 60 הדקות מתחיל רק בלחיצה על **„הפעלת המבצע”** ונשאר משותף לשלוש החידות הראשונות. כל משתתף עובר קודם אימות פנים; קוד גיבוי אישי נפתח רק במקרה של כשל, עמימות או מצלמה/מודל שאינם זמינים. הצלחה ב-MIRROR-01 מדליקה את הנר הראשון, הצלחה ב-ARCHIVE-02 את השני והצלחה ב-NEURAL MAZE את השלישי. חמש המשימות הנותרות עדיין אינן ממומשות.
 
 ## הכרת הצוות וזיהוי חוזר
 
-אחרי רצף הפתיחה ולחיצה על **התחלת המשחק** נפתח מסך הכרת הצוות. כל משתתף יכול לבחור כינוי ולרשום פרופיל מקומי באמצעות מצלמת המחשב. בפעמים הבאות ניתן לבחור את הכינוי ולבצע התאמת פנים.
+במסך הכרת הצוות רושמים כל משתתף בנפרד באמצעות מצלמת המחשב. לכל משתתף נוצר כינוי, נלכדות 12 דגימות תבנית פנים ונוצר קוד גיבוי אישי אקראי בן שש ספרות. יש לשמור את הקוד אצל המפעיל/המשתתף. בפרופילים קיימים, כל שלב במשחק דורש אימות פנים קודם; קוד הגיבוי נפתח רק אם אין פנים בפריים, יש כמה פנים, ההתאמה חלשה/עמומה, מזוהה אדם אחר, או שהמצלמה/מודל אינם זמינים.
 
 - זיהוי הפנים מתבצע על המחשב בלבד באמצעות OpenCV YuNet ו-SFace; אין העלאת תמונות או וידאו לענן.
-- המשחק אינו שומר תמונות פנים או קטעי וידאו. הוא שומר תבנית מספרית (embedding) בלבד, מוצפנת באמצעות Windows DPAPI לחשבון Windows הנוכחי.
-- סריקת פנים היא רשות. אפשר להמשיך ללא זיהוי פנים, ואפשר למחוק את כל הפרופילים המקומיים מתוך מסך הצוות.
+- המשחק אינו שומר תמונות פנים או קטעי וידאו. הוא שומר את תבנית הפנים הממוצעת ואת דגימות התבנית המספריות, מוצפנות באמצעות Windows DPAPI לחשבון Windows הנוכחי.
+- רישום ראשוני של משתתף דורש מצלמה פעילה. קוד הגיבוי הוא מסלול חלופי לאימות פרופיל שכבר נרשם — הוא אינו יכול ליצור פרופיל פנים חדש.
 - יש לקבל הסכמה מפורשת לפני רישום. למשתתפים מתחת לגיל 18 נדרשת הסכמת הורה/אפוטרופוס.
 - זיהוי הפנים מיועד לנוחות ולזיהוי בתוך המשחק בלבד; הוא אינו מערכת אבטחה חסינה להצגת תמונה/מסך או התחזות. אין להשתמש בו לאימות רגיש או לקבלת החלטות בעלות משמעות מחוץ למשחק.
-- אם אין מצלמה, אין הרשאה או שמודל הזיהוי אינו זמין, ניתן להמשיך ללא זיהוי פנים.
+- אפשר למחוק את כל הפרופילים המקומיים מתוך מסך הצוות. המחיקה לצמיתות מסירה גם את תבניות הפנים וגם את קודי הגיבוי השמורים.
 
 מודלי YuNet ו-SFace נארזים מקומית בחבילת Windows תחת `Assets/Models`. רישיונות המודלים מצורפים לצד הקבצים.
 ## MIRROR-01 — Stage 1 ready-to-test flow
@@ -136,7 +137,9 @@ The game uses a single **60-minute countdown** for the whole operation. It start
 - Wrong MIRROR-01 answer: **−30 seconds**.
 - Each regular MIRROR-01 hint: **−2 minutes**.
 - Wrong ARCHIVE-02 timeline, QR token, Caesar decoding or final ledger code: **−30 seconds per wrong submission**.
+- Wrong face-recovery PIN in any mission: **−30 seconds**.
 - NEURAL MAZE firewall trap: **−12 seconds**, then return to the last relay checkpoint.
+- Ordinary maze walls only block movement; they do not subtract time.
 - When the shared clock reaches 00:00, the current mission locks. Normal play cannot restart the clock or create a free retry.
 - There is no bonus-time question mechanic yet. That is a later feature, not part of this build.
 
@@ -146,10 +149,20 @@ The six-minute NEURAL MAZE figure is the intended play duration, **not a separat
 
 After ARCHIVE-02 succeeds, the third puzzle opens. The group controls a blue marker using arrow keys or W/A/S/D, collects three energy relays (A/B/C), avoids red firewall traps and reaches the exit (E). Each collected relay becomes the next checkpoint. The exit only opens after all three relays are collected. The reward token is `MAZE-SEAL-03`.
 
-The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation.
+The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation. Hitting a red trap costs 12 seconds; regular walls simply block movement. Incorrect recovery PINs cost 30 seconds.
 
 ## Operator guide and printables
 
 The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It includes the player-facing sequence, preparation instructions, every operator code and solution, time penalties and test shortcuts. The separate `Printables/PuzzleTwo-PrintPack.html` contains the physical cards, envelope insert and hide locations for ARCHIVE-02.
 
 Both files are copied into the Windows publish artifact under `Printables`.
+
+
+## UI and flow quality pass
+
+- First launch now creates the desktop shortcuts and opens the game directly. It no longer displays an intermediate window that tells the player to close the app and reopen a shortcut.
+- Only one game process can run at a time; a second launch explains that the game is already open instead of creating competing windows.
+- The main window shows the shared mission countdown whenever a puzzle has been started, including after returning from a puzzle.
+- Mission time uses a monotonic stopwatch-based calculation, so a blocked or busy UI thread does not silently pause the countdown.
+- Puzzle windows have a visible exit control and an Escape/close confirmation. Leaving a puzzle does not stop the clock; reopening the current puzzle restarts that puzzle from its beginning while preserving remaining mission time.
+- Puzzle layouts use scrollable content and a smaller minimum window size for laptop displays, with Hebrew language/font settings applied consistently.

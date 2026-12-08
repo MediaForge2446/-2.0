@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -33,6 +34,9 @@ public partial class PuzzleTwoWindow : Window
     private bool _solved;
     private bool _backupMode;
     private bool _teamComplete;
+    private bool _allowClose;
+
+    public bool WasSolved => _solved;
 
     public PuzzleTwoWindow()
     {
@@ -50,6 +54,7 @@ public partial class PuzzleTwoWindow : Window
         if (_players.Count == 0)
         {
             MessageBox.Show(this, "לא נמצאו פרופילי פנים תקינים. חזרו להכרת הצוות ורשמו את המשתתפים.", "ANTIOCHUS 2.0", MessageBoxButton.OK, MessageBoxImage.Warning);
+            _allowClose = true;
             DialogResult = false;
             Close();
             return;
@@ -73,7 +78,7 @@ public partial class PuzzleTwoWindow : Window
         PlayerPinBox.IsEnabled = false;
         BackupButton.IsEnabled = false;
         ContinueAfterTeamButton.IsEnabled = false;
-        if (_missionClock.IsExpired) ShowMissionExpired();
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero) ShowMissionExpired();
     }
 
     private static BitmapImage CreateQrBitmap(string payload)
@@ -102,7 +107,7 @@ public partial class PuzzleTwoWindow : Window
 
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
-        if (PlayerBox.SelectedItem is not FaceProfile selected) return;
+        if (_missionClock.Remaining <= TimeSpan.Zero || PlayerBox.SelectedItem is not FaceProfile selected) return;
         var authWindow = new TeamSetupWindow(authenticationOnly: true) { Owner = this };
         var result = authWindow.ShowDialog();
         if (result == true && string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
@@ -111,7 +116,7 @@ public partial class PuzzleTwoWindow : Window
             PlayerPinBox.Clear();
             PlayerPinBox.IsEnabled = false;
             BackupButton.Content = "קוד גיבוי — רק אם זיהוי הפנים נכשל";
-            MarkPlayerVerified(selected, "זיהוי פנים");
+            MarkPlayerVerified(selected, authWindow.AuthenticatedViaRecoveryCode ? "קוד גיבוי" : "זיהוי פנים");
             return;
         }
 
@@ -142,7 +147,8 @@ public partial class PuzzleTwoWindow : Window
 
         if (!FaceProfilePin.Verify(PlayerPinBox.Password, selected))
         {
-            TeamStatus.Text = "קוד הגיבוי אינו תואם. נסו שוב או סרקו את הפנים מחדש.";
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
+            TeamStatus.Text = "קוד גיבוי שגוי — נגרעו 30 שניות. נסו שוב או סרקו את הפנים מחדש.";
             PlayerPinBox.Clear();
             PlayerPinBox.Focus();
             return;
@@ -182,7 +188,7 @@ public partial class PuzzleTwoWindow : Window
     private void BeginArchiveButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_teamComplete || _missionStarted) return;
-        if (_missionClock.IsExpired) { ShowMissionExpired(); return; }
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero) { ShowMissionExpired(); return; }
         _missionClock.StartIfNeeded();
         _missionStarted = true;
         BriefingOverlay.Visibility = Visibility.Collapsed;
@@ -322,6 +328,11 @@ public partial class PuzzleTwoWindow : Window
     private void CompletePuzzle()
     {
         if (_solved) return;
+        if (_missionClock.Remaining <= TimeSpan.Zero)
+        {
+            ShowMissionExpired();
+            return;
+        }
         _solved = true;
         FinalCodeStatus.Text = "חותם הגנזך שוחרר. ARCHIVE-SEAL-02 נשמר.";
         MissionStatusText.Text = "ARCHIVE RESTORED  /  SEAL-02 ACQUIRED";
@@ -337,7 +348,11 @@ public partial class PuzzleTwoWindow : Window
 
     private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateRemainingTime();
 
-    private void MissionClock_TimeExpired(object? sender, EventArgs e) => ShowMissionExpired();
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        if (!_solved)
+            ShowMissionExpired();
+    }
 
     private void UpdateRemainingTime()
     {
@@ -360,8 +375,25 @@ public partial class PuzzleTwoWindow : Window
         _ = _sound.PlayAsync("impact", 0.62);
     }
 
+    private void ExitMissionButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_allowClose || _solved || _missionClock.Remaining <= TimeSpan.Zero)
+            return;
+
+        var answer = MessageBox.Show(this,
+            "היציאה תחזיר למסך הראשי. השעון ימשיך לרדת, וההתקדמות ב-ARCHIVE-02 תתחיל מחדש כשתפתחו אותה שוב. לצאת?",
+            "יציאה מ-ARCHIVE-02", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes)
+            e.Cancel = true;
+        else
+            _allowClose = true;
+    }
+
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
+        _allowClose = true;
         DialogResult = _solved;
         Close();
     }
@@ -422,6 +454,20 @@ public partial class PuzzleTwoWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape)
+        {
+            if (_solved)
+            {
+                _allowClose = true;
+                DialogResult = true;
+            }
+            else
+            {
+                Close();
+            }
+            e.Handled = true;
+            return;
+        }
         if (!App.IsTestMode) return;
         if (e.Key == Key.F1)
         {
