@@ -265,7 +265,7 @@ public partial class PuzzleOneWindow : Window
         {
             case Key.F1:
                 MessageBox.Show(this,
-                    "קיצורי בדיקה של MIRROR-01:\nF6 — דילוג על אימות כל חברי הצוות\nF7 — הצגת הרמז הבא ללא קנס זמן\nF8 — סימון החידה כפתורה והדלקת הנר הראשון\nF9 — הוספת 5 דקות\nF10 — איפוס השעון ל־60:00\nF11 — השהיה / המשך שעון",
+                    "קיצורי בדיקה של MIRROR-01:\nF6 — דילוג על אימות כל חברי הצוות\nF7 — הצגת הרמז הבא ללא קנס זמן\nF8 — סימון החידה כפתורה והדלקת הנר הראשון\nF9 — הוספת 5 דקות\nF10 — איפוס השעון ל־60:00\n",
                     "ANTIOCHUS 2.0 — מצב בדיקות",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
