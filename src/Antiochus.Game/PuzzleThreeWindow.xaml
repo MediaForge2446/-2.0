@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ANTIOCHUS 2.0 — NEURAL MAZE"
         Width="1450" Height="920" MinWidth="960" MinHeight="600"
-        WindowStartupLocation="CenterOwner" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
         Background="#050914" Foreground="#F4F7FB"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded"
