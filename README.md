@@ -44,10 +44,10 @@
 ```powershell
 dotnet restore ANTIOCHUS-2.0.sln
 dotnet build ANTIOCHUS-2.0.sln -c Release
-dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained false -o artifacts/Antiochus-win-x64
+dotnet publish src/Antiochus.Game/Antiochus.Game.csproj -c Release -r win-x64 --self-contained true -o artifacts/Antiochus-win-x64
 ```
 
-GitHub Actions מריץ Restore, Build, Publish ומעלה את תיקיית הפרסום כ־Artifact.
+GitHub Actions מריץ Restore, Build, Publish ומעלה את תיקיית הפרסום כ־Artifact. הפרסום הוא self-contained x64 וכולל את ‎.NET Desktop Runtime, כך שאין צורך להתקין ‎.NET בנפרד במחשב המשחק.
 
 ## גבולות הגרסה
 
