@@ -263,24 +263,50 @@ public partial class PuzzleThreeWindow : Window
             stack.Push(choice.Next);
         }
 
-        var used = new HashSet<Cell> { _startCell };
-        var first = FarthestRoomFrom(_startCell, used);
-        used.Add(first);
-        var second = FarthestRoomFrom(first, used);
-        used.Add(second);
-        var third = FarthestRoomFrom(second, used);
-        used.Add(third);
-        _exitCell = FarthestRoomFrom(third, used);
+        // The original depth-first maze is a tree (one route only). Open
+        // deliberate cross-passages before placing objectives so each sector
+        // offers choices instead of forcing the team through one corridor.
+        OpenAlternatePassages(random);
 
-        _relayCells.Add(first);
-        _relayCells.Add(second);
-        _relayCells.Add(third);
+        var reachable = GetDistancesFrom(_startCell);
+        _exitCell = reachable
+            .Where(pair => pair.Key.X % 2 == 1 && pair.Key.Y % 2 == 1 && pair.Key != _startCell)
+            .OrderByDescending(pair => pair.Value)
+            .First().Key;
 
-        var hazardCandidates = GetDistancesFrom(_startCell).Keys
-            .Where(cell => cell.X % 2 == 1 && cell.Y % 2 == 1)
-            .Where(cell => !used.Contains(cell) && cell != _exitCell)
+        // Put all three relays on a verified safe backbone from start to exit.
+        // The shortest path is always clear of hazards; the red traps are only
+        // placed in optional side branches and can never block the objective route.
+        var safeRoute = FindShortestPath(_startCell, _exitCell);
+        if (safeRoute.Count < 16)
+            throw new InvalidOperationException("Generated maze route is too short for three relay checkpoints.");
+
+        var relayIndices = new[]
+        {
+            safeRoute.Count / 4,
+            safeRoute.Count / 2,
+            (safeRoute.Count * 3) / 4
+        };
+
+        foreach (var index in relayIndices.Distinct())
+            _relayCells.Add(safeRoute[index]);
+
+        if (_relayCells.Count != 3)
+            throw new InvalidOperationException("Generated maze could not place three distinct relays.");
+
+        var safeRouteCells = safeRoute.ToHashSet();
+        var cellsAdjacentToSafeRoute = new HashSet<Cell>();
+        var directionsForSafety = new[] { (Dx: 0, Dy: -1), (Dx: 1, Dy: 0), (Dx: 0, Dy: 1), (Dx: -1, Dy: 0) };
+        foreach (var routeCell in safeRoute)
+        foreach (var direction in directionsForSafety)
+            cellsAdjacentToSafeRoute.Add(new Cell(routeCell.X + direction.Dx, routeCell.Y + direction.Dy));
+
+        var hazardCandidates = reachable.Keys
+            .Where(cell => !safeRouteCells.Contains(cell))
+            .Where(cell => !cellsAdjacentToSafeRoute.Contains(cell))
+            .Where(cell => cell != _startCell && cell != _exitCell && !_relayCells.Contains(cell))
             .OrderBy(cell => (cell.X * 17 + cell.Y * 31) % 101)
-            .Take(7);
+            .Take(4);
 
         foreach (var hazard in hazardCandidates)
             _hazards.Add(hazard);
@@ -288,17 +314,79 @@ public partial class PuzzleThreeWindow : Window
         DrawMaze();
         UpdateRelayDisplay();
         UpdateExitVisual();
-        CheckpointText.Text = "CHECKPOINT  /  START";
+        CheckpointText.Text = "LAST SIGNAL  /  START";
         MovesText.Text = "MOVES  /  000";
     }
 
-    private Cell FarthestRoomFrom(Cell origin, HashSet<Cell> excluded)
+    private void OpenAlternatePassages(Random random)
     {
-        var distances = GetDistancesFrom(origin);
-        return distances
-            .Where(pair => pair.Key.X % 2 == 1 && pair.Key.Y % 2 == 1 && !excluded.Contains(pair.Key))
-            .OrderByDescending(pair => pair.Value)
-            .First().Key;
+        var candidates = new List<Cell>();
+        for (var x = 1; x < MazeWidth - 1; x++)
+        for (var y = 1; y < MazeHeight - 1; y++)
+        {
+            if (!_walls[x, y])
+                continue;
+
+            var joinsHorizontalCorridors = !_walls[x - 1, y] && !_walls[x + 1, y];
+            var joinsVerticalCorridors = !_walls[x, y - 1] && !_walls[x, y + 1];
+            if (joinsHorizontalCorridors || joinsVerticalCorridors)
+                candidates.Add(new Cell(x, y));
+        }
+
+        // Shuffle deterministically so every launch produces the same map.
+        for (var i = candidates.Count - 1; i > 0; i--)
+        {
+            var swapIndex = random.Next(i + 1);
+            (candidates[i], candidates[swapIndex]) = (candidates[swapIndex], candidates[i]);
+        }
+
+        var opened = Math.Min(20, candidates.Count);
+        for (var i = 0; i < opened; i++)
+        {
+            var passage = candidates[i];
+            _walls[passage.X, passage.Y] = false;
+        }
+
+        if (opened < 12)
+            throw new InvalidOperationException("Maze generation did not create enough alternate passages.");
+    }
+
+    private List<Cell> FindShortestPath(Cell start, Cell target)
+    {
+        var previous = new Dictionary<Cell, Cell> { [start] = start };
+        var queue = new Queue<Cell>();
+        queue.Enqueue(start);
+        var directions = new[] { (Dx: 0, Dy: -1), (Dx: 1, Dy: 0), (Dx: 0, Dy: 1), (Dx: -1, Dy: 0) };
+
+        while (queue.Count > 0 && !previous.ContainsKey(target))
+        {
+            var current = queue.Dequeue();
+            foreach (var direction in directions)
+            {
+                var next = new Cell(current.X + direction.Dx, current.Y + direction.Dy);
+                if (next.X < 0 || next.X >= MazeWidth || next.Y < 0 || next.Y >= MazeHeight)
+                    continue;
+                if (_walls[next.X, next.Y] || previous.ContainsKey(next))
+                    continue;
+
+                previous[next] = current;
+                queue.Enqueue(next);
+            }
+        }
+
+        if (!previous.ContainsKey(target))
+            throw new InvalidOperationException("Generated maze contains an unreachable exit.");
+
+        var path = new List<Cell>();
+        var cursor = target;
+        while (cursor != start)
+        {
+            path.Add(cursor);
+            cursor = previous[cursor];
+        }
+        path.Add(start);
+        path.Reverse();
+        return path;
     }
 
     private Dictionary<Cell, int> GetDistancesFrom(Cell origin)
@@ -509,24 +597,24 @@ public partial class PuzzleThreeWindow : Window
             if (_hazardMarkers.TryGetValue(next, out var hazardMarker))
                 MazeCanvas.Children.Remove(hazardMarker);
 
+            // A trap is a one-time time penalty, never a forced rollback.
+            // Keep the player exactly where they stepped so the team never
+            // has to replay an already-cleared corridor.
             _missionClock.ApplyPenalty(TimeSpan.FromSeconds(TrapPenaltySeconds));
-            _playerCell = _checkpoint;
-            PlacePlayerMarker();
-            MazeStatusText.Text = "מלכודת חומת אש הופעלה! 12 שניות נגרעו וחזרתם לנקודת הביקורת.";
-            _ = _sound.PlayAsync("glitch", 0.62);
+            MazeStatusText.Text = "מלכודת נוטרלה. 12 שניות נגרעו — אתם נשארים במקום ויכולים להמשיך.";
+            _ = _sound.PlayAsync("glitch", 0.5);
             Flash(true);
-            return;
         }
 
         if (_relayCells.Contains(next) && _collectedRelays.Add(next))
         {
             _checkpoint = next;
-            CheckpointText.Text = $"CHECKPOINT  /  RELAY {_collectedRelays.Count}";
+            CheckpointText.Text = $"LAST SIGNAL  /  RELAY {_collectedRelays.Count}";
             if (_relayMarkers.TryGetValue(next, out var relayMarker))
                 MazeCanvas.Children.Remove(relayMarker);
 
             UpdateRelayDisplay();
-            MazeStatusText.Text = $"ממסר {_collectedRelays.Count} מתוך 3 הופעל! נקודת הביקורת עודכנה.";
+            MazeStatusText.Text = $"ממסר {_collectedRelays.Count} מתוך 3 הופעל! ההתקדמות נשמרה.";
             _ = _sound.PlayAsync("reveal", 0.48);
             _ = _sound.PlayAsync("success", 0.54);
             Flash(false);
