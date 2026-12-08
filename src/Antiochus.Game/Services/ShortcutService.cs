@@ -20,13 +20,41 @@ public static class ShortcutService
             desktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop");
 
         Directory.CreateDirectory(desktopPath);
-        var shortcutPath = Path.Combine(desktopPath, "משחק חנוכה.lnk");
-        // WScript.Shell can fail when Save receives a non-ASCII .lnk filename.
-        // Save with an ASCII name first, then let .NET perform the Unicode rename.
-        var temporaryShortcutPath = Path.Combine(desktopPath, "Antiochus20-Game-Shortcut.tmp.lnk");
+        var iconPath = CreateHanukkahIcon();
+
+        // Normal play: full two-minute intro, then team registration.
+        var normalPath = Path.Combine(desktopPath, "משחק חנוכה.lnk");
+        CreateShortcutFile(
+            executablePath,
+            iconPath,
+            Path.Combine(desktopPath, "Antiochus20-Game-Shortcut.tmp.lnk"),
+            normalPath,
+            "--launch-game",
+            "משחק חנוכה — מבצע האור האחרון");
+
+        // Test mode: opens the team camera screen directly, skipping the intro.
+        var testPath = Path.Combine(desktopPath, "בדיקת משחק חנוכה.lnk");
+        CreateShortcutFile(
+            executablePath,
+            iconPath,
+            Path.Combine(desktopPath, "Antiochus20-Game-Test-Shortcut.tmp.lnk"),
+            testPath,
+            "--launch-game --test-mode --open-team",
+            "בדיקת משחק חנוכה — פתיחה ישירה לאימות הצוות");
+
+        return normalPath;
+    }
+
+    private static void CreateShortcutFile(
+        string executablePath,
+        string iconPath,
+        string temporaryShortcutPath,
+        string shortcutPath,
+        string arguments,
+        string description)
+    {
         if (File.Exists(temporaryShortcutPath))
             File.Delete(temporaryShortcutPath);
-        var iconPath = CreateHanukkahIcon();
 
         var shellType = Type.GetTypeFromProgID("WScript.Shell")
             ?? throw new InvalidOperationException("שירות קיצורי הדרך של Windows אינו זמין.");
@@ -42,18 +70,18 @@ public static class ShortcutService
             dynamic shortcut = shortcutObject;
 
             shortcut.TargetPath = executablePath;
-            shortcut.Arguments = "--launch-game";
+            shortcut.Arguments = arguments;
             shortcut.WorkingDirectory = Path.GetDirectoryName(executablePath) ?? AppContext.BaseDirectory;
-            shortcut.Description = "משחק חנוכה — מבצע האור האחרון";
+            shortcut.Description = description;
             shortcut.IconLocation = $"{iconPath},0";
             shortcut.WindowStyle = 1;
             shortcut.Save();
+
             if (!File.Exists(temporaryShortcutPath))
                 throw new IOException("Windows did not create the temporary shortcut file.");
 
-            // File.Move uses the Unicode Windows file APIs and preserves the Hebrew filename.
+            // Save as ASCII first, then rename through Unicode-aware .NET file APIs.
             File.Move(temporaryShortcutPath, shortcutPath, overwrite: true);
-            return shortcutPath;
         }
         finally
         {

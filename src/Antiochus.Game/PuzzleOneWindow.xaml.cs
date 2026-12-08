@@ -30,6 +30,7 @@ public partial class PuzzleOneWindow : Window
     private int _hintsUsed;
     private bool _solved;
     private bool _missionStarted;
+    private int _developerHintIndex;
 
     public PuzzleOneWindow()
     {
@@ -66,7 +67,9 @@ public partial class PuzzleOneWindow : Window
             return;
         }
         UpdateClockText();
-        AnswerStatus.Text = "קראו את תדריך המשימה ולחצו על הפעלת המבצע כדי להתחיל את השעון.";
+        AnswerStatus.Text = App.IsTestMode
+            ? "מצב בדיקות פעיל — F1 לעזרה, F6 דילוג אימות, F7 רמז חינם, F8 פתרון, F9 +5 דקות, F10 איפוס שעון, F11 השהיה."
+            : "קראו את תדריך המשימה ולחצו על הפעלת המבצע כדי להתחיל את השעון.";
         VerifyPlayerButton.IsEnabled = false;
         PlayerBox.IsEnabled = false;
         PlayerPinBox.IsEnabled = false;
@@ -125,16 +128,11 @@ public partial class PuzzleOneWindow : Window
             AnswerStatus.Text = "לפני הגשת תשובה יש לאמת את כל חברי הצוות.";
             return;
         }
+
         var answer = Normalize(AnswerBox.Text);
         if (answer is "שמש" or "השמש")
         {
-            _solved = true;
-            _clock.Stop();
-            _candles[0] = new CandleViewModel { Label = "01", IsLit = true };
-            CandleStatus.Text = "1 / 8 נרות שוחררו  ·  השמש דולק";
-            AnswerStatus.Text = "הפענוח הצליח. חותם המפתח הראשון נשמר.";
-            _ = _sound.PlayAsync("success", 0.78);
-            SolvedOverlay.Visibility = Visibility.Visible;
+            CompletePuzzle();
         }
         else
         {
@@ -146,28 +144,163 @@ public partial class PuzzleOneWindow : Window
         }
     }
 
+    private void CompletePuzzle()
+    {
+        if (_solved)
+            return;
+
+        _solved = true;
+        _clock.Stop();
+        _candles[0] = new CandleViewModel { Label = "01", IsLit = true };
+        CandleStatus.Text = "1 / 8 נרות שוחררו  ·  השמש דולק";
+        AnswerStatus.Text = "הפענוח הצליח. חותם השמש SUN-SEAL-01 נשמר.";
+        _ = _sound.PlayAsync("success", 0.78);
+        SolvedOverlay.Visibility = Visibility.Visible;
+    }
+
+    private void EnsureTestMissionStarted(bool verifyEveryone)
+    {
+        if (!App.IsTestMode)
+            return;
+
+        if (!_missionStarted)
+            StartMissionButton_Click(this, new RoutedEventArgs());
+
+        if (!verifyEveryone)
+            return;
+
+        foreach (var player in _players)
+        {
+            if (_verified.Add(player.Nickname))
+                _verifiedLabels.Add("✓  " + player.Nickname + " — אומת (מצב בדיקות)");
+        }
+
+        var allVerified = _players.Count > 0 && _verified.Count == _players.Count;
+        AnswerBox.IsEnabled = allVerified;
+        SubmitButton.IsEnabled = allVerified;
+        VerifyPlayerButton.IsEnabled = false;
+        PlayerBox.IsEnabled = false;
+        PlayerPinBox.IsEnabled = false;
+        TeamStatus.Text = $"{_verified.Count} מתוך {_players.Count} אומתו — מצב בדיקות";
+        AnswerStatus.Text = "מצב בדיקות: אימות כל חברי הצוות דולג. אפשר לבדוק את החידה.";
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!App.IsTestMode)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.F1:
+                MessageBox.Show(this,
+                    "קיצורי בדיקה של MIRROR-01:\nF6 — דילוג על אימות כל חברי הצוות\nF7 — הצגת הרמז הבא ללא קנס זמן\nF8 — סימון החידה כפתורה והדלקת הנר הראשון\nF9 — הוספת 5 דקות\nF10 — איפוס השעון ל־60:00\nF11 — השהיה / המשך שעון",
+                    "ANTIOCHUS 2.0 — מצב בדיקות",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                break;
+
+            case Key.F6:
+                EnsureTestMissionStarted(verifyEveryone: true);
+                break;
+
+            case Key.F7:
+                EnsureTestMissionStarted(verifyEveryone: false);
+                RevealHint(developerOverride: true);
+                break;
+
+            case Key.F8:
+                EnsureTestMissionStarted(verifyEveryone: true);
+                CompletePuzzle();
+                break;
+
+            case Key.F9:
+                _remaining += TimeSpan.FromMinutes(5);
+                TimeoutOverlay.Visibility = Visibility.Collapsed;
+                if (_missionStarted && !_solved) _clock.Start();
+                UpdateClockText();
+                AnswerStatus.Text = "מצב בדיקות: נוספו 5 דקות לשעון.";
+                break;
+
+            case Key.F10:
+                _remaining = TimeSpan.FromMinutes(60);
+                TimeoutOverlay.Visibility = Visibility.Collapsed;
+                if (_missionStarted && !_solved) _clock.Start();
+                UpdateClockText();
+                AnswerStatus.Text = "מצב בדיקות: השעון אופס ל־60:00.";
+                break;
+
+            case Key.F11:
+                if (_missionStarted && !_solved)
+                {
+                    if (_clock.IsEnabled)
+                    {
+                        _clock.Stop();
+                        AnswerStatus.Text = "מצב בדיקות: השעון מושהה. F11 להמשך.";
+                    }
+                    else
+                    {
+                        _clock.Start();
+                        AnswerStatus.Text = "מצב בדיקות: השעון ממשיך.";
+                    }
+                }
+                break;
+
+            default:
+                return;
+        }
+
+        e.Handled = true;
+    }
+
     private void AnswerBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && SubmitButton.IsEnabled) SubmitButton_Click(sender, e);
     }
 
-    private void HintButton_Click(object sender, RoutedEventArgs e)
+    private void HintButton_Click(object sender, RoutedEventArgs e) =>
+        RevealHint(developerOverride: false);
+
+    private void RevealHint(bool developerOverride)
     {
-        if (!_missionStarted || _solved || _remaining <= TimeSpan.Zero || _hintsRemaining <= 0) return;
-        _hintsRemaining--;
-        _hintsUsed++;
-        _remaining = _remaining > TimeSpan.FromMinutes(2) ? _remaining - TimeSpan.FromMinutes(2) : TimeSpan.Zero;
-        var hint = _hintsUsed switch
+        if (!_missionStarted || _solved || _remaining <= TimeSpan.Zero)
+            return;
+
+        if (!developerOverride && _hintsRemaining <= 0)
+            return;
+
+        int hintIndex;
+        if (developerOverride)
+        {
+            _developerHintIndex = Math.Min(_developerHintIndex + 1, 3);
+            hintIndex = _developerHintIndex;
+        }
+        else
+        {
+            _hintsRemaining--;
+            _hintsUsed++;
+            hintIndex = Math.Min(_hintsUsed, 3);
+            _remaining = _remaining > TimeSpan.FromMinutes(2)
+                ? _remaining - TimeSpan.FromMinutes(2)
+                : TimeSpan.Zero;
+        }
+
+        var hint = hintIndex switch
         {
             1 => "רמז 1: בצופן אתב״ש, כל אות מוחלפת באות שמולה באלף־בית.",
             2 => "רמז 2: א׳ מול ת׳, ב׳ מול ש׳, ג׳ מול ר׳.",
             _ => "רמז 3: החליפו את ב׳ בש׳ ואת י׳ במ׳ — ואז קראו את התוצאה."
         };
-        HintStatus.Text = hint + $"  ·  נותרו {_hintsRemaining}";
+
+        HintStatus.Text = developerOverride
+            ? hint + "  ·  DEV / ללא קנס זמן"
+            : hint + $"  ·  נותרו {_hintsRemaining}";
         HintButton.Content = _hintsRemaining > 0 ? "רמז נוסף  ·  ‎−2 דקות" : "לא נותרו רמזים";
         HintButton.IsEnabled = _hintsRemaining > 0;
         _ = _sound.PlayAsync("confirm", 0.42);
-        AnswerStatus.Text = "רמז נפתח. הזמן עודכן בהתאם.";
+        AnswerStatus.Text = developerOverride
+            ? "מצב בדיקות: הרמז נפתח ללא שינוי בזמן."
+            : "רמז נפתח. הזמן עודכן בהתאם.";
         UpdateClockText();
     }
 

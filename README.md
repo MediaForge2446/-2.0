@@ -64,3 +64,42 @@ GitHub Actions מריץ Restore, Build, Publish ומעלה את תיקיית ה�
 - אם אין מצלמה, אין הרשאה או שמודל הזיהוי אינו זמין, ניתן להמשיך ללא זיהוי פנים.
 
 מודלי YuNet ו-SFace נארזים מקומית בחבילת Windows תחת `Assets/Models`. רישיונות המודלים מצורפים לצד הקבצים.
+## MIRROR-01 — Stage 1 ready-to-test flow
+
+The first puzzle is the Hebrew Atbash/reflection cipher. The on-screen fragment is **ביב** and the correct answer is **שמש**. A correct answer lights candle 1 and awards the SUN-SEAL-01 token.
+
+### Desktop shortcuts
+
+The first normal launch creates two shortcuts:
+
+- **משחק חנוכה** — normal play, including the cinematic takeover and recovery sequence.
+- **בדיקת משחק חנוכה** — test launcher. Opens the team registration / identity screen directly and skips the two-minute intro and recovery sequence.
+
+### Test-mode keyboard shortcuts
+
+The test launcher enables developer controls. They are disabled during normal play.
+
+In the main game window:
+- **F1** — show test shortcuts.
+- **F6** — jump directly to team registration / identity verification.
+- **F7** — skip the cinematic and recovery sequence and show the normal Start button.
+- **F8** — open MIRROR-01 directly (requires at least one saved team profile).
+- **F5** — replay the intro.
+
+Inside MIRROR-01:
+- **F1** — show puzzle test shortcuts.
+- **F6** — start the mission and mark all saved team profiles as verified for testing.
+- **F7** — reveal the next hint without a time penalty.
+- **F8** — mark MIRROR-01 solved and light the first candle.
+- **F9** — add five minutes.
+- **F10** — reset the mission timer to 60:00.
+- **F11** — pause / resume the mission timer.
+
+Test-only shortcuts are activated only by the separate **בדיקת משחק חנוכה** desktop shortcut (or the explicit command-line flags --launch-game --test-mode).
+
+### Test notes
+
+- The test shortcut skips the cinematic, not participant enrollment. The test launcher opens the real camera/team setup screen first.
+- F6 inside the puzzle bypasses only the per-player gate for testing; it does not create face profiles.
+- F8 is a test-only solve shortcut. Normal play still requires entering the correct answer.
+
