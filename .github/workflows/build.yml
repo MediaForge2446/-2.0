@@ -222,6 +222,14 @@ jobs:
 
           # Normal first launch also creates the two desktop shortcuts.
           Test-GameLaunch @() 'First launch'
+          $desktop = [Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)
+          foreach ($shortcut in @('משחק חנוכה.lnk', 'בדיקת משחק חנוכה.lnk')) {
+            $shortcutPath = Join-Path $desktop $shortcut
+            if (-not (Test-Path -LiteralPath $shortcutPath)) {
+              throw "First launch did not create the expected desktop shortcut: $shortcut"
+            }
+          }
+          Write-Host 'Both Hebrew desktop shortcuts were created.'
           # This is the command line used by the normal desktop shortcut.
           Test-GameLaunch @('--launch-game') 'Shortcut launch'
       - uses: actions/upload-artifact@v4
