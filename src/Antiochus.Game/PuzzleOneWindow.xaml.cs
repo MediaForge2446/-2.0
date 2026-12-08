@@ -83,7 +83,7 @@ public partial class PuzzleOneWindow : Window
         if (_missionStarted || _players.Count == 0) return;
         _missionStarted = true;
         MissionBriefingOverlay.Visibility = Visibility.Collapsed;
-        VerifyPlayerButton.IsEnabled = true;
+        VerifyPlayerButton.IsEnabled = false;
         FaceAuthButton.IsEnabled = true;
         PlayerBox.IsEnabled = true;
         PlayerPinBox.IsEnabled = false;
@@ -96,6 +96,15 @@ public partial class PuzzleOneWindow : Window
         FaceAuthButton.Focus();
     }
 
+    private void PlayerBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_missionStarted) return;
+        PlayerPinBox.Clear();
+        PlayerPinBox.IsEnabled = false;
+        VerifyPlayerButton.IsEnabled = false;
+        TeamStatus.Text = "נבחר משתתף. התחילו באימות פנים; קוד הגיבוי ייפתח רק אם הסריקה תיכשל.";
+    }
+
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_missionStarted || _remaining <= TimeSpan.Zero || PlayerBox.SelectedItem is not FaceProfile selected) return;
@@ -103,17 +112,26 @@ public partial class PuzzleOneWindow : Window
         var result = authWindow.ShowDialog();
         if (result == true && string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
         {
+            PlayerPinBox.Clear();
+            PlayerPinBox.IsEnabled = false;
+            VerifyPlayerButton.IsEnabled = false;
             MarkPlayerVerified(selected, "זיהוי פנים");
             return;
         }
+        PlayerPinBox.Clear();
+        PlayerPinBox.IsEnabled = true;
+        VerifyPlayerButton.IsEnabled = true;
         TeamStatus.Text = result == true
-            ? $"הפנים זוהו כ־{authWindow.AuthenticatedNickname}, אך נבחר {selected.Nickname}. בחרו את האדם הנכון ונסו שוב."
-            : "זיהוי הפנים לא הושלם. אפשר לנסות שוב או להשתמש בקוד הגיבוי.";
+            ? $"הפנים זוהו כ־{authWindow.AuthenticatedNickname}, אך נבחר {selected.Nickname}. קוד הגיבוי נפתח עבור המשתתף שנבחר."
+            : "זיהוי הפנים נכשל או אינו חד־משמעי. קוד הגיבוי נפתח כעת.";
         _ = _sound.PlayAsync("glitch", 0.35);
     }
 
     private void MarkPlayerVerified(FaceProfile player, string method)
     {
+        PlayerPinBox.Clear();
+        PlayerPinBox.IsEnabled = false;
+        VerifyPlayerButton.IsEnabled = false;
         if (_verified.Add(player.Nickname)) _verifiedLabels.Add("✓  " + player.Nickname + " — אומת באמצעות " + method);
         TeamStatus.Text = $"{_verified.Count} מתוך {_players.Count} אומתו";
         var allVerified = _players.Count > 0 && _verified.Count == _players.Count;
@@ -151,9 +169,7 @@ public partial class PuzzleOneWindow : Window
         if (PlayerBox.SelectedItem is not FaceProfile player) return;
         if (!PlayerPinBox.IsEnabled)
         {
-            PlayerPinBox.IsEnabled = true;
-            TeamStatus.Text = "זיהוי הפנים לא הצליח. הזינו כעת את קוד הגיבוי של המשתתף שנבחר.";
-            PlayerPinBox.Focus();
+            TeamStatus.Text = "קוד הגיבוי נעול. קודם נסו אימות פנים.";
             return;
         }
         if (!FaceProfilePin.Verify(PlayerPinBox.Password, player))

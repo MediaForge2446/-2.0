@@ -135,6 +135,15 @@ jobs:
           License: https://mixkit.co/license/#sfxFree
           '@
           Set-Content -LiteralPath (Join-Path $assetFolder 'LICENSE-SFX.txt') -Value $licenseNote -Encoding UTF8
+      - name: Package printable ARCHIVE-02 materials
+        shell: pwsh
+        run: |
+          $printFolder = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Printables'
+          New-Item -ItemType Directory -Path $printFolder -Force | Out-Null
+          Copy-Item -LiteralPath 'Printables/PuzzleTwo-PrintPack.html' -Destination $printFolder
+          if (-not (Test-Path -LiteralPath (Join-Path $printFolder 'PuzzleTwo-PrintPack.html'))) {
+            throw 'ARCHIVE-02 printable pack was not copied into the build artifact.'
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: ANTIOCHUS-2.0-win-x64

@@ -13,5 +13,6 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="OpenCvSharp5.Windows" Version="5.0.0.20261107" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 </Project>
