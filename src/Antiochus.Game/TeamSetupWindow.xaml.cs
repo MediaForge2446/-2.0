@@ -615,7 +615,6 @@ public partial class TeamSetupWindow : System.Windows.Window
         _store.DeleteAll();
         ClearPendingMatch();
         RefreshTeamList();
-        PinBox.Clear();
         VerificationPinBox.Clear();
         RecognitionStatus.Text = "מאגר פרופילי הצוות נמחק.";
         ScanStatus.Text = "נדרש לרשום מחדש את חברי הצוות ולהגדיר לכל אחד קוד אישי.";
