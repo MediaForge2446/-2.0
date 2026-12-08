@@ -68,6 +68,7 @@ public partial class PuzzleOneWindow : Window
             return;
         }
         UpdateClockText();
+        StartCinematicEffects();
         AnswerStatus.Text = App.IsTestMode
             ? "מצב בדיקות פעיל — F1 לעזרה, F6 דילוג אימות, F7 רמז חינם, F8 פתרון, F9 +5 דקות, F10 איפוס שעון, F11 השהיה."
             : "קראו את תדריך המשימה ולחצו על הפעלת המבצע כדי להתחיל את השעון.";
@@ -127,6 +128,15 @@ public partial class PuzzleOneWindow : Window
         }
         else _ = _sound.PlayAsync("confirm", 0.62);
         TriggerScreenFlash();
+    }
+
+    private void StartCinematicEffects()
+    {
+        if (OrbitRingA.RenderTransform is RotateTransform outer)
+            outer.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromSeconds(72)) { RepeatBehavior = RepeatBehavior.Forever });
+        if (OrbitRingB.RenderTransform is RotateTransform inner)
+            inner.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(360, 0, TimeSpan.FromSeconds(54)) { RepeatBehavior = RepeatBehavior.Forever });
+        PulseHalo.BeginAnimation(OpacityProperty, new DoubleAnimation(0.06, 0.22, TimeSpan.FromSeconds(3.4)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
     }
 
     private void TriggerScreenFlash(bool isError = false)
