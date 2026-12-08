@@ -78,31 +78,36 @@ The first normal launch creates two shortcuts:
 
 ### Test-mode keyboard shortcuts
 
-The test launcher enables developer controls. They are disabled during normal play.
+All developer shortcuts are disabled in normal play. Launch `Antiochus.Game.exe --test-mode` to show the main window in test mode. The desktop shortcut `בדיקת משחק חנוכה` launches test mode directly into team enrollment.
 
-In the main game window:
-- **F1** — show test shortcuts.
-- **F6** — jump directly to team registration / identity verification.
-- **F7** — skip the cinematic and recovery sequence and show the normal Start button.
-- **F8** — open MIRROR-01 directly (requires at least one saved team profile).
-- **F5** — replay the intro.
+**Main window**
+- F1 — show the available test shortcuts.
+- F6 — jump to team enrollment and continue through the game.
+- F7 — skip the cinematic takeover/recovery and show the Start button.
+- F8 — open MIRROR-01 directly.
+- F9 — open ARCHIVE-02 directly.
+- F10 — open NEURAL MAZE directly.
+- F5 — replay the cinematic intro.
 
-Inside MIRROR-01:
-- **F1** — show puzzle test shortcuts.
-- **F6** — start the mission and mark all saved team profiles as verified for testing.
-- **F7** — reveal the next hint without a time penalty.
-- **F8** — mark MIRROR-01 solved and light the first candle.
-- **F9** — add five minutes.
-- **F10** — reset the mission timer to 60:00.
+**MIRROR-01**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification.
+- F7 — reveal the next hint without a time penalty.
+- F8 — mark the puzzle solved.
+- F9 — add five minutes.
+- F10 — reset the shared mission clock to 60:00.
 
-Test-only shortcuts are activated only by the separate **בדיקת משחק חנוכה** desktop shortcut (or the explicit command-line flags --launch-game --test-mode).
+**ARCHIVE-02**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification.
+- F7 — advance one sub-stage at a time; repeat to complete all four parts.
+- F8 — solve the puzzle immediately.
 
-### Test notes
-
-- The test shortcut skips the cinematic, not participant enrollment. The test launcher opens the real camera/team setup screen first.
-- F6 inside the puzzle bypasses only the per-player gate for testing; it does not create face profiles.
-- F8 is a test-only solve shortcut. Normal play still requires entering the correct answer.
-
+**NEURAL MAZE**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification and show the briefing.
+- F7 — collect the next relay; after all three relays, press F7 again to complete the exit.
+- F8 — solve the maze immediately.
 
 
 ## ARCHIVE-02 — חידת הגנזך (10–12 דקות)
@@ -153,9 +158,9 @@ The maze is generated deterministically for repeatable testing. It is intended f
 
 ## Operator guide and printables
 
-The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It includes the player-facing sequence, preparation instructions, every operator code and solution, time penalties and test shortcuts. The separate `Printables/PuzzleTwo-PrintPack.html` contains the physical cards, envelope insert and hide locations for ARCHIVE-02.
+The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It contains the operator-only answers, setup locations, penalties and test shortcuts. `Printables/PuzzleTwo-PrintPack.html` contains the physical clue cards and envelope insert.
 
-Both files are copied into the Windows publish artifact under `Printables`.
+**Important:** operator answers and printables are no longer placed inside the player-facing game folder. GitHub Actions publishes them as a separate `ANTIOCHUS-Operator-Materials` artifact, while `ANTIOCHUS-2.0-win-x64` contains only the game and runtime assets.
 
 
 ## UI and flow quality pass
@@ -166,3 +171,14 @@ Both files are copied into the Windows publish artifact under `Printables`.
 - Mission time uses a monotonic stopwatch-based calculation, so a blocked or busy UI thread does not silently pause the countdown.
 - Puzzle windows have a visible exit control and an Escape/close confirmation. Leaving a puzzle does not stop the clock; reopening the current puzzle restarts that puzzle from its beginning while preserving remaining mission time.
 - Puzzle layouts use scrollable content and a smaller minimum window size for laptop displays, with Hebrew language/font settings applied consistently.
+
+
+### Maze routing update
+
+NEURAL MAZE now opens 20 cross-passages in the generated maze, creating loops and alternate routes. The three relays are placed on a verified safe route to the exit. Four red firewall hazards are placed only in optional side branches and are not placed on or adjacent to that safe route. Touching one subtracts 12 seconds and removes that marker, but the player stays where they are—there is no forced rollback or replay.
+
+### Player-facing clue cleanup
+
+ARCHIVE-02 no longer displays the chronology answer hints, the exact shelf/envelope location, the operator-only prep note or the physical ledger's ordering rules. Incorrect-answer feedback no longer explains the solution method or chronology. Those details remain in the separate operator-materials artifact.
+
+
