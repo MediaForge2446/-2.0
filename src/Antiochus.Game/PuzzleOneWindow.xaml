@@ -6,7 +6,8 @@
         WindowStartupLocation="CenterOwner" WindowState="Maximized"
         WindowStyle="None" ResizeMode="NoResize"
         Background="#050914" Foreground="#F5F7FF"
-        FlowDirection="RightToLeft" Loaded="Window_Loaded" Closed="Window_Closed">
+        FlowDirection="RightToLeft" Loaded="Window_Loaded" Closed="Window_Closed"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
         <LinearGradientBrush x:Key="PanelBrush" StartPoint="0,0" EndPoint="1,1">
