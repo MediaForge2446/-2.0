@@ -14,14 +14,13 @@ public partial class PuzzleThreeWindow : Window
     private const int MazeWidth = 31;
     private const int MazeHeight = 19;
     private const int TileSize = 26;
-    private const int MissionDurationSeconds = 6 * 60;
     private const int TrapPenaltySeconds = 12;
 
     private readonly FaceProfileStore _store = new();
     private readonly SoundService _sound = new();
     private readonly List<FaceProfile> _players;
     private readonly HashSet<string> _verified = new(StringComparer.OrdinalIgnoreCase);
-    private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
 
     private bool[,] _walls = new bool[MazeWidth, MazeHeight];
     private readonly List<Cell> _relayCells = [];
@@ -36,7 +35,6 @@ public partial class PuzzleThreeWindow : Window
     private Ellipse? _playerMarker;
     private Border? _exitMarker;
 
-    private int _remainingSeconds = MissionDurationSeconds;
     private int _moves;
     private bool _missionStarted;
     private bool _solved;
@@ -54,7 +52,8 @@ public partial class PuzzleThreeWindow : Window
         if (_players.Count > 0)
             PlayerBox.SelectedIndex = 0;
 
-        _clock.Tick += Clock_Tick;
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -75,7 +74,8 @@ public partial class PuzzleThreeWindow : Window
         BackupButton.IsEnabled = false;
         ContinueAfterTeamButton.IsEnabled = false;
         BuildMaze();
-        UpdateTimerDisplay();
+        UpdateRemainingTime();
+        if (_missionClock.IsExpired) ShowTimeout();
         UpdateRelayDisplay();
         MissionStateText.Text = "AUTHENTICATION REQUIRED";
         MazeStatusText.Text = "אמתו את כל חברי הצוות כדי להיכנס למבוך.";
@@ -193,12 +193,11 @@ public partial class PuzzleThreeWindow : Window
     {
         if (!_teamComplete || _missionStarted)
             return;
+        if (_missionClock.IsExpired) { ShowTimeout(); return; }
 
+        _missionClock.StartIfNeeded();
         BriefingOverlay.Visibility = Visibility.Collapsed;
         _missionStarted = true;
-        _remainingSeconds = MissionDurationSeconds;
-        UpdateTimerDisplay();
-        _clock.Start();
         MissionStateText.Text = "MAZE ACTIVE / 03 RELAYS REQUIRED";
         MazeStatusText.Text = "התחלתם. מצאו את שלושת ממסרי האנרגיה.";
         MazeCanvas.Focus();
@@ -208,7 +207,6 @@ public partial class PuzzleThreeWindow : Window
 
     private void BuildMaze()
     {
-        _clock.Stop();
         _walls = new bool[MazeWidth, MazeHeight];
         _relayCells.Clear();
         _collectedRelays.Clear();
@@ -478,7 +476,7 @@ public partial class PuzzleThreeWindow : Window
 
     private void MovePlayer(int dx, int dy)
     {
-        if (!_missionStarted || _solved || TimeoutOverlay.Visibility == Visibility.Visible)
+        if (!_missionStarted || _solved || TimeoutOverlay.Visibility == Visibility.Visible || _missionClock.IsExpired)
             return;
 
         var now = DateTime.UtcNow;
@@ -505,15 +503,12 @@ public partial class PuzzleThreeWindow : Window
             if (_hazardMarkers.TryGetValue(next, out var hazardMarker))
                 MazeCanvas.Children.Remove(hazardMarker);
 
-            _remainingSeconds = Math.Max(0, _remainingSeconds - TrapPenaltySeconds);
-            UpdateTimerDisplay();
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(TrapPenaltySeconds));
             _playerCell = _checkpoint;
             PlacePlayerMarker();
             MazeStatusText.Text = "מלכודת חומת אש הופעלה! 12 שניות נגרעו וחזרתם לנקודת הביקורת.";
             _ = _sound.PlayAsync("glitch", 0.62);
             Flash(true);
-            if (_remainingSeconds <= 0)
-                ShowTimeout();
             return;
         }
 
@@ -543,27 +538,21 @@ public partial class PuzzleThreeWindow : Window
         }
     }
 
-    private void Clock_Tick(object? sender, EventArgs e)
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateRemainingTime();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e) => ShowTimeout();
+
+    private void UpdateRemainingTime()
     {
-        if (!_missionStarted || _solved)
-            return;
-
-        _remainingSeconds = Math.Max(0, _remainingSeconds - 1);
-        UpdateTimerDisplay();
-
-        if (_remainingSeconds == 0)
-            ShowTimeout();
-    }
-
-    private void UpdateTimerDisplay()
-    {
-        var time = TimeSpan.FromSeconds(_remainingSeconds);
-        CountdownText.Text = $"{time.Minutes:00}:{time.Seconds:00}";
-        CountdownText.Foreground = _remainingSeconds <= 60 ? Brushes.Salmon : new SolidColorBrush(Color.FromRgb(244, 210, 142));
-        TimeProgress.Value = _remainingSeconds;
-        TimeHintText.Text = _remainingSeconds <= 60
-            ? "דקה אחרונה! מצאו את השער אחרי הפעלת שלושת הממסרים."
-            : "כל פגיעה באזור אדום גורעת 12 שניות.";
+        var totalSeconds = Math.Max(0, (int)Math.Ceiling(_missionClock.Remaining.TotalSeconds));
+        CountdownText.Text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+        CountdownText.Foreground = totalSeconds <= 300
+            ? Brushes.Salmon
+            : new SolidColorBrush(Color.FromRgb(244, 210, 142));
+        TimeProgress.Value = totalSeconds;
+        TimeHintText.Text = totalSeconds <= 300
+            ? "חמש הדקות האחרונות של המבצע! אספו את כל הממסרים והגיעו לשער."
+            : "מלכודת אדומה גורעת 12 שניות מהשעון הכללי של המבצע.";
     }
 
     private void UpdateRelayDisplayAfterReset()
@@ -573,26 +562,10 @@ public partial class PuzzleThreeWindow : Window
 
     private void ShowTimeout()
     {
-        _clock.Stop();
         TimeoutOverlay.Visibility = Visibility.Visible;
         MissionStateText.Text = "TIME EXPIRED / FIREWALL LOCKDOWN";
         MazeStatusText.Text = "הזמן אזל. נסו שוב או קראו למפעיל.";
         _ = _sound.PlayAsync("impact", 0.6);
-    }
-
-    private void RetryButton_Click(object sender, RoutedEventArgs e)
-    {
-        TimeoutOverlay.Visibility = Visibility.Collapsed;
-        SolvedOverlay.Visibility = Visibility.Collapsed;
-        _solved = false;
-        _missionStarted = true;
-        _remainingSeconds = MissionDurationSeconds;
-        BuildMaze();
-        UpdateTimerDisplay();
-        _clock.Start();
-        MissionStateText.Text = "MAZE ACTIVE / RETRY";
-        MazeStatusText.Text = "ניסיון חדש התחיל. שלושת הממסרים עדיין מחכים.";
-        MazeCanvas.Focus();
     }
 
     private void ReturnButton_Click(object sender, RoutedEventArgs e)
@@ -607,7 +580,6 @@ public partial class PuzzleThreeWindow : Window
             return;
 
         _solved = true;
-        _clock.Stop();
         MissionStateText.Text = "CORE RESTORED / MAZE-SEAL-03 ACQUIRED";
         MazeStatusText.Text = "כל הממסרים חוברו ושער היציאה נפתח.";
         _ = _sound.PlayAsync("reveal", 0.7);
@@ -684,8 +656,7 @@ public partial class PuzzleThreeWindow : Window
                     }
                     BriefingOverlay.Visibility = Visibility.Collapsed;
                     _missionStarted = true;
-                    _remainingSeconds = MissionDurationSeconds;
-                    _clock.Start();
+                    _missionClock.StartIfNeeded();
                 }
 
                 var nextRelay = _relayCells.FirstOrDefault(cell => !_collectedRelays.Contains(cell));
@@ -740,7 +711,8 @@ public partial class PuzzleThreeWindow : Window
 
     private void Window_Closed(object? sender, EventArgs e)
     {
-        _clock.Stop();
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
         _sound.StopAll();
         _sound.Dispose();
     }
