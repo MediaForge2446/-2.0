@@ -11,9 +11,11 @@ public partial class TeamSetupWindow : System.Windows.Window
 {
     private const int EnrollmentSampleCount = 12;
     private const int RecognitionHitCount = 7;
-    private const double MatchThreshold = 0.43;
-    private const double AmbiguityMargin = 0.065;
-    private const double DuplicateWarningThreshold = 0.49;
+    private const double MatchThreshold = 0.48;
+    private const double MinimumScoreMargin = 0.10;
+    private const double AmbiguousProfileThreshold = 0.52;
+    private const double SupportThreshold = 0.43;
+    private const int MinimumSupportingSamples = 7;
 
     private readonly FaceProfileStore _store = new();
     private readonly List<FaceProfile> _profiles = [];
@@ -31,7 +33,6 @@ public partial class TeamSetupWindow : System.Windows.Window
     private DateTime _lastRecognitionSampleUtc = DateTime.MinValue;
     private string? _candidateNickname;
     private string? _pendingIdentityNickname;
-    private string? _rejectedNickname;
     private int _matchHits;
 
     public TeamSetupWindow()
@@ -47,6 +48,14 @@ public partial class TeamSetupWindow : System.Windows.Window
     {
         FinishButton.IsEnabled = false;
         NotMeButton.IsEnabled = false;
+        VerifySelectedButton.IsEnabled = true;
+
+        var profilesMissingPin = _profiles.Count(profile => profile.HasFaceTemplates && !profile.HasPin);
+        if (profilesMissingPin > 0)
+        {
+            RecognitionStatus.Text =
+                $"{profilesMissingPin} פרופילים קיימים דורשים הגדרת קוד אישי בן 6 ספרות. יש לעדכן כל משתתף פעם אחת.";
+        }
 
         try
         {
@@ -79,7 +88,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             CameraState.Text = "CAMERA ONLINE";
             CameraOverlay.Text = "הביטו אל המצלמה";
             MatchOverlay.Text = "WAITING FOR ONE FACE";
-            ScanStatus.Text = "המצלמה פעילה. זיהוי אפשרי יוצג לאישור לפני הכניסה למשחק.";
+            ScanStatus.Text = "המצלמה פעילה. התאמה לא חד־משמעית תעבור לאימות אישי בקוד.";
             _cameraTimer.Start();
         }
         catch (Exception ex)
@@ -182,21 +191,18 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void RecognizeKnownMember(float[] current)
     {
-        var eligibleProfiles = _profiles
-            .Where(profile => profile.HasReliableSamples &&
-                !string.Equals(profile.Nickname, _rejectedNickname, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        var eligibleProfiles = _profiles.Where(profile => profile.IsReady).ToList();
 
         if (eligibleProfiles.Count == 0)
         {
             ClearPendingMatch();
             CameraOverlay.Text = _profiles.Count == 0
                 ? "פנים זוהו — נדרש רישום"
-                : "נדרש לעדכן את פרופיל הצוות";
-            MatchOverlay.Text = "ENROLLMENT OR PROFILE UPDATE REQUIRED";
+                : "נדרש להשלים רישום או קוד אישי";
+            MatchOverlay.Text = "ENROLLMENT / PIN REQUIRED";
             RecognitionStatus.Text = _profiles.Count == 0
-                ? "עדיין אין חברי צוות רשומים. הזינו כינוי והשלימו רישום."
-                : "הפרופיל הקיים נוצר בגרסה קודמת. יש לרשום אותו מחדש כדי למנוע זיהוי שגוי.";
+                ? "עדיין אין חברי צוות רשומים. הזינו כינוי וקוד אישי והשלימו רישום."
+                : "פרופילים קיימים דורשים עדכון. כל משתתף צריך להגדיר קוד אישי בן 6 ספרות.";
             return;
         }
 
@@ -204,31 +210,41 @@ public partial class TeamSetupWindow : System.Windows.Window
             .Select(profile => new
             {
                 Profile = profile,
-                Score = ScoreProfile(profile, current)
+                Score = ScoreProfile(profile, current),
+                Support = CountSupportingSamples(profile, current)
             })
             .OrderByDescending(item => item.Score)
             .ToList();
 
         var best = ranked[0];
-        var margin = ranked.Count > 1
-            ? best.Score - ranked[1].Score
-            : double.PositiveInfinity;
+        var runnerUp = ranked.Count > 1 ? ranked[1] : null;
+        var margin = runnerUp is null ? double.PositiveInfinity : best.Score - runnerUp.Score;
+        var pairIsConfusable = runnerUp is not null &&
+            ProfilesAreTooSimilar(best.Profile, runnerUp.Profile);
 
-        if (best.Score < MatchThreshold)
+        var scoreSummary = runnerUp is null
+            ? $"SFace {best.Score:F3}"
+            : $"SFace {best.Score:F3} / {runnerUp.Score:F3} / Δ {margin:F3}";
+
+        MatchOverlay.Text = scoreSummary.ToUpperInvariant();
+
+        if (best.Score < MatchThreshold || best.Support < MinimumSupportingSamples)
         {
             ClearPendingMatch();
-            CameraOverlay.Text = "המשתתף עדיין לא מזוהה";
-            MatchOverlay.Text = "NO CONFIDENT MATCH";
-            RecognitionStatus.Text = "לא נמצאה התאמה מספיק חזקה. אפשר לרשום משתתף חדש.";
+            CameraOverlay.Text = "לא נמצאה התאמה בטוחה";
+            RecognitionStatus.Text =
+                $"ההתאמה חלשה או לא עקבית ({scoreSummary}; {best.Support}/12 דגימות תומכות). אפשר לבחור פרופיל ולאמת בקוד האישי.";
             return;
         }
 
-        if (ranked.Count > 1 && margin < AmbiguityMargin)
+        if (runnerUp is not null && (margin < MinimumScoreMargin || pairIsConfusable))
         {
             ClearPendingMatch();
-            CameraOverlay.Text = "נמצאו שתי התאמות דומות";
-            MatchOverlay.Text = "AMBIGUOUS IDENTITY";
-            RecognitionStatus.Text = "ההתאמה אינה חד־משמעית. לא נבחר שחקן אוטומטית — נסו שוב בתאורה טובה יותר.";
+            CameraOverlay.Text = "נדרשת הבחנה באמצעות קוד";
+            RecognitionStatus.Text = pairIsConfusable
+                ? $"הפרופילים של {best.Profile.Nickname} ושל {runnerUp.Profile.Nickname} דומים מדי לזיהוי פנים בטוח ({scoreSummary}). בחרו את המשתתף ברשימה והזינו את הקוד האישי שלו."
+                : $"שתי ההתאמות קרובות מדי ({scoreSummary}). לא אבחר שחקן אוטומטית. בחרו את השם ברשימה והזינו את הקוד האישי.";
+            ScanStatus.Text = "זיהוי הפנים לא משמש להכרעה בין המשתתפים במקרה של ספק.";
             return;
         }
 
@@ -252,8 +268,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         CameraOverlay.Text = _matchHits >= RecognitionHitCount
             ? "נמצאה התאמה אפשרית: " + best.Profile.Nickname
             : "בודק התאמה...";
-        MatchOverlay.Text = string.Format(
-            "POSSIBLE MATCH  /  {0}/{1}", _matchHits, RecognitionHitCount);
+        MatchOverlay.Text = $"{_matchHits}/{RecognitionHitCount}  /  {scoreSummary.ToUpperInvariant()}";
 
         if (_matchHits >= RecognitionHitCount)
         {
@@ -261,25 +276,47 @@ public partial class TeamSetupWindow : System.Windows.Window
             FinishButton.Content = "זה אני — המשך כ־" + best.Profile.Nickname;
             FinishButton.IsEnabled = true;
             NotMeButton.IsEnabled = true;
-            RecognitionStatus.Text = "נמצאה התאמה אפשרית ל־" + best.Profile.Nickname +
-                ". אשרו רק אם זה אכן האדם שנמצא מול המצלמה.";
-            ScanStatus.Text = "המערכת לא מאשרת זהות לבד. יש ללחוץ על האישור רק לאחר בדיקה.";
+            RecognitionStatus.Text =
+                $"התאמה אפשרית ל־{best.Profile.Nickname} ({scoreSummary}). אשרו רק אם זה אכן האדם שמול המצלמה.";
+            ScanStatus.Text = "המערכת מציעה זהות בלבד. במקרה של ספק, בחרו שם ואמתו באמצעות קוד אישי.";
         }
     }
 
     private static double ScoreProfile(FaceProfile profile, float[] current)
     {
-        if (!profile.HasReliableSamples)
+        if (!profile.HasFaceTemplates)
             return 0;
 
         var scores = profile.Samples!
-            .Append(profile.Embedding)
             .Select(sample => CosineSimilarity(sample, current))
-            .OrderByDescending(score => score)
-            .Take(3)
+            .OrderBy(score => score)
             .ToArray();
 
-        return scores.Length == 0 ? 0 : scores.Average();
+        // Median across all enrollment samples: unlike the previous top-3 score,
+        // a few accidental high similarities cannot dominate the identity score.
+        return (scores[5] + scores[6]) / 2.0;
+    }
+
+    private static int CountSupportingSamples(FaceProfile profile, float[] current) =>
+        profile.Samples!.Count(sample =>
+            CosineSimilarity(sample, current) >= SupportThreshold);
+
+    private static bool ProfilesAreTooSimilar(FaceProfile first, FaceProfile second)
+    {
+        if (!first.HasFaceTemplates || !second.HasFaceTemplates)
+            return false;
+
+        var firstToSecond = first.Samples!
+            .Select(firstSample => second.Samples!
+                .Max(secondSample => CosineSimilarity(firstSample, secondSample)))
+            .Average();
+
+        var secondToFirst = second.Samples!
+            .Select(secondSample => first.Samples!
+                .Max(firstSample => CosineSimilarity(secondSample, firstSample)))
+            .Average();
+
+        return (firstToSecond + secondToFirst) / 2.0 >= AmbiguousProfileThreshold;
     }
 
     private void CaptureEnrollmentSample(float[] vector)
@@ -291,16 +328,15 @@ public partial class TeamSetupWindow : System.Windows.Window
         _samples.Add(vector.ToArray());
         ScanProgress.Value = _samples.Count;
         CameraOverlay.Text = "רושם תבניות פנים...";
-        MatchOverlay.Text = string.Format(
-            "ENROLLMENT CAPTURE  /  {0} OF {1}", _samples.Count, EnrollmentSampleCount);
-        ScanStatus.Text = string.Format(
-            "נקלטו {0} מתוך {1} דגימות. הביטו קדימה ואז הזיזו מעט את הראש ימינה ושמאלה.",
-            _samples.Count, EnrollmentSampleCount);
+        MatchOverlay.Text = $"ENROLLMENT CAPTURE  /  {_samples.Count} OF {EnrollmentSampleCount}";
+        ScanStatus.Text = $"נקלטו {_samples.Count} מתוך {EnrollmentSampleCount} דגימות. הביטו קדימה ואז הזיזו מעט את הראש ימינה ושמאלה.";
 
         if (_samples.Count < EnrollmentSampleCount)
             return;
 
         var nickname = NicknameBox.Text.Trim();
+        var pin = PinBox.Password;
+
         if (string.IsNullOrWhiteSpace(nickname))
         {
             StopEnrollment();
@@ -308,49 +344,63 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
+        if (!FaceProfilePin.IsValid(pin))
+        {
+            StopEnrollment();
+            ScanStatus.Text = "יש להגדיר קוד אישי בן 6 ספרות לפני השלמת הרישום.";
+            PinBox.Focus();
+            return;
+        }
+
         var sameName = _profiles.FirstOrDefault(profile =>
             string.Equals(profile.Nickname, nickname, StringComparison.OrdinalIgnoreCase));
-        if (sameName is not null && sameName.HasReliableSamples)
+
+        if (sameName is not null && sameName.IsReady)
         {
             StopEnrollment();
             ScanStatus.Text = "הכינוי הזה כבר רשום. בחרו כינוי אחר.";
             return;
         }
 
-        // Warn about likely duplicate enrollments, but let the user distinguish close relatives.
-        var possibleDuplicate = _profiles
-            .Where(profile => profile.HasReliableSamples &&
-                !string.Equals(profile.Nickname, nickname, StringComparison.OrdinalIgnoreCase))
-            .Select(profile => new
-            {
-                Profile = profile,
-                Score = ScoreEnrollmentAgainstProfile(profile, _samples)
-            })
-            .OrderByDescending(item => item.Score)
-            .FirstOrDefault();
-
-        if (possibleDuplicate is not null && possibleDuplicate.Score >= DuplicateWarningThreshold)
-        {
-            var answer = MessageBox.Show(
-                "הסריקה דומה לפרופיל של " + possibleDuplicate.Profile.Nickname +
-                ". אם זה אותו אדם, כדאי להשתמש בפרופיל הקיים. אם מדובר באדם אחר (למשל בן משפחה), אפשר להמשיך וליצור פרופיל נפרד. להמשיך?",
-                "בדיקת כפילות",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (answer != MessageBoxResult.Yes)
-            {
-                StopEnrollment();
-                ScanStatus.Text = "הרישום בוטל. אפשר לאשר את הזהות הקיימת או לנסות שוב.";
-                return;
-            }
-        }
-
-        var profile = new FaceProfile(
+        var candidate = new FaceProfile(
             nickname,
             AverageAndNormalize(_samples),
             DateTime.UtcNow,
             _samples.Select(sample => sample.ToArray()).ToArray());
+
+        var possibleDuplicate = _profiles
+            .Where(profile => profile.HasFaceTemplates &&
+                !string.Equals(profile.Nickname, nickname, StringComparison.OrdinalIgnoreCase))
+            .Select(profile => new
+            {
+                Profile = profile,
+                Score = EnrollmentOverlap(profile, candidate)
+            })
+            .OrderByDescending(item => item.Score)
+            .FirstOrDefault();
+
+        if (possibleDuplicate is not null && possibleDuplicate.Score >= AmbiguousProfileThreshold)
+        {
+            var answer = MessageBox.Show(
+                $"תבניות הפנים דומות מאוד לפרופיל של {possibleDuplicate.Profile.Nickname} (ציון הפרדה {possibleDuplicate.Score:F3}). אפשר להמשיך, אבל המערכת תדרוש קוד אישי כדי להבדיל ביניכם ולא תכריע לפי הפנים בלבד. להמשיך?",
+                "נמצאו פרופילים דומים",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                StopEnrollment();
+                ScanStatus.Text = "הרישום בוטל. אפשר לשנות תאורה ולנסות שוב.";
+                return;
+            }
+        }
+
+        var credentials = FaceProfilePin.Create(pin);
+        var profile = candidate with
+        {
+            PinSalt = credentials.Salt,
+            PinHash = credentials.Hash
+        };
 
         _profiles.RemoveAll(item =>
             string.Equals(item.Nickname, nickname, StringComparison.OrdinalIgnoreCase));
@@ -365,30 +415,26 @@ public partial class TeamSetupWindow : System.Windows.Window
         FinishButton.Content = "זה אני — המשך כ־" + nickname;
         FinishButton.IsEnabled = true;
         NotMeButton.IsEnabled = true;
-        RecognitionStatus.Text = "נוצר פרופיל חדש עבור " + nickname +
-            ". אשרו שהכינוי שייך לאדם שמול המצלמה.";
-        ScanStatus.Text = "הרישום הושלם. תבנית הפנים נשמרה במאגר המקומי המוצפן.";
+        RecognitionStatus.Text = $"נוצר פרופיל עבור {nickname}. הקוד האישי נשמר כגיבוב מוצפן יחד עם המאגר המקומי.";
+        ScanStatus.Text = "הרישום הושלם. כעת אפשר לאמת את הזהות באמצעות הפנים או הקוד האישי.";
         CameraOverlay.Text = "PROFILE CREATED";
-        MatchOverlay.Text = "12 TEMPLATES  /  ENCRYPTED";
+        MatchOverlay.Text = "12 TEMPLATES  /  PIN PROTECTED";
         ScanProgress.Value = EnrollmentSampleCount;
         _samples.Clear();
+        PinBox.Clear();
     }
 
-    private static double ScoreEnrollmentAgainstProfile(
-        FaceProfile profile, IReadOnlyList<float[]> samples)
+    private static double EnrollmentOverlap(FaceProfile existing, FaceProfile candidate)
     {
-        if (!profile.HasReliableSamples)
-            return 0;
+        var fromExisting = existing.Samples!
+            .Select(sample => candidate.Samples!.Max(other => CosineSimilarity(sample, other)))
+            .Average();
 
-        var profileTemplates = profile.Samples!.Append(profile.Embedding).ToArray();
-        var bestPerSample = samples
-            .Select(candidate => profileTemplates
-                .Max(template => CosineSimilarity(template, candidate)))
-            .OrderByDescending(score => score)
-            .Take(4)
-            .ToArray();
+        var fromCandidate = candidate.Samples!
+            .Select(sample => existing.Samples!.Max(other => CosineSimilarity(sample, other)))
+            .Average();
 
-        return bestPerSample.Length == 0 ? 0 : bestPerSample.Average();
+        return (fromExisting + fromCandidate) / 2.0;
     }
 
     private void EnrollButton_Click(object sender, RoutedEventArgs e)
@@ -407,11 +453,18 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
+        if (!FaceProfilePin.IsValid(PinBox.Password))
+        {
+            ScanStatus.Text = "הגדירו קוד אישי בן 6 ספרות. הוא ישמש להפרדה כשדמיון הפנים גבוה.";
+            PinBox.Focus();
+            return;
+        }
+
         if (_profiles.Any(profile =>
-            profile.HasReliableSamples &&
+            profile.IsReady &&
             string.Equals(profile.Nickname, nickname, StringComparison.OrdinalIgnoreCase)))
         {
-            ScanStatus.Text = "הכינוי כבר רשום בפרופיל פעיל. בחרו כינוי חדש.";
+            ScanStatus.Text = "הכינוי כבר רשום בפרופיל פעיל. בחרו כינוי אחר.";
             return;
         }
 
@@ -486,7 +539,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     {
         if (string.IsNullOrWhiteSpace(_pendingIdentityNickname))
         {
-            ScanStatus.Text = "תחילה יש לזהות או לרשום משתתף.";
+            ScanStatus.Text = "תחילה יש לזהות משתתף או לאמת קוד אישי.";
             return;
         }
 
@@ -497,25 +550,49 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void NotMeButton_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_pendingIdentityNickname))
-            return;
-
-        var rejected = _pendingIdentityNickname;
-        _rejectedNickname = rejected;
         ClearPendingMatch();
-        RecognitionStatus.Text = "ההתאמה ל־" + rejected +
-            " נדחתה. הזינו כינוי חדש ולחצו על סריקה כדי לרשום אדם אחר.";
-        ScanStatus.Text = "לא נבחר שחקן אוטומטית. אפשר כעת לרשום את המשתתף הנוכחי בנפרד.";
-        NicknameBox.Clear();
-        NicknameBox.Focus();
-        CameraOverlay.Text = "NEW PARTICIPANT";
-        MatchOverlay.Text = "MANUAL IDENTITY REQUIRED";
+        TeamList.SelectedItem = null;
+        VerificationPinBox.Clear();
+        RecognitionStatus.Text = "בחרו את השם הנכון ברשימת חברי הצוות, הזינו את הקוד האישי שלו ולחצו על אימות.";
+        ScanStatus.Text = "במקרה של דמיון בין בני משפחה, הקוד האישי מונע בחירת שחקן שגוי.";
+        CameraOverlay.Text = "MANUAL IDENTITY CHECK";
+        MatchOverlay.Text = "SELECT PROFILE  /  ENTER PIN";
+        VerificationPinBox.Focus();
+    }
+
+    private void VerifySelectedButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (TeamList.SelectedItem is not FaceProfile selected)
+        {
+            RecognitionStatus.Text = "בחרו תחילה משתתף מרשימת חברי הצוות.";
+            return;
+        }
+
+        var pin = VerificationPinBox.Password;
+        if (!FaceProfilePin.Verify(pin, selected))
+        {
+            VerificationPinBox.Clear();
+            RecognitionStatus.Text = "הקוד האישי אינו נכון. נסו שוב.";
+            VerificationPinBox.Focus();
+            return;
+        }
+
+        _pendingIdentityNickname = selected.Nickname;
+        _candidateNickname = selected.Nickname;
+        FinishButton.Content = "הקוד אומת — המשך כ־" + selected.Nickname;
+        FinishButton.IsEnabled = true;
+        NotMeButton.IsEnabled = false;
+        VerificationPinBox.Clear();
+        RecognitionStatus.Text = $"האימות הצליח. המשתתף הנוכחי זוהה כ־{selected.Nickname} באמצעות הקוד האישי.";
+        ScanStatus.Text = "הזהות אומתה. אפשר להמשיך למשחק.";
+        CameraOverlay.Text = "PIN VERIFIED";
+        MatchOverlay.Text = "MANUAL IDENTITY  /  VERIFIED";
     }
 
     private void DeleteProfiles_Click(object sender, RoutedEventArgs e)
     {
         var answer = MessageBox.Show(
-            "למחוק לצמיתות את כל פרופילי הפנים השמורים במחשב הזה?",
+            "למחוק לצמיתות את כל פרופילי הפנים והקודים האישיים השמורים במחשב הזה?",
             "מחיקת פרופילי צוות",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -525,11 +602,12 @@ public partial class TeamSetupWindow : System.Windows.Window
 
         _profiles.Clear();
         _store.DeleteAll();
-        _rejectedNickname = null;
         ClearPendingMatch();
         RefreshTeamList();
+        PinBox.Clear();
+        VerificationPinBox.Clear();
         RecognitionStatus.Text = "מאגר פרופילי הצוות נמחק.";
-        ScanStatus.Text = "נדרש לרשום מחדש את חברי הצוות.";
+        ScanStatus.Text = "נדרש לרשום מחדש את חברי הצוות ולהגדיר לכל אחד קוד אישי.";
         CameraOverlay.Text = "NO REGISTERED MEMBERS";
         MatchOverlay.Text = "ENROLLMENT REQUIRED";
         ScanProgress.Value = 0;
