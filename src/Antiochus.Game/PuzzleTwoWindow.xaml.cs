@@ -252,7 +252,7 @@ public partial class PuzzleTwoWindow : Window
         var answer = NormalizeWord(DecodedWordBox.Text);
         if (answer is "SHELF" or "מדף" or "ספרים" or "מדףספרים")
         {
-            QrStatus.Text = "הפענוח אומת. אות נוסף נחשף במערכת הארכיון."
+            QrStatus.Text = "הפענוח אומת. אות נוסף נחשף במערכת הארכיון.";
             QrStatus.Foreground = new SolidColorBrush(Color.FromRgb(139, 230, 210));
             ShowPanel(HuntPanel);
             SetActiveStep(3);
@@ -265,7 +265,7 @@ public partial class PuzzleTwoWindow : Window
         else
         {
             _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
-            QrStatus.Text = "הפענוח לא אומת — נגרעו 30 שניות. בדקו שוב את הקשר בין המפתח להודעה."
+            QrStatus.Text = "הפענוח לא אומת — נגרעו 30 שניות. בדקו שוב את הקשר בין המפתח להודעה.";
             QrStatus.Foreground = Brushes.Salmon;
             _ = _sound.PlayAsync("glitch", 0.4);
             TriggerFlash(true);
@@ -284,7 +284,7 @@ public partial class PuzzleTwoWindow : Window
         }
 
         HuntStepNumber.Text = "04";
-        HuntLocationClue.Text = "כל ארבעת הממצאים נאספו. החומרים הדרושים לשחזור נמצאים כעת בידיכם. פתחו את מנגנון הקוד."
+        HuntLocationClue.Text = "כל ארבעת הממצאים נאספו. החומרים הדרושים לשחזור נמצאים כעת בידיכם. פתחו את מנגנון הקוד.";
         HuntProgressText.Text = "4 מתוך 4 ממצאים נאספו";
         FoundItemButton.Content = "פתחו את מנגנון הקוד";
         FoundItemButton.Click -= FoundItemButton_Click;
@@ -318,7 +318,7 @@ public partial class PuzzleTwoWindow : Window
         }
 
         _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
-        FinalCodeStatus.Text = "החותם דחה את הרצף — נגרעו 30 שניות. בדקו שוב את הקשרים בין ארבעת הממצאים."
+        FinalCodeStatus.Text = "החותם דחה את הרצף — נגרעו 30 שניות. בדקו שוב את הקשרים בין ארבעת הממצאים.";
         FinalCodeStatus.Foreground = Brushes.Salmon;
         FinalCodeBox.Clear();
         _ = _sound.PlayAsync("glitch", 0.55);
