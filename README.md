@@ -78,31 +78,36 @@ The first normal launch creates two shortcuts:
 
 ### Test-mode keyboard shortcuts
 
-The test launcher enables developer controls. They are disabled during normal play.
+All developer shortcuts are disabled in normal play. Launch `Antiochus.Game.exe --test-mode` to show the main window in test mode. The desktop shortcut `בדיקת משחק חנוכה` launches test mode directly into team enrollment.
 
-In the main game window:
-- **F1** — show test shortcuts.
-- **F6** — jump directly to team registration / identity verification.
-- **F7** — skip the cinematic and recovery sequence and show the normal Start button.
-- **F8** — open MIRROR-01 directly (requires at least one saved team profile).
-- **F5** — replay the intro.
+**Main window**
+- F1 — show the available test shortcuts.
+- F6 — jump to team enrollment and continue through the game.
+- F7 — skip the cinematic takeover/recovery and show the Start button.
+- F8 — open MIRROR-01 directly.
+- F9 — open ARCHIVE-02 directly.
+- F10 — open NEURAL MAZE directly.
+- F5 — replay the cinematic intro.
 
-Inside MIRROR-01:
-- **F1** — show puzzle test shortcuts.
-- **F6** — start the mission and mark all saved team profiles as verified for testing.
-- **F7** — reveal the next hint without a time penalty.
-- **F8** — mark MIRROR-01 solved and light the first candle.
-- **F9** — add five minutes.
-- **F10** — reset the mission timer to 60:00.
+**MIRROR-01**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification.
+- F7 — reveal the next hint without a time penalty.
+- F8 — mark the puzzle solved.
+- F9 — add five minutes.
+- F10 — reset the shared mission clock to 60:00.
 
-Test-only shortcuts are activated only by the separate **בדיקת משחק חנוכה** desktop shortcut (or the explicit command-line flags --launch-game --test-mode).
+**ARCHIVE-02**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification.
+- F7 — advance one sub-stage at a time; repeat to complete all four parts.
+- F8 — solve the puzzle immediately.
 
-### Test notes
-
-- The test shortcut skips the cinematic, not participant enrollment. The test launcher opens the real camera/team setup screen first.
-- F6 inside the puzzle bypasses only the per-player gate for testing; it does not create face profiles.
-- F8 is a test-only solve shortcut. Normal play still requires entering the correct answer.
-
+**NEURAL MAZE**
+- F1 — show puzzle test keys.
+- F6 — bypass team verification and show the briefing.
+- F7 — collect the next relay; after all three relays, press F7 again to complete the exit.
+- F8 — solve the maze immediately.
 
 
 ## ARCHIVE-02 — חידת הגנזך (10–12 דקות)
@@ -177,36 +182,3 @@ NEURAL MAZE now opens 20 cross-passages in the generated maze, creating loops an
 ARCHIVE-02 no longer displays the chronology answer hints, the exact shelf/envelope location, the operator-only prep note or the physical ledger's ordering rules. Incorrect-answer feedback no longer explains the solution method or chronology. Those details remain in the separate operator-materials artifact.
 
 
-## Test-mode keyboard shortcuts
-
-Launch `Antiochus.Game.exe --test-mode` to enable developer shortcuts. The desktop shortcut `בדיקת משחק חנוכה` also enables test mode but opens the team-enrollment flow directly.
-
-**Main window**
-- F1 — show the test-key list.
-- F6 — jump directly into team enrollment and the mission flow.
-- F7 — skip the cinematic takeover/recovery and reveal the Start button.
-- F8 — open MIRROR-01 directly.
-- F9 — open ARCHIVE-02 directly.
-- F10 — open NEURAL MAZE directly.
-
-**MIRROR-01**
-- F1 — show puzzle test keys.
-- F6 — bypass team verification.
-- F7 — reveal the next hint without a time penalty.
-- F8 — mark the puzzle solved.
-- F9 — add five minutes (test mode only).
-- F10 — reset the shared mission clock to 60:00 (test mode only).
-
-**ARCHIVE-02**
-- F1 — show puzzle test keys.
-- F6 — bypass team verification.
-- F7 — advance one sub-stage at a time; repeat to finish the mission.
-- F8 — solve the mission immediately.
-
-**NEURAL MAZE**
-- F1 — show puzzle test keys.
-- F6 — bypass team verification and show the briefing.
-- F7 — collect the next relay; after all three, the next press completes the exit.
-- F8 — solve the maze immediately.
-
-All shortcuts above are disabled in normal play.
