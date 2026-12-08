@@ -152,7 +152,7 @@ public partial class PuzzleOneWindow : Window
 
     private void UpdateClockText()
     {
-        TimerText.Text = _remaining.ToString(@"mm:ss");
+        TimerText.Text = $"{(int)Math.Ceiling(_remaining.TotalMinutes):00}:{_remaining.Seconds:00}";
         TimerText.Foreground = _remaining.TotalMinutes <= 5
             ? new SolidColorBrush(Color.FromRgb(255, 105, 117))
             : _remaining.TotalMinutes <= 10
