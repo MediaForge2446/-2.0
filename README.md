@@ -136,7 +136,7 @@ The game uses a single **60-minute countdown** for the whole operation. It start
 - Wrong MIRROR-01 answer: **−30 seconds**.
 - Each regular MIRROR-01 hint: **−2 minutes**.
 - Wrong ARCHIVE-02 timeline, QR token, Caesar decoding or final ledger code: **−30 seconds per wrong submission**.
-- NEURAL MAZE firewall trap: **−12 seconds**, then return to the last relay checkpoint.
+- Wrong face-recovery PIN in any mission: **−30 seconds**.\n- NEURAL MAZE firewall trap: **−12 seconds**, then return to the last relay checkpoint.\n- NEURAL MAZE wall collision: **−2 seconds**, at most once per second.
 - When the shared clock reaches 00:00, the current mission locks. Normal play cannot restart the clock or create a free retry.
 - There is no bonus-time question mechanic yet. That is a later feature, not part of this build.
 
@@ -146,10 +146,20 @@ The six-minute NEURAL MAZE figure is the intended play duration, **not a separat
 
 After ARCHIVE-02 succeeds, the third puzzle opens. The group controls a blue marker using arrow keys or W/A/S/D, collects three energy relays (A/B/C), avoids red firewall traps and reaches the exit (E). Each collected relay becomes the next checkpoint. The exit only opens after all three relays are collected. The reward token is `MAZE-SEAL-03`.
 
-The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation.
+The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation. Hitting a red trap costs 12 seconds; trying to move through a wall costs 2 seconds (at most once per second). Incorrect recovery PINs cost 30 seconds.
 
 ## Operator guide and printables
 
 The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It includes the player-facing sequence, preparation instructions, every operator code and solution, time penalties and test shortcuts. The separate `Printables/PuzzleTwo-PrintPack.html` contains the physical cards, envelope insert and hide locations for ARCHIVE-02.
 
 Both files are copied into the Windows publish artifact under `Printables`.
+
+
+## UI and flow quality pass
+
+- First launch now creates the desktop shortcuts and opens the game directly. It no longer displays an intermediate window that tells the player to close the app and reopen a shortcut.
+- Only one game process can run at a time; a second launch explains that the game is already open instead of creating competing windows.
+- The main window shows the shared mission countdown whenever a puzzle has been started, including after returning from a puzzle.
+- Mission time uses a monotonic stopwatch-based calculation, so a blocked or busy UI thread does not silently pause the countdown.
+- Puzzle windows have a visible exit control and an Escape/close confirmation. Leaving a puzzle does not stop the clock; reopening the current puzzle restarts that puzzle from its beginning while preserving remaining mission time.
+- Puzzle layouts use scrollable content and a smaller minimum window size for laptop displays, with Hebrew language/font settings applied consistently.
