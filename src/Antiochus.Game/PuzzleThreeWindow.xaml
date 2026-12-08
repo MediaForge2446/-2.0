@@ -8,7 +8,7 @@
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
-        Closed="Window_Closed">
+        Closed="Window_Closed" Closing="Window_Closing">
     <Window.Resources>
         <Style x:Key="PanelCard" TargetType="{x:Type Border}">
             <Setter Property="Background" Value="#111F31"/>
@@ -68,6 +68,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="ANTIOCHUS 2.0  /  MISSION 03" Style="{StaticResource Eyebrow}"/>
@@ -84,6 +85,8 @@
                                    FontWeight="Bold" Foreground="#F4D28E" FlowDirection="LeftToRight"/>
                     </StackPanel>
                 </Border>
+                <Button Grid.Column="3" Content="יציאה" Style="{StaticResource SecondaryButton}"
+                        Margin="14,0,0,0" Click="ExitMissionButton_Click" VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
