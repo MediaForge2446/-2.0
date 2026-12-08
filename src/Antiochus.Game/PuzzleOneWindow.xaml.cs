@@ -139,6 +139,13 @@ public partial class PuzzleOneWindow : Window
     {
         if (!_missionStarted || _remaining <= TimeSpan.Zero) return;
         if (PlayerBox.SelectedItem is not FaceProfile player) return;
+        if (!PlayerPinBox.IsEnabled)
+        {
+            PlayerPinBox.IsEnabled = true;
+            TeamStatus.Text = "זיהוי הפנים לא הצליח. הזינו כעת את קוד הגיבוי של המשתתף שנבחר.";
+            PlayerPinBox.Focus();
+            return;
+        }
         if (!FaceProfilePin.Verify(PlayerPinBox.Password, player))
         {
             TeamStatus.Text = "הקוד אינו תואם לפרופיל שנבחר.";
