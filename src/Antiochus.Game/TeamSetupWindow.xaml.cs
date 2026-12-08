@@ -670,10 +670,14 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void UnlockPinFallback(string message)
     {
+        if (_pinFallbackUnlocked)
+            return;
+
         _pinFallbackUnlocked = true;
         VerificationPinBox.IsEnabled = true;
         VerifySelectedButton.IsEnabled = true;
         ScanStatus.Text = message;
+        VerificationPinBox.Focus();
     }
 
     private void ClearPendingMatch()
@@ -744,6 +748,7 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void NotMeButton_Click(object sender, RoutedEventArgs e)
     {
+        _cameraTimer.Stop();
         ClearPendingMatch();
         AuthenticatedViaRecoveryCode = false;
         TeamList.SelectedItem = null;
