@@ -10,6 +10,11 @@
         Loaded="Window_Loaded" Closing="Window_Closing" KeyDown="Window_KeyDown"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark"/>
+                <ui:ControlsDictionary/>
+            </ResourceDictionary.MergedDictionaries>
         <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#81F8DA" Offset="0"/>
             <GradientStop Color="#3DB9C0" Offset="1"/>
@@ -42,6 +47,7 @@
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Stretch"/>
         </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid Background="#07111D" FlowDirection="LeftToRight">
