@@ -7,7 +7,7 @@ using OpenCvSharp;
 
 namespace Antiochus.Game;
 
-public partial class TeamSetupWindow : System.Windows.Window
+public partial class TeamSetupWindow : Wpf.Ui.Controls.FluentWindow
 {
     private readonly FaceProfileStore _store = new();
     private readonly List<FaceProfile> _profiles = [];
@@ -64,11 +64,12 @@ public partial class TeamSetupWindow : System.Windows.Window
             _camera.Set(VideoCaptureProperties.FrameHeight, 480);
             _cameraReady = true;
             CameraUnavailable.Visibility = Visibility.Collapsed;
+            StartCameraScanAnimation();
             CameraState.Text = "CAMERA ONLINE";
             CameraOverlay.Text = "הביטו אל המצלמה";
             ScanStatus.Text = "המצלמה פעילה. חבר צוות שכבר נרשם יזוהה אוטומטית.";
             _cameraTimer.Start();
-            FinishButton.IsEnabled = _profiles.Count > 0;
+            FinishButton.IsEnabled = false;
         }
         catch (Exception ex)
         {
@@ -79,6 +80,24 @@ public partial class TeamSetupWindow : System.Windows.Window
             RecognitionStatus.Text = "כדי להמשיך במשחק נדרשת מצלמה פעילה ורישום פנים.";
             EnrollButton.IsEnabled = false;
         }
+    }
+
+    private void StartCameraScanAnimation()
+    {
+        if (ScanSweep.RenderTransform is not System.Windows.Media.TranslateTransform transform)
+            return;
+
+        transform.BeginAnimation(
+            System.Windows.Media.TranslateTransform.YProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(0, 478, TimeSpan.FromSeconds(2.8))
+            {
+                AutoReverse = true,
+                RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever,
+                EasingFunction = new System.Windows.Media.Animation.SineEase
+                {
+                    EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut
+                }
+            });
     }
 
     private void CameraTimer_Tick(object? sender, EventArgs e)
