@@ -546,7 +546,11 @@ public partial class PuzzleThreeWindow : Window
 
     private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateRemainingTime();
 
-    private void MissionClock_TimeExpired(object? sender, EventArgs e) => ShowTimeout();
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        if (!_solved)
+            ShowTimeout();
+    }
 
     private void UpdateRemainingTime()
     {
