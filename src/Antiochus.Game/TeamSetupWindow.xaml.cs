@@ -33,7 +33,6 @@ public partial class TeamSetupWindow : System.Windows.Window
     private FaceRecognizerSF? _recognizer;
     private bool _cameraReady;
     private bool _enrolling;
-    private bool _completed;
     private DateTime _lastSampleUtc = DateTime.MinValue;
     private DateTime _lastRecognitionSampleUtc = DateTime.MinValue;
     private string? _candidateNickname;
@@ -741,7 +740,6 @@ public partial class TeamSetupWindow : System.Windows.Window
         }
 
         AuthenticatedNickname = _pendingIdentityNickname;
-        _completed = true;
         DialogResult = true;
         Close();
     }
