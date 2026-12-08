@@ -224,13 +224,15 @@
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource PanelCard}">
-                        <TextBlock Text="הזינו את סדר האותיות מהראשון לאחרון. לדוגמה: ABCD" FontSize="16" FontWeight="SemiBold"/>
-                        <Grid Margin="0,13,0,0">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox x:Name="TimelineAnswerBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" MaxLength="4" CharacterCasing="Upper" HorizontalContentAlignment="Center" FontFamily="Consolas" FontSize="24"/>
-                            <Button Grid.Column="1" Content="אמתו את ציר הזמן" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="CheckTimelineButton_Click"/>
-                        </Grid>
-                        <TextBlock x:Name="TimelineStatus" Text="הקפידו להבדיל בין תחילת המרד, שחרור העיר וחידוש העבודה במקדש." Foreground="#AFC1D2" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="הזינו את סדר האותיות מהראשון לאחרון. לדוגמה: ABCD" FontSize="16" FontWeight="SemiBold"/>
+                            <Grid Margin="0,13,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox x:Name="TimelineAnswerBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" MaxLength="4" CharacterCasing="Upper" HorizontalContentAlignment="Center" FontFamily="Consolas" FontSize="24"/>
+                                <Button Grid.Column="1" Content="אמתו את ציר הזמן" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="CheckTimelineButton_Click"/>
+                            </Grid>
+                            <TextBlock x:Name="TimelineStatus" Text="הקפידו להבדיל בין תחילת המרד, שחרור העיר וחידוש העבודה במקדש." Foreground="#AFC1D2" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 
@@ -258,31 +260,35 @@
                         </Border>
                     </Grid>
                     <Border Style="{StaticResource PanelCard}">
-                        <TextBlock Text="אימות שני השידורים" Style="{StaticResource Eyebrow}"/>
-                        <Grid Margin="0,14,0,0">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,8,0">
-                                <TextBlock Text="אסימון ALPHA" Foreground="#B7C9D9" FontSize="13"/>
-                                <TextBox x:Name="AlphaTokenBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" CharacterCasing="Upper" MaxLength="6"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="אסימון BRAVO" Foreground="#B7C9D9" FontSize="13"/>
-                                <TextBox x:Name="BetaTokenBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" CharacterCasing="Upper" MaxLength="6"/>
-                            </StackPanel>
-                        </Grid>
-                        <Button Content="אמתו את שני השידורים" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,16,0,0" Click="ValidateScanButton_Click"/>
-                        <TextBlock x:Name="QrStatus" Text="שני האסימונים נדרשים. הקודים פועלים ללא אינטרנט." Foreground="#AFC1D2" FontSize="13" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="אימות שני השידורים" Style="{StaticResource Eyebrow}"/>
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="אסימון ALPHA" Foreground="#B7C9D9" FontSize="13"/>
+                                    <TextBox x:Name="AlphaTokenBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" CharacterCasing="Upper" MaxLength="6"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="אסימון BRAVO" Foreground="#B7C9D9" FontSize="13"/>
+                                    <TextBox x:Name="BetaTokenBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" CharacterCasing="Upper" MaxLength="6"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="אמתו את שני השידורים" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,16,0,0" Click="ValidateScanButton_Click"/>
+                            <TextBlock x:Name="QrStatus" Text="שני האסימונים נדרשים. הקודים פועלים ללא אינטרנט." Foreground="#AFC1D2" FontSize="13" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                        </StackPanel>
                     </Border>
                     <Border x:Name="CipherPanel" Style="{StaticResource PanelCard}" Visibility="Collapsed">
-                        <TextBlock Text="ההודעה המוצפנת" Style="{StaticResource Eyebrow}"/>
-                        <TextBlock Text="VKHOI" FontFamily="Consolas" FontSize="42" FontWeight="Bold" Foreground="#F2CC88" HorizontalAlignment="Center" Margin="0,14"/>
-                        <TextBlock Text="המפתח שהתקבל בערוץ BRAVO: CAESAR SHIFT 3 BACK" FontFamily="Consolas" FontSize="14" Foreground="#8BE6D2" HorizontalAlignment="Center"/>
-                        <TextBlock Text="הזיזו כל אות שלוש מקומות לאחור באלפבית האנגלי. איזו מילה מתקבלת?" FontSize="16" Foreground="#D3DFEA" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,10,0,12"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox x:Name="DecodedWordBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" CharacterCasing="Upper" MaxLength="12"/>
-                            <Button Grid.Column="1" Content="פענוח" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="CheckDecodedWordButton_Click"/>
-                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="ההודעה המוצפנת" Style="{StaticResource Eyebrow}"/>
+                            <TextBlock Text="VKHOI" FontFamily="Consolas" FontSize="42" FontWeight="Bold" Foreground="#F2CC88" HorizontalAlignment="Center" Margin="0,14"/>
+                            <TextBlock Text="המפתח שהתקבל בערוץ BRAVO: CAESAR SHIFT 3 BACK" FontFamily="Consolas" FontSize="14" Foreground="#8BE6D2" HorizontalAlignment="Center"/>
+                            <TextBlock Text="הזיזו כל אות שלוש מקומות לאחור באלפבית האנגלי. איזו מילה מתקבלת?" FontSize="16" Foreground="#D3DFEA" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,10,0,12"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox x:Name="DecodedWordBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" CharacterCasing="Upper" MaxLength="12"/>
+                                <Button Grid.Column="1" Content="פענוח" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="CheckDecodedWordButton_Click"/>
+                            </Grid>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 
@@ -317,13 +323,15 @@
                         <TextBlock Text="כללי הסידור שנמצאו במעטפה&#x0a;1. פך השמן נמצא במקום הראשון.&#x0a;2. הכתר מופיע מיד אחרי פך השמן.&#x0a;3. המטבע מופיע מיד לפני המגילה.&#x0a;4. המגילה נמצאת במקום הרביעי." FontSize="19" LineHeight="31" Foreground="#E3EBF3" TextWrapping="Wrap"/>
                     </Border>
                     <Border Style="{StaticResource PanelCard}">
-                        <TextBlock Text="סדרו את הספרות לפי סדר הממצאים, לא לפי סדר מציאתם." FontSize="16" FontWeight="SemiBold"/>
-                        <Grid Margin="0,14,0,0">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox x:Name="FinalCodeBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" HorizontalContentAlignment="Center" FontFamily="Consolas" FontSize="28" MaxLength="4"/>
-                            <Button Grid.Column="1" Content="שחרור חותם הגנזך" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="SubmitFinalCodeButton_Click"/>
-                        </Grid>
-                        <TextBlock x:Name="FinalCodeStatus" Text="נדרשים ארבעה ממצאים וקוד מדויק." Foreground="#AFC1D2" FontSize="13" Margin="0,12,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="סדרו את הספרות לפי סדר הממצאים, לא לפי סדר מציאתם." FontSize="16" FontWeight="SemiBold"/>
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox x:Name="FinalCodeBox" Style="{StaticResource DarkInput}" FlowDirection="LeftToRight" HorizontalContentAlignment="Center" FontFamily="Consolas" FontSize="28" MaxLength="4"/>
+                                <Button Grid.Column="1" Content="שחרור חותם הגנזך" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="SubmitFinalCodeButton_Click"/>
+                            </Grid>
+                            <TextBlock x:Name="FinalCodeStatus" Text="נדרשים ארבעה ממצאים וקוד מדויק." Foreground="#AFC1D2" FontSize="13" Margin="0,12,0,0"/>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </Grid>
