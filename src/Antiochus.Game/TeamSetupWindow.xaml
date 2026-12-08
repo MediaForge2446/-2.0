@@ -405,14 +405,8 @@
                                         Foreground="#17283C" BorderBrush="#D5E0EB"
                                         BorderThickness="1"/>
 
-                            <TextBlock Text="קוד אישי — 6 ספרות" Style="{StaticResource FieldLabel}"
-                                       Margin="0,14,0,7" FlowDirection="RightToLeft"/>
-                            <PasswordBox x:Name="PinBox" Height="43" MaxLength="6"
-                                         FontSize="15" FlowDirection="LeftToRight"
-                                         HorizontalContentAlignment="Center"
-                                         Padding="10,8" Background="#F8FAFD"
-                                         Foreground="#17283C" BorderBrush="#D5E0EB"
-                                         BorderThickness="1"/>
+                            <TextBlock Text="קוד גיבוי נוצר אוטומטית לאחר סריקת הפנים. אין צורך להגדיר אותו בהרשמה."
+                                       FontSize="11" Foreground="#71849A" TextWrapping="Wrap" Margin="0,14,0,0"/>
 
                             <Button x:Name="EnrollButton"
                                     Content="התחל סריקת פנים ורשום משתתף  ›"
@@ -549,7 +543,7 @@
                                        FontSize="11" Foreground="#71849A"
                                        FlowDirection="RightToLeft" TextWrapping="Wrap"
                                        Margin="0,0,0,12"/>
-                            <TextBlock Text="קוד אישי של המשתתף שנבחר"
+                            <TextBlock Text="קוד הגיבוי של המשתתף שנבחר"
                                        Style="{StaticResource FieldLabel}" FlowDirection="RightToLeft"/>
                             <PasswordBox x:Name="VerificationPinBox" Height="42"
                                          MaxLength="6" FontSize="15"
@@ -559,7 +553,7 @@
                                          Foreground="#17283C" BorderBrush="#D5E0EB"
                                          BorderThickness="1"/>
                             <Button x:Name="VerifySelectedButton"
-                                    Content="אמת משתתף שנבחר ברשימה"
+                                    Content="קוד גיבוי — רק אם זיהוי הפנים נכשל"
                                     Style="{StaticResource PrimaryButton}"
                                     Height="45" Margin="0,11,0,0"
                                     Click="VerifySelectedButton_Click"/>
