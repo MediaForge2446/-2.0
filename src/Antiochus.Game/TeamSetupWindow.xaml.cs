@@ -58,7 +58,6 @@ public partial class TeamSetupWindow : System.Windows.Window
         {
             Title = "ANTIOCHUS 2.0 — אימות פנים";
             NicknameBox.Visibility = Visibility.Collapsed;
-            PinBox.Visibility = Visibility.Collapsed;
             EnrollButton.Visibility = Visibility.Collapsed;
             RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. אם המצלמה או ההתאמה נכשלות, אפשר לבחור משתתף ולהשתמש בקוד הגיבוי.";
         }
@@ -362,7 +361,6 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
 
         var nickname = NicknameBox.Text.Trim();
-        var pin = PinBox.Password;
 
         if (string.IsNullOrWhiteSpace(nickname))
         {
@@ -415,7 +413,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             }
         }
 
-        var recoveryCode = FaceProfilePin.IsValid(pin) ? pin : FaceProfilePin.CreateRecoveryCode();
+        var recoveryCode = FaceProfilePin.CreateRecoveryCode();
         var credentials = FaceProfilePin.Create(recoveryCode);
         var profile = candidate with
         {
@@ -443,7 +441,6 @@ public partial class TeamSetupWindow : System.Windows.Window
         MatchOverlay.Text = "12 FACE TEMPLATES  /  FACE-FIRST";
         ScanProgress.Value = EnrollmentSampleCount;
         _samples.Clear();
-        PinBox.Clear();
     }
 
     private static double EnrollmentOverlap(FaceProfile existing, FaceProfile candidate)
