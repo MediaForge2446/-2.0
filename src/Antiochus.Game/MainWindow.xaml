@@ -172,8 +172,8 @@
                                 <Border Grid.Column="0" Background="#F34E70"/>
                             </Grid>
                         </StackPanel>
-                        <Grid Grid.Column="1" Width="520" Height="520"
-                              HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Viewbox Grid.Column="1" Stretch="Uniform" MaxWidth="520" MaxHeight="520"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"><Grid Width="520" Height="520">
                             <Ellipse Width="500" Height="500" Stroke="#4F844D6E" StrokeThickness="1"/>
                             <Ellipse Width="410" Height="410" Stroke="#996E486C"
                                      StrokeThickness="1.2" StrokeDashArray="3 8"/>
@@ -196,7 +196,7 @@
                                            FontSize="12" FontWeight="Bold" Foreground="#FFE6EC"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
-                        </Grid>
+                        </Grid></Viewbox>
                     </Grid>
                 </Grid>
 
@@ -265,8 +265,8 @@
                                            FontFamily="Consolas" FontSize="14" Foreground="#FF9BAE"
                                            TextWrapping="Wrap" LineHeight="30"/>
                             </StackPanel>
-                            <Grid Grid.Column="1" Width="400" Height="400"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Viewbox Grid.Column="1" Stretch="Uniform" MaxWidth="400" MaxHeight="400"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"><Grid Width="400" Height="400">
                                 <Ellipse Width="380" Height="380" Stroke="#604D263E" StrokeThickness="1"/>
                                 <Ellipse Width="320" Height="320" Stroke="#BA873A5A"
                                          StrokeThickness="1.4" StrokeDashArray="3 9"/>
@@ -283,7 +283,7 @@
                                                FontWeight="Bold" Foreground="#FFF0F5"
                                                HorizontalAlignment="Center" Margin="0,7,0,0"/>
                                 </StackPanel>
-                            </Grid>
+                            </Grid></Viewbox>
                         </Grid>
                         <Grid Grid.Row="2" Margin="120,0">
                             <DockPanel FlowDirection="LeftToRight">
@@ -459,7 +459,7 @@
                             </Grid>
 
                             <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Viewbox Width="580" Height="580" Stretch="Uniform">
+                                <Viewbox MaxWidth="580" MaxHeight="580" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Canvas Width="560" Height="560">
                                         <Ellipse Width="510" Height="510" Canvas.Left="25" Canvas.Top="25"
                                                  Stroke="#3556A0B8" StrokeThickness="1"/>
