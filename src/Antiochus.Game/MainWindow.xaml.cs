@@ -43,6 +43,7 @@ public partial class MainWindow : Window
     private bool _running;
     private bool _finished;
     private bool _speechUnavailableShown;
+    private readonly bool _testMode;
 
     private sealed class CodeColumn(TextBlock element, double y, double speed)
     {
@@ -149,8 +150,9 @@ public partial class MainWindow : Window
         "FIREWALL", "OVERRIDE", "ENCRYPTED", "HANDSHAKE", "ACCESS_DENIED"
     ];
 
-    public MainWindow()
+    public MainWindow(bool testMode = false)
     {
+        _testMode = testMode;
         InitializeComponent();
 
         _nodeTiles = [Node01, Node02, Node03, Node04, Node05, Node06, Node07, Node08];
@@ -1051,8 +1053,16 @@ public partial class MainWindow : Window
             });
     }
 
-    private void StartButton_Click(object sender, RoutedEventArgs e)
+    private void StartButton_Click(object sender, RoutedEventArgs e) =>
+        OpenTeamSetupAndPuzzle();
+
+    private void OpenTeamSetupAndPuzzle()
     {
+        _timer.Stop();
+        _running = false;
+        _voice.Cancel();
+        _sound.StopAll();
+
         var teamWindow = new TeamSetupWindow { Owner = this };
         var result = teamWindow.ShowDialog();
 
@@ -1078,6 +1088,20 @@ public partial class MainWindow : Window
                 StartButton.IsEnabled = true;
             }
         }
+    }
+
+    private void OpenPuzzleDirectForTesting()
+    {
+        _timer.Stop();
+        _running = false;
+        _voice.Cancel();
+        _sound.StopAll();
+
+        var puzzleWindow = new PuzzleOneWindow { Owner = this };
+        var result = puzzleWindow.ShowDialog();
+        RecoveryStatus.Text = result == true
+            ? "מצב בדיקות: MIRROR-01 הושלם וחותם השמש נשמר."
+            : "מצב בדיקות: המשימה נסגרה בלי השלמה.";
     }
 
     private void Voice_SpeechUnavailable()
@@ -1108,6 +1132,45 @@ public partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
+        if (_testMode && e.Key == Key.F6)
+        {
+            // Direct jump to participant enrollment / identity verification.
+            OpenTeamSetupAndPuzzle();
+            e.Handled = true;
+            return;
+        }
+
+        if (_testMode && e.Key == Key.F7)
+        {
+            // Skip the cinematic and recovery sequence; show the normal Start button.
+            _timer.Stop();
+            _running = false;
+            _voice.Cancel();
+            _sound.StopAll();
+            FinishSequence();
+            e.Handled = true;
+            return;
+        }
+
+        if (_testMode && e.Key == Key.F8)
+        {
+            // Open MIRROR-01 directly; the puzzle window exposes additional test controls.
+            OpenPuzzleDirectForTesting();
+            e.Handled = true;
+            return;
+        }
+
+        if (_testMode && e.Key == Key.F1)
+        {
+            MessageBox.Show(this,
+                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF5 — הפעלה מחדש של הפתיח",
+                "ANTIOCHUS 2.0 — מצב בדיקות",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Escape)
         {
             SafeExit.Visibility = Visibility.Visible;
