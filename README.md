@@ -93,7 +93,6 @@ Inside MIRROR-01:
 - **F8** — mark MIRROR-01 solved and light the first candle.
 - **F9** — add five minutes.
 - **F10** — reset the mission timer to 60:00.
-- **F11** — pause / resume the mission timer.
 
 Test-only shortcuts are activated only by the separate **בדיקת משחק חנוכה** desktop shortcut (or the explicit command-line flags --launch-game --test-mode).
 
@@ -128,3 +127,29 @@ Test-only shortcuts are activated only by the separate **בדיקת משחק ח�
 - **F8** — השלמת ARCHIVE-02 והדלקת הנר השני.
 
 הקודים וה־QR נוצרים מקומית בזמן הריצה. שני הטלפונים צריכים רק מצלמה/קורא QR מובנה; התוכנה אינה פותחת שרת רשת ואינה שולחת מידע החוצה.
+
+
+## Global operation countdown — missions 01–03
+
+The game uses a single **60-minute countdown** for the whole operation. It starts when the team presses **הפעלת המבצע** in MIRROR-01. It is shared by MIRROR-01, ARCHIVE-02 and NEURAL MAZE and is not reset or paused when moving between windows, team-authentication screens or mission briefings.
+
+- Wrong MIRROR-01 answer: **−30 seconds**.
+- Each regular MIRROR-01 hint: **−2 minutes**.
+- Wrong ARCHIVE-02 timeline, QR token, Caesar decoding or final ledger code: **−30 seconds per wrong submission**.
+- NEURAL MAZE firewall trap: **−12 seconds**, then return to the last relay checkpoint.
+- When the shared clock reaches 00:00, the current mission locks. Normal play cannot restart the clock or create a free retry.
+- There is no bonus-time question mechanic yet. That is a later feature, not part of this build.
+
+The six-minute NEURAL MAZE figure is the intended play duration, **not a separate timer**. Its UI displays the remaining time from the shared one-hour operation clock.
+
+## NEURAL MAZE — Mission 03
+
+After ARCHIVE-02 succeeds, the third puzzle opens. The group controls a blue marker using arrow keys or W/A/S/D, collects three energy relays (A/B/C), avoids red firewall traps and reaches the exit (E). Each collected relay becomes the next checkpoint. The exit only opens after all three relays are collected. The reward token is `MAZE-SEAL-03`.
+
+The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation.
+
+## Operator guide and printables
+
+The full Hebrew operator instructions for MIRROR-01, ARCHIVE-02 and NEURAL MAZE are in `Printables/Operator-Guide-Three-Puzzles.md`. It includes the player-facing sequence, preparation instructions, every operator code and solution, time penalties and test shortcuts. The separate `Printables/PuzzleTwo-PrintPack.html` contains the physical cards, envelope insert and hide locations for ARCHIVE-02.
+
+Both files are copied into the Windows publish artifact under `Printables`.
