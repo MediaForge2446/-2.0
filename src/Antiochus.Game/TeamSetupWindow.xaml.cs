@@ -1,4 +1,6 @@
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -38,6 +40,12 @@ public partial class TeamSetupWindow : System.Windows.Window
     private int _matchHits;
     private bool _pinFallbackUnlocked;
     private DateTime _faceFailureSinceUtc = DateTime.MinValue;
+    private int _cameraFrameInFlight;
+    private int _cameraResourcesDisposed;
+    private bool _isClosing;
+    private Task<CameraFrameResult>? _cameraFrameTask;
+
+    private sealed record CameraFrameResult(int FaceCount, float[]? Feature, byte[]? ImageBytes, string? Error);
 
     public bool AuthenticatedViaRecoveryCode { get; private set; }
 
@@ -150,52 +158,130 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void CameraTimer_Tick(object? sender, EventArgs e)
     {
-        if (!_cameraReady || _camera is null || _frame is null ||
+        if (!_cameraReady || _isClosing || _camera is null || _frame is null ||
             _detector is null || _recognizer is null)
             return;
 
+        if (Interlocked.CompareExchange(ref _cameraFrameInFlight, 1, 0) != 0)
+            return;
+
+        var camera = _camera;
+        var frame = _frame;
+        var detector = _detector;
+        var recognizer = _recognizer;
+
+        _cameraFrameTask = Task.Run(() => CaptureAndAnalyze(camera, frame, detector, recognizer));
+        _ = _cameraFrameTask.ContinueWith(task =>
+        {
+            if (_isClosing || Dispatcher.HasShutdownStarted)
+            {
+                Interlocked.Exchange(ref _cameraFrameInFlight, 0);
+                return;
+            }
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Interlocked.Exchange(ref _cameraFrameInFlight, 0);
+                if (_isClosing || !IsLoaded)
+                    return;
+
+                if (task.IsFaulted)
+                {
+                    ApplyCameraError(task.Exception?.GetBaseException().Message ?? "שגיאה לא ידועה");
+                    return;
+                }
+
+                ApplyCameraFrame(task.Result);
+            }));
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
+
+    private static CameraFrameResult CaptureAndAnalyze(
+        VideoCapture camera,
+        Mat frame,
+        FaceDetectorYN detector,
+        FaceRecognizerSF recognizer)
+    {
         try
         {
-            if (!_camera.Read(_frame) || _frame.Empty())
-                return;
+            if (!camera.Read(frame) || frame.Empty())
+                return new CameraFrameResult(-1, null, null, "לא התקבלה תמונה מהמצלמה.");
 
             using var faces = new Mat();
-            _detector.Detect(_frame, faces);
+            detector.Detect(frame, faces);
             var faceCount = faces.Rows;
+            float[]? featureVector = null;
 
-            if (faceCount != 1)
+            if (faceCount == 1)
             {
-                CameraOverlay.Text = faceCount == 0
-                    ? "לא זוהו פנים — התמקמו מול המצלמה"
-                    : "זוהו כמה אנשים — יש להישאר לבד בפריים";
-                MatchOverlay.Text = "FACE COUNT  /  " + faceCount;
-                if (_enrolling)
-                    ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
-                else if (_faceFailureSinceUtc == DateTime.MinValue)
-                    _faceFailureSinceUtc = DateTime.UtcNow;
-                else if ((DateTime.UtcNow - _faceFailureSinceUtc).TotalSeconds >= 2.0)
-                    UnlockPinFallback(faceCount == 0
-                        ? "לא זוהו פנים במשך שתי שניות. קוד הגיבוי נפתח."
-                        : "זוהו כמה אנשים בפריים. קוד הגיבוי נפתח כדי לא לבחור זהות שגויה.");
-                ClearPendingMatch();
-            }
-            else
-            {
-                _faceFailureSinceUtc = DateTime.MinValue;
                 using var faceRow = faces.Row(0);
                 using var aligned = new Mat();
                 using var feature = new Mat();
-                _recognizer.AlignCrop(_frame, faceRow, aligned);
-                _recognizer.Feature(aligned, feature);
-                var vector = ReadFeature(feature);
-
-                if (_enrolling)
-                    CaptureEnrollmentSample(vector);
-                else
-                    RecognizeKnownMember(vector);
+                recognizer.AlignCrop(frame, faceRow, aligned);
+                recognizer.Feature(aligned, feature);
+                featureVector = ReadFeature(feature);
             }
 
-            Cv2.ImEncode(".jpg", _frame, out var bytes);
+            Cv2.ImEncode(".jpg", frame, out var bytes);
+            return new CameraFrameResult(faceCount, featureVector, bytes, null);
+        }
+        catch (Exception ex)
+        {
+            return new CameraFrameResult(-1, null, null, ex.Message);
+        }
+    }
+
+    private void ApplyCameraFrame(CameraFrameResult result)
+    {
+        if (!string.IsNullOrWhiteSpace(result.Error))
+        {
+            ApplyCameraError(result.Error);
+            return;
+        }
+
+        if (result.FaceCount < 0)
+        {
+            ApplyCameraError("לא התקבלה תמונה תקינה מהמצלמה.");
+            return;
+        }
+
+        if (result.FaceCount != 1)
+        {
+            CameraOverlay.Text = result.FaceCount == 0
+                ? "לא זוהו פנים — התמקמו מול המצלמה"
+                : "זוהו כמה אנשים — יש להישאר לבד בפריים";
+            MatchOverlay.Text = "FACE COUNT  /  " + result.FaceCount;
+            if (_enrolling)
+            {
+                ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
+            }
+            else if (_faceFailureSinceUtc == DateTime.MinValue)
+            {
+                _faceFailureSinceUtc = DateTime.UtcNow;
+            }
+            else if ((DateTime.UtcNow - _faceFailureSinceUtc).TotalSeconds >= 2.0)
+            {
+                UnlockPinFallback(result.FaceCount == 0
+                    ? "לא זוהו פנים במשך שתי שניות. קוד הגיבוי נפתח."
+                    : "זוהו כמה אנשים בפריים. קוד הגיבוי נפתח כדי לא לבחור זהות שגויה.");
+            }
+
+            ClearPendingMatch();
+        }
+        else
+        {
+            _faceFailureSinceUtc = DateTime.MinValue;
+            if (result.Feature is not null)
+            {
+                if (_enrolling)
+                    CaptureEnrollmentSample(result.Feature);
+                else
+                    RecognizeKnownMember(result.Feature);
+            }
+        }
+
+        if (result.ImageBytes is { Length: > 0 } bytes)
+        {
             using var stream = new MemoryStream(bytes);
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
@@ -205,13 +291,30 @@ public partial class TeamSetupWindow : System.Windows.Window
             bitmap.Freeze();
             CameraPreview.Source = bitmap;
         }
-        catch (Exception ex)
-        {
-            StopEnrollment();
-            ClearPendingMatch();
-            UnlockPinFallback("אירעה שגיאה בעיבוד זיהוי הפנים. קוד הגיבוי נפתח.");
-            ScanStatus.Text = "שגיאה בקריאת המצלמה: " + ex.Message;
-        }
+    }
+
+    private void ApplyCameraError(string message)
+    {
+        StopEnrollment();
+        ClearPendingMatch();
+        UnlockPinFallback("אירעה שגיאה בעיבוד זיהוי הפנים. קוד הגיבוי נפתח.");
+        ScanStatus.Text = "שגיאה בקריאת המצלמה: " + message;
+    }
+
+    private void DisposeCameraResources()
+    {
+        if (Interlocked.Exchange(ref _cameraResourcesDisposed, 1) != 0)
+            return;
+
+        try { _camera?.Release(); } catch { }
+        _camera?.Dispose();
+        _camera = null;
+        _frame?.Dispose();
+        _frame = null;
+        _detector?.Dispose();
+        _detector = null;
+        _recognizer?.Dispose();
+        _recognizer = null;
     }
 
     private static float[] ReadFeature(Mat feature)
@@ -667,12 +770,21 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        _isClosing = true;
         _cameraTimer.Stop();
         _cameraTimer.Tick -= CameraTimer_Tick;
-        try { _camera?.Release(); } catch { }
-        _camera?.Dispose();
-        _frame?.Dispose();
-        _detector?.Dispose();
-        _recognizer?.Dispose();
+
+        if (_cameraFrameTask is { IsCompleted: false } activeTask)
+        {
+            _ = activeTask.ContinueWith(
+                _ => DisposeCameraResources(),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
+        else
+        {
+            DisposeCameraResources();
+        }
     }
 }
