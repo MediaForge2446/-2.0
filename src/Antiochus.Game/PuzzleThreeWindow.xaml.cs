@@ -82,7 +82,7 @@ public partial class PuzzleThreeWindow : Window
         UpdateRelayDisplay();
         MissionStateText.Text = "AUTHENTICATION REQUIRED";
         MazeStatusText.Text = "אמתו את כל חברי הצוות כדי להיכנס למבוך.";
-        if (_missionClock.IsExpired) ShowTimeout();
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero) ShowTimeout();
     }
 
     private void PlayerBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -199,7 +199,7 @@ public partial class PuzzleThreeWindow : Window
     {
         if (!_teamComplete || _missionStarted)
             return;
-        if (_missionClock.IsExpired) { ShowTimeout(); return; }
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero) { ShowTimeout(); return; }
 
         _missionClock.StartIfNeeded();
         BriefingOverlay.Visibility = Visibility.Collapsed;
