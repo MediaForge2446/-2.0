@@ -36,6 +36,10 @@ public partial class TeamSetupWindow : System.Windows.Window
     private string? _candidateNickname;
     private string? _pendingIdentityNickname;
     private int _matchHits;
+    private bool _pinFallbackUnlocked;
+    private DateTime _faceFailureSinceUtc = DateTime.MinValue;
+
+    public bool AuthenticatedViaRecoveryCode { get; private set; }
 
     public string? AuthenticatedNickname { get; private set; }
 
@@ -53,13 +57,14 @@ public partial class TeamSetupWindow : System.Windows.Window
     {
         FinishButton.IsEnabled = false;
         NotMeButton.IsEnabled = false;
-        VerifySelectedButton.IsEnabled = true;
+        VerifySelectedButton.IsEnabled = false;
+        VerificationPinBox.IsEnabled = false;
         if (_authenticationOnly)
         {
             Title = "ANTIOCHUS 2.0 — אימות פנים";
             NicknameBox.Visibility = Visibility.Collapsed;
             EnrollButton.Visibility = Visibility.Collapsed;
-            RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. אם המצלמה או ההתאמה נכשלות, אפשר לבחור משתתף ולהשתמש בקוד הגיבוי.";
+            RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. קוד הגיבוי נעול וייפתח רק אחרי כשל או חוסר ודאות בזיהוי.";
         }
         foreach (var oldProfile in _profiles.Where(p => p.HasFaceTemplates && !p.HasPin).ToList())
         {
@@ -119,8 +124,9 @@ public partial class TeamSetupWindow : System.Windows.Window
             CameraState.Text = "CAMERA OFFLINE";
             CameraOverlay.Text = "אין חיבור למצלמה";
             ScanStatus.Text = ex.Message;
-            RecognitionStatus.Text = "כדי להמשיך במשחק נדרשת מצלמה פעילה ורישום פנים.";
+            RecognitionStatus.Text = "המצלמה או מודלי זיהוי הפנים אינם זמינים. אפשר להמשיך באמצעות קוד הגיבוי של המשתתף שנבחר.";
             EnrollButton.IsEnabled = false;
+            UnlockPinFallback("המצלמה לא זמינה. קוד הגיבוי נפתח.");
         }
     }
 
@@ -165,10 +171,17 @@ public partial class TeamSetupWindow : System.Windows.Window
                 MatchOverlay.Text = "FACE COUNT  /  " + faceCount;
                 if (_enrolling)
                     ScanStatus.Text = "לרישום יש להישאר לבד מול המצלמה.";
+                else if (_faceFailureSinceUtc == DateTime.MinValue)
+                    _faceFailureSinceUtc = DateTime.UtcNow;
+                else if ((DateTime.UtcNow - _faceFailureSinceUtc).TotalSeconds >= 2.0)
+                    UnlockPinFallback(faceCount == 0
+                        ? "לא זוהו פנים במשך שתי שניות. קוד הגיבוי נפתח."
+                        : "זוהו כמה אנשים בפריים. קוד הגיבוי נפתח כדי לא לבחור זהות שגויה.");
                 ClearPendingMatch();
             }
             else
             {
+                _faceFailureSinceUtc = DateTime.MinValue;
                 using var faceRow = faces.Row(0);
                 using var aligned = new Mat();
                 using var feature = new Mat();
@@ -196,6 +209,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         {
             StopEnrollment();
             ClearPendingMatch();
+            UnlockPinFallback("אירעה שגיאה בעיבוד זיהוי הפנים. קוד הגיבוי נפתח.");
             ScanStatus.Text = "שגיאה בקריאת המצלמה: " + ex.Message;
         }
     }
@@ -255,7 +269,8 @@ public partial class TeamSetupWindow : System.Windows.Window
             ClearPendingMatch();
             CameraOverlay.Text = "לא נמצאה התאמה בטוחה";
             RecognitionStatus.Text =
-                $"ההתאמה חלשה או לא עקבית ({scoreSummary}; {best.Support}/12 דגימות תומכות). אפשר לבחור פרופיל ולאמת בקוד האישי.";
+                $"ההתאמה חלשה או לא עקבית ({scoreSummary}; {best.Support}/12 דגימות תומכות). קוד הגיבוי נפתח."; 
+            UnlockPinFallback("לא נמצאה התאמת פנים בטוחה. קוד הגיבוי נפתח.");
             return;
         }
 
@@ -267,6 +282,7 @@ public partial class TeamSetupWindow : System.Windows.Window
                 ? $"הפרופילים של {best.Profile.Nickname} ושל {runnerUp.Profile.Nickname} דומים מדי לזיהוי פנים בטוח ({scoreSummary}). בחרו את המשתתף ברשימה והזינו את הקוד האישי שלו."
                 : $"שתי ההתאמות קרובות מדי ({scoreSummary}). לא אבחר שחקן אוטומטית. בחרו את השם ברשימה והזינו את הקוד האישי.";
             ScanStatus.Text = "זיהוי הפנים לא משמש להכרעה בין המשתתפים במקרה של ספק.";
+            UnlockPinFallback("הפרופילים דומים מדי או שההתאמה אינה חד־משמעית. קוד הגיבוי נפתח.");
             return;
         }
 
@@ -498,6 +514,14 @@ public partial class TeamSetupWindow : System.Windows.Window
         EnrollButton.IsEnabled = true;
     }
 
+    private void UnlockPinFallback(string message)
+    {
+        _pinFallbackUnlocked = true;
+        VerificationPinBox.IsEnabled = true;
+        VerifySelectedButton.IsEnabled = true;
+        ScanStatus.Text = message;
+    }
+
     private void ClearPendingMatch()
     {
         _candidateNickname = null;
@@ -553,6 +577,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         }
 
         AuthenticatedNickname = _pendingIdentityNickname;
+        AuthenticatedViaRecoveryCode = false;
         _completed = true;
         DialogResult = true;
         Close();
@@ -564,7 +589,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         TeamList.SelectedItem = null;
         VerificationPinBox.Clear();
         RecognitionStatus.Text = "זיהוי הפנים לא הצליח או אינו חד־משמעי. בחרו את המשתתף והשתמשו בקוד הגיבוי שלו.";
-        ScanStatus.Text = "קוד הגיבוי הוא מסלול חלופי בלבד — לא נדרש כשהזיהוי מצליח.";
+        UnlockPinFallback("קוד הגיבוי נפתח כי זיהוי הפנים נכשל או לא היה חד־משמעי.");
         CameraOverlay.Text = "MANUAL IDENTITY CHECK";
         MatchOverlay.Text = "SELECT PROFILE  /  ENTER PIN";
         VerificationPinBox.Focus();
@@ -572,6 +597,12 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void VerifySelectedButton_Click(object sender, RoutedEventArgs e)
     {
+        if (!_pinFallbackUnlocked)
+        {
+            RecognitionStatus.Text = "קוד הגיבוי נעול. תחילה יש לנסות זיהוי פנים.";
+            return;
+        }
+
         if (TeamList.SelectedItem is not FaceProfile selected)
         {
             RecognitionStatus.Text = "בחרו תחילה משתתף מרשימת חברי הצוות.";
@@ -581,8 +612,10 @@ public partial class TeamSetupWindow : System.Windows.Window
         var pin = VerificationPinBox.Password;
         if (!FaceProfilePin.Verify(pin, selected))
         {
+            if (MissionClockService.Instance.IsStarted)
+                MissionClockService.Instance.ApplyPenalty(TimeSpan.FromSeconds(30));
             VerificationPinBox.Clear();
-            RecognitionStatus.Text = "הקוד האישי אינו נכון. נסו שוב.";
+            RecognitionStatus.Text = "הקוד האישי אינו נכון — נגרעו 30 שניות מזמן המבצע. נסו שוב.";
             VerificationPinBox.Focus();
             return;
         }
@@ -594,6 +627,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         NotMeButton.IsEnabled = false;
         VerificationPinBox.Clear();
         AuthenticatedNickname = selected.Nickname;
+        AuthenticatedViaRecoveryCode = true;
         RecognitionStatus.Text = $"אימות הגיבוי הצליח עבור {selected.Nickname}.";
         ScanStatus.Text = "הזהות אומתה באמצעות קוד הגיבוי כי זיהוי הפנים לא הצליח.";
         CameraOverlay.Text = "PIN VERIFIED";
