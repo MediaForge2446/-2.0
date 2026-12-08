@@ -22,6 +22,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     private const int MinimumSupportingSamples = 7;
 
     private readonly FaceProfileStore _store = new();
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
     private readonly List<FaceProfile> _profiles = [];
     private readonly List<float[]> _samples = [];
     private readonly DispatcherTimer _cameraTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
@@ -59,12 +60,15 @@ public partial class TeamSetupWindow : System.Windows.Window
         RefreshTeamList();
         ScanProgress.Maximum = EnrollmentSampleCount;
         _cameraTimer.Tick += CameraTimer_Tick;
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         FinishButton.IsEnabled = false;
         NotMeButton.IsEnabled = false;
+        UpdateMissionClockBadge();
         VerifySelectedButton.IsEnabled = false;
         VerificationPinBox.IsEnabled = false;
         if (_authenticationOnly)
@@ -617,6 +621,37 @@ public partial class TeamSetupWindow : System.Windows.Window
         EnrollButton.IsEnabled = true;
     }
 
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateMissionClockBadge();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
+    {
+        UpdateMissionClockBadge();
+        FinishButton.IsEnabled = false;
+        VerifySelectedButton.IsEnabled = false;
+        VerificationPinBox.IsEnabled = false;
+        RecognitionStatus.Text = "00:00 — הזמן להצלת המחשב אזל. האימות ננעל.";
+        ScanStatus.Text = "קראו למפעיל המשחק.";
+    }
+
+    private void UpdateMissionClockBadge()
+    {
+        if (MissionClockBadge is null || MissionClockText is null)
+            return;
+
+        if (!_missionClock.IsStarted)
+        {
+            MissionClockBadge.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        MissionClockBadge.Visibility = Visibility.Visible;
+        var seconds = Math.Max(0, (int)Math.Ceiling(_missionClock.Remaining.TotalSeconds));
+        MissionClockText.Text = $"{seconds / 60:00}:{seconds % 60:00}";
+        MissionClockText.Foreground = seconds <= 300
+            ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 105, 117))
+            : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(242, 209, 142));
+    }
+
     private void UnlockPinFallback(string message)
     {
         _pinFallbackUnlocked = true;
@@ -673,6 +708,12 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void FinishButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_missionClock.IsExpired)
+        {
+            RecognitionStatus.Text = "הזמן אזל. האימות הסתיים והמבצע ננעל.";
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(_pendingIdentityNickname))
         {
             ScanStatus.Text = "תחילה יש לזהות משתתף או לאמת קוד אישי.";
@@ -700,6 +741,12 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void VerifySelectedButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_missionClock.IsExpired)
+        {
+            RecognitionStatus.Text = "הזמן אזל. קוד הגיבוי אינו יכול לפתוח את המבצע.";
+            return;
+        }
+
         if (!_pinFallbackUnlocked)
         {
             RecognitionStatus.Text = "קוד הגיבוי נעול. תחילה יש לנסות זיהוי פנים.";
@@ -773,6 +820,8 @@ public partial class TeamSetupWindow : System.Windows.Window
         _isClosing = true;
         _cameraTimer.Stop();
         _cameraTimer.Tick -= CameraTimer_Tick;
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
 
         if (_cameraFrameTask is { IsCompleted: false } activeTask)
         {
