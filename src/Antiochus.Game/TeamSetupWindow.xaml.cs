@@ -10,6 +10,8 @@ namespace Antiochus.Game;
 public partial class TeamSetupWindow : System.Windows.Window
 {
     private const int EnrollmentSampleCount = 12;
+    private readonly bool _authenticationOnly;
+    private readonly List<string> _newRecoveryCodes = [];
     private const int RecognitionHitCount = 7;
     private const double MatchThreshold = 0.48;
     private const double MinimumScoreMargin = 0.10;
@@ -35,8 +37,11 @@ public partial class TeamSetupWindow : System.Windows.Window
     private string? _pendingIdentityNickname;
     private int _matchHits;
 
-    public TeamSetupWindow()
+    public string? AuthenticatedNickname { get; private set; }
+
+    public TeamSetupWindow(bool authenticationOnly = false)
     {
+        _authenticationOnly = authenticationOnly;
         InitializeComponent();
         _profiles.AddRange(_store.Load());
         RefreshTeamList();
@@ -49,14 +54,31 @@ public partial class TeamSetupWindow : System.Windows.Window
         FinishButton.IsEnabled = false;
         NotMeButton.IsEnabled = false;
         VerifySelectedButton.IsEnabled = true;
-
-        var profilesMissingPin = _profiles.Count(profile => profile.HasFaceTemplates && !profile.HasPin);
-        if (profilesMissingPin > 0)
+        if (_authenticationOnly)
         {
-            RecognitionStatus.Text =
-                $"{profilesMissingPin} פרופילים קיימים דורשים הגדרת קוד אישי בן 6 ספרות. יש לעדכן כל משתתף פעם אחת.";
+            Title = "ANTIOCHUS 2.0 — אימות פנים";
+            NicknameBox.Visibility = Visibility.Collapsed;
+            EnrollButton.Visibility = Visibility.Collapsed;
+            RecognitionStatus.Text = "אימות פנים הוא ברירת המחדל. אם המצלמה או ההתאמה נכשלות, אפשר לבחור משתתף ולהשתמש בקוד הגיבוי.";
         }
+        foreach (var oldProfile in _profiles.Where(p => p.HasFaceTemplates && !p.HasPin).ToList())
+        {
+            var code = FaceProfilePin.CreateRecoveryCode();
+            var hash = FaceProfilePin.Create(code);
+            var idx = _profiles.FindIndex(p => p.Nickname == oldProfile.Nickname);
+            _profiles[idx] = oldProfile with { PinSalt = hash.Salt, PinHash = hash.Hash };
+            _newRecoveryCodes.Add($"{oldProfile.Nickname}: {code}");
+        }
+        if (_newRecoveryCodes.Count > 0) _store.Save(_profiles);
 
+        if (!_authenticationOnly)
+            RecognitionStatus.Text = "רישום פנים הוא שלב ההצטרפות. קוד גיבוי ייווצר אוטומטית וישמש רק אם הזיהוי נכשל.";
+
+        if (_newRecoveryCodes.Count > 0)
+        {
+            MessageBox.Show(this, "נוצרו קודי גיבוי לפרופילים קיימים. שמרו אותם:\n\n" + string.Join("\n", _newRecoveryCodes), "קודי גיבוי", MessageBoxButton.OK, MessageBoxImage.Information);
+            _newRecoveryCodes.Clear();
+        }
         try
         {
             var modelFolder = Path.Combine(AppContext.BaseDirectory, "Assets", "Models");
@@ -335,7 +357,6 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
 
         var nickname = NicknameBox.Text.Trim();
-        var pin = PinBox.Password;
 
         if (string.IsNullOrWhiteSpace(nickname))
         {
@@ -344,13 +365,6 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
-        if (!FaceProfilePin.IsValid(pin))
-        {
-            StopEnrollment();
-            ScanStatus.Text = "יש להגדיר קוד אישי בן 6 ספרות לפני השלמת הרישום.";
-            PinBox.Focus();
-            return;
-        }
 
         var sameName = _profiles.FirstOrDefault(profile =>
             string.Equals(profile.Nickname, nickname, StringComparison.OrdinalIgnoreCase));
@@ -395,7 +409,8 @@ public partial class TeamSetupWindow : System.Windows.Window
             }
         }
 
-        var credentials = FaceProfilePin.Create(pin);
+        var recoveryCode = FaceProfilePin.CreateRecoveryCode();
+        var credentials = FaceProfilePin.Create(recoveryCode);
         var profile = candidate with
         {
             PinSalt = credentials.Salt,
@@ -415,13 +430,13 @@ public partial class TeamSetupWindow : System.Windows.Window
         FinishButton.Content = "זה אני — המשך כ־" + nickname;
         FinishButton.IsEnabled = true;
         NotMeButton.IsEnabled = true;
-        RecognitionStatus.Text = $"נוצר פרופיל עבור {nickname}. הקוד האישי נשמר כגיבוב מוצפן יחד עם המאגר המקומי.";
-        ScanStatus.Text = "הרישום הושלם. כעת אפשר לאמת את הזהות באמצעות הפנים או הקוד האישי.";
+        RecognitionStatus.Text = $"נוצר פרופיל עבור {nickname}. זיהוי הפנים הוא אמצעי האימות הראשי.";
+        ScanStatus.Text = "הרישום הושלם. קוד גיבוי נוצר אוטומטית למקרה שהזיהוי ייכשל.";
+        MessageBox.Show(this, $"הרישום של {nickname} הושלם.\n\nקוד הגיבוי: {recoveryCode}\n\nשמרו אותו. משתמשים בו רק אם זיהוי הפנים נכשל.", "קוד גיבוי", MessageBoxButton.OK, MessageBoxImage.Information);
         CameraOverlay.Text = "PROFILE CREATED";
-        MatchOverlay.Text = "12 TEMPLATES  /  PIN PROTECTED";
+        MatchOverlay.Text = "12 FACE TEMPLATES  /  FACE-FIRST";
         ScanProgress.Value = EnrollmentSampleCount;
         _samples.Clear();
-        PinBox.Clear();
     }
 
     private static double EnrollmentOverlap(FaceProfile existing, FaceProfile candidate)
@@ -453,12 +468,6 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
-        if (!FaceProfilePin.IsValid(PinBox.Password))
-        {
-            ScanStatus.Text = "הגדירו קוד אישי בן 6 ספרות. הוא ישמש להפרדה כשדמיון הפנים גבוה.";
-            PinBox.Focus();
-            return;
-        }
 
         if (_profiles.Any(profile =>
             profile.IsReady &&
@@ -543,6 +552,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             return;
         }
 
+        AuthenticatedNickname = _pendingIdentityNickname;
         _completed = true;
         DialogResult = true;
         Close();
@@ -553,8 +563,8 @@ public partial class TeamSetupWindow : System.Windows.Window
         ClearPendingMatch();
         TeamList.SelectedItem = null;
         VerificationPinBox.Clear();
-        RecognitionStatus.Text = "בחרו את השם הנכון ברשימת חברי הצוות, הזינו את הקוד האישי שלו ולחצו על אימות.";
-        ScanStatus.Text = "במקרה של דמיון בין בני משפחה, הקוד האישי מונע בחירת שחקן שגוי.";
+        RecognitionStatus.Text = "זיהוי הפנים לא הצליח או אינו חד־משמעי. בחרו את המשתתף והשתמשו בקוד הגיבוי שלו.";
+        ScanStatus.Text = "קוד הגיבוי הוא מסלול חלופי בלבד — לא נדרש כשהזיהוי מצליח.";
         CameraOverlay.Text = "MANUAL IDENTITY CHECK";
         MatchOverlay.Text = "SELECT PROFILE  /  ENTER PIN";
         VerificationPinBox.Focus();
@@ -583,8 +593,9 @@ public partial class TeamSetupWindow : System.Windows.Window
         FinishButton.IsEnabled = true;
         NotMeButton.IsEnabled = false;
         VerificationPinBox.Clear();
-        RecognitionStatus.Text = $"האימות הצליח. המשתתף הנוכחי זוהה כ־{selected.Nickname} באמצעות הקוד האישי.";
-        ScanStatus.Text = "הזהות אומתה. אפשר להמשיך למשחק.";
+        AuthenticatedNickname = selected.Nickname;
+        RecognitionStatus.Text = $"אימות הגיבוי הצליח עבור {selected.Nickname}.";
+        ScanStatus.Text = "הזהות אומתה באמצעות קוד הגיבוי כי זיהוי הפנים לא הצליח.";
         CameraOverlay.Text = "PIN VERIFIED";
         MatchOverlay.Text = "MANUAL IDENTITY  /  VERIFIED";
     }
@@ -604,7 +615,6 @@ public partial class TeamSetupWindow : System.Windows.Window
         _store.DeleteAll();
         ClearPendingMatch();
         RefreshTeamList();
-        PinBox.Clear();
         VerificationPinBox.Clear();
         RecognitionStatus.Text = "מאגר פרופילי הצוות נמחק.";
         ScanStatus.Text = "נדרש לרשום מחדש את חברי הצוות ולהגדיר לכל אחד קוד אישי.";

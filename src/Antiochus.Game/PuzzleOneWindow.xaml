@@ -70,6 +70,11 @@
             <Ellipse Width="480" Height="480" Canvas.Left="1080" Canvas.Top="-260" Stroke="#3D8E9A" StrokeThickness="1" StrokeDashArray="2 8"/>
         </Canvas>
 
+        <Grid IsHitTestVisible="False" Panel.ZIndex="0" Opacity="0.34">
+            <Ellipse x:Name="OrbitRingA" Width="980" Height="980" Stroke="#315A819A" StrokeThickness="1" StrokeDashArray="2 12" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.RenderTransform><RotateTransform CenterX="490" CenterY="490"/></Ellipse.RenderTransform></Ellipse>
+            <Ellipse x:Name="OrbitRingB" Width="720" Height="720" Stroke="#3A4B9A91" StrokeThickness="1" StrokeDashArray="1 7" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.RenderTransform><RotateTransform CenterX="360" CenterY="360"/></Ellipse.RenderTransform></Ellipse>
+            <Ellipse x:Name="PulseHalo" Width="560" Height="560" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.10"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#6D72E9D5" Offset="0"/><GradientStop Color="#0072E9D5" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+        </Grid>
         <Grid Margin="34,24,34,24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="78"/>
@@ -218,15 +223,16 @@
                             <StackPanel>
                                 <TextBlock Text="TEAM LINK  /  REQUIRED" Style="{StaticResource Eyebrow}"/>
                                 <TextBlock Text="אימות כל חברי הצוות" FontSize="23" FontWeight="Bold" Margin="0,5,0,0"/>
-                                <TextBlock Text="כל משתתף מאמת את עצמו בקוד האישי שלו לפני הגשת פתרון." Foreground="#9FB2C9" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                <TextBlock Text="כל משתתף מאמת את עצמו בזיהוי פנים. קוד גיבוי זמין רק אם הזיהוי נכשל." Foreground="#9FB2C9" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
                             </StackPanel>
                             <Grid Grid.Row="1" Margin="0,12,0,12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
                                 <ComboBox x:Name="PlayerBox" Height="43" FontSize="14" VerticalContentAlignment="Center" DisplayMemberPath="Nickname"/>
-                                <PasswordBox x:Name="PlayerPinBox" Grid.Column="1" Height="43" Margin="8,0,0,0" MaxLength="6" FontSize="17" VerticalContentAlignment="Center"/>
+                                <PasswordBox x:Name="PlayerPinBox" Grid.Column="1" Height="43" Margin="8,0,0,0" MaxLength="6" FontSize="17" VerticalContentAlignment="Center" IsEnabled="False"/>
                             </Grid>
                             <StackPanel Grid.Row="2">
-                                <Button x:Name="VerifyPlayerButton" Content="אימות משתתף" Style="{StaticResource DarkButton}" Click="VerifyPlayerButton_Click"/>
+                                <Button x:Name="FaceAuthButton" Content="◉  אימות פנים — סריקה חיה" Style="{StaticResource ActionButton}" Click="FaceAuthButton_Click" IsEnabled="False"/>
+                                <Button x:Name="VerifyPlayerButton" Content="קוד גיבוי · רק אם זיהוי הפנים נכשל" Style="{StaticResource DarkButton}" Margin="0,8,0,0" Click="VerifyPlayerButton_Click"/>
                                 <TextBlock x:Name="TeamStatus" Text="0 מתוך 0 אומתו" Foreground="#F2C77F" FontSize="12" Margin="0,10,0,0"/>
                                 <ItemsControl x:Name="VerifiedList" Margin="0,6,0,0">
                                     <ItemsControl.ItemTemplate>
@@ -338,5 +344,6 @@
                 <Button Content="חזרה" Style="{StaticResource DarkButton}" Margin="0,24,0,0" Click="ContinueButton_Click"/>
             </StackPanel>
         </Border>
+        <Border x:Name="ScreenFlash" Panel.ZIndex="100" IsHitTestVisible="False" Opacity="0" Background="#AA6FFFD9"/>
     </Grid>
 </Window>

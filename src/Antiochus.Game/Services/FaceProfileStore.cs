@@ -25,14 +25,12 @@ public sealed record FaceProfile(
         !string.IsNullOrWhiteSpace(PinHash);
 
     [JsonIgnore]
-    public bool IsReady => HasFaceTemplates && HasPin;
+    public bool IsReady => HasFaceTemplates;
 
     [JsonIgnore]
-    public string ProfileStatus => IsReady
-        ? "תבניות פנים וקוד אישי מוגדרים"
-        : !HasFaceTemplates
-            ? "נדרש רישום פנים מחדש"
-            : "נדרש להגדיר קוד אישי";
+    public string ProfileStatus => HasFaceTemplates
+        ? (HasPin ? "זיהוי פנים פעיל · קוד גיבוי זמין" : "זיהוי פנים פעיל · קוד גיבוי לא הוגדר")
+        : "נדרש רישום פנים מחדש";
 }
 
 public static class FaceProfilePin
@@ -75,6 +73,8 @@ public static class FaceProfilePin
             return false;
         }
     }
+
+    public static string CreateRecoveryCode() => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
 
     public static bool IsValid(string? pin) =>
         pin is { Length: 6 } && pin.All(character => character is >= '0' and <= '9');
