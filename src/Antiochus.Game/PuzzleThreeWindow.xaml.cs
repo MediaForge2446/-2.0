@@ -46,6 +46,8 @@ public partial class PuzzleThreeWindow : Window
 
     private readonly record struct Cell(int X, int Y);
 
+    public bool WasSolved => _solved;
+
     public PuzzleThreeWindow()
     {
         InitializeComponent();
@@ -651,6 +653,21 @@ public partial class PuzzleThreeWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape)
+        {
+            if (_solved)
+            {
+                _allowClose = true;
+                DialogResult = true;
+            }
+            else
+            {
+                Close();
+            }
+            e.Handled = true;
+            return;
+        }
+
         if (App.IsTestMode)
         {
             if (e.Key == Key.F1)
