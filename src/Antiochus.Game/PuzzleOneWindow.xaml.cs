@@ -25,8 +25,7 @@ public partial class PuzzleOneWindow : Window
     private readonly HashSet<string> _verified = new(StringComparer.OrdinalIgnoreCase);
     private readonly ObservableCollection<string> _verifiedLabels = [];
     private readonly ObservableCollection<CandleViewModel> _candles = [];
-    private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
-    private TimeSpan _remaining = TimeSpan.FromMinutes(60);
+    private readonly MissionClockService _missionClock = MissionClockService.Instance;
     private int _hintsRemaining = 3;
     private int _hintsUsed;
     private bool _solved;
@@ -49,7 +48,8 @@ public partial class PuzzleOneWindow : Window
         });
         PlayerBox.ItemsSource = _players;
         if (_players.Count > 0) PlayerBox.SelectedIndex = 0;
-        _clock.Tick += Clock_Tick;
+        _missionClock.TimeChanged += MissionClock_TimeChanged;
+        _missionClock.TimeExpired += MissionClock_TimeExpired;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -70,8 +70,8 @@ public partial class PuzzleOneWindow : Window
         UpdateClockText();
         StartCinematicEffects();
         AnswerStatus.Text = App.IsTestMode
-            ? "מצב בדיקות פעיל — F1 לעזרה, F6 דילוג אימות, F7 רמז חינם, F8 פתרון, F9 +5 דקות, F10 איפוס שעון, F11 השהיה."
-            : "קראו את תדריך המשימה ולחצו על הפעלת המבצע כדי להתחיל את השעון.";
+            ? "מצב בדיקות פעיל — F1 לעזרה, F6 דילוג אימות, F7 רמז חינם, F8 פתרון, F9 +5 דקות, F10 איפוס שעון."
+            : "קראו את תדריך המשימה. השעון המשותף של 60 דקות יתחיל עם הפעלת המבצע.";
         VerifyPlayerButton.IsEnabled = false;
         FaceAuthButton.IsEnabled = false;
         PlayerBox.IsEnabled = false;
@@ -81,7 +81,14 @@ public partial class PuzzleOneWindow : Window
     private void StartMissionButton_Click(object sender, RoutedEventArgs e)
     {
         if (_missionStarted || _players.Count == 0) return;
+        if (_missionClock.IsExpired)
+        {
+            _missionStarted = true;
+            ShowMissionExpired();
+            return;
+        }
         _missionStarted = true;
+        _missionClock.StartIfNeeded();
         MissionBriefingOverlay.Visibility = Visibility.Collapsed;
         VerifyPlayerButton.IsEnabled = false;
         FaceAuthButton.IsEnabled = true;
@@ -89,7 +96,6 @@ public partial class PuzzleOneWindow : Window
         PlayerPinBox.IsEnabled = false;
         AnswerStatus.Text = "השעון התחיל. אמתו את כל חברי הצוות כדי לפתוח את שדה הפענוח.";
         TeamStatus.Text = $"0 מתוך {_players.Count} אומתו — השעון פעיל";
-        _clock.Start();
         _ = _sound.PlayAsync("turbine", 0.58);
         _ = _sound.PlayAsync("riser", 0.34);
         TriggerScreenFlash();
@@ -107,7 +113,7 @@ public partial class PuzzleOneWindow : Window
 
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_missionStarted || _remaining <= TimeSpan.Zero || PlayerBox.SelectedItem is not FaceProfile selected) return;
+        if (!_missionStarted || _missionClock.Remaining <= TimeSpan.Zero || PlayerBox.SelectedItem is not FaceProfile selected) return;
         var authWindow = new TeamSetupWindow(authenticationOnly: true) { Owner = this };
         var result = authWindow.ShowDialog();
         if (result == true && string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
@@ -165,7 +171,7 @@ public partial class PuzzleOneWindow : Window
 
     private void VerifyPlayerButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_missionStarted || _remaining <= TimeSpan.Zero) return;
+        if (!_missionStarted || _missionClock.Remaining <= TimeSpan.Zero) return;
         if (PlayerBox.SelectedItem is not FaceProfile player) return;
         if (!PlayerPinBox.IsEnabled)
         {
@@ -198,7 +204,7 @@ public partial class PuzzleOneWindow : Window
         }
         else
         {
-            _remaining = _remaining > TimeSpan.FromSeconds(30) ? _remaining - TimeSpan.FromSeconds(30) : TimeSpan.Zero;
+            _missionClock.ApplyPenalty(TimeSpan.FromSeconds(30));
             AnswerStatus.Text = "הפענוח נדחה. נגרעו 30 שניות — בדקו שוב את צופן המראה.";
             _ = _sound.PlayAsync("glitch", 0.55);
             TriggerScreenFlash(isError: true);
@@ -213,7 +219,6 @@ public partial class PuzzleOneWindow : Window
             return;
 
         _solved = true;
-        _clock.Stop();
         _candles[0] = new CandleViewModel { Label = "01", IsLit = true };
         CandleStatus.Text = "1 / 8 נרות שוחררו  ·  השמש דולק";
         AnswerStatus.Text = "הפענוח הצליח. חותם השמש SUN-SEAL-01 נשמר.";
@@ -260,7 +265,7 @@ public partial class PuzzleOneWindow : Window
         {
             case Key.F1:
                 MessageBox.Show(this,
-                    "קיצורי בדיקה של MIRROR-01:\nF6 — דילוג על אימות כל חברי הצוות\nF7 — הצגת הרמז הבא ללא קנס זמן\nF8 — סימון החידה כפתורה והדלקת הנר הראשון\nF9 — הוספת 5 דקות\nF10 — איפוס השעון ל־60:00\nF11 — השהיה / המשך שעון",
+                    "קיצורי בדיקה של MIRROR-01:\nF6 — דילוג על אימות כל חברי הצוות\nF7 — הצגת הרמז הבא ללא קנס זמן\nF8 — סימון החידה כפתורה והדלקת הנר הראשון\nF9 — הוספת 5 דקות\nF10 — איפוס השעון ל־60:00\n",
                     "ANTIOCHUS 2.0 — מצב בדיקות",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -281,35 +286,18 @@ public partial class PuzzleOneWindow : Window
                 break;
 
             case Key.F9:
-                _remaining += TimeSpan.FromMinutes(5);
+                _missionClock.AddTimeForTesting(TimeSpan.FromMinutes(5));
                 TimeoutOverlay.Visibility = Visibility.Collapsed;
-                if (_missionStarted && !_solved) _clock.Start();
                 UpdateClockText();
                 AnswerStatus.Text = "מצב בדיקות: נוספו 5 דקות לשעון.";
                 break;
 
             case Key.F10:
-                _remaining = TimeSpan.FromMinutes(60);
+                _missionClock.ResetForTesting();
                 TimeoutOverlay.Visibility = Visibility.Collapsed;
-                if (_missionStarted && !_solved) _clock.Start();
+                _missionClock.StartIfNeeded();
                 UpdateClockText();
                 AnswerStatus.Text = "מצב בדיקות: השעון אופס ל־60:00.";
-                break;
-
-            case Key.F11:
-                if (_missionStarted && !_solved)
-                {
-                    if (_clock.IsEnabled)
-                    {
-                        _clock.Stop();
-                        AnswerStatus.Text = "מצב בדיקות: השעון מושהה. F11 להמשך.";
-                    }
-                    else
-                    {
-                        _clock.Start();
-                        AnswerStatus.Text = "מצב בדיקות: השעון ממשיך.";
-                    }
-                }
                 break;
 
             default:
@@ -329,7 +317,7 @@ public partial class PuzzleOneWindow : Window
 
     private void RevealHint(bool developerOverride)
     {
-        if (!_missionStarted || _solved || _remaining <= TimeSpan.Zero)
+        if (!_missionStarted || _solved || _missionClock.Remaining <= TimeSpan.Zero)
             return;
 
         if (!developerOverride && _hintsRemaining <= 0)
@@ -346,9 +334,7 @@ public partial class PuzzleOneWindow : Window
             _hintsRemaining--;
             _hintsUsed++;
             hintIndex = Math.Min(_hintsUsed, 3);
-            _remaining = _remaining > TimeSpan.FromMinutes(2)
-                ? _remaining - TimeSpan.FromMinutes(2)
-                : TimeSpan.Zero;
+            _missionClock.ApplyPenalty(TimeSpan.FromMinutes(2));
         }
 
         var hint = hintIndex switch
@@ -370,28 +356,34 @@ public partial class PuzzleOneWindow : Window
         UpdateClockText();
     }
 
-    private void Clock_Tick(object? sender, EventArgs e)
+    private void MissionClock_TimeChanged(object? sender, EventArgs e) => UpdateClockText();
+
+    private void MissionClock_TimeExpired(object? sender, EventArgs e)
     {
-        if (!_missionStarted || _solved) return;
-        if (_remaining > TimeSpan.Zero) _remaining -= TimeSpan.FromSeconds(1);
+        if (!_solved)
+            ShowMissionExpired();
+    }
+
+    private void ShowMissionExpired()
+    {
+        TimeoutOverlay.Visibility = Visibility.Visible;
+        AnswerBox.IsEnabled = false;
+        SubmitButton.IsEnabled = false;
+        VerifyPlayerButton.IsEnabled = false;
+        FaceAuthButton.IsEnabled = false;
+        PlayerBox.IsEnabled = false;
+        AnswerStatus.Text = "זמן המבצע אזל. המחשב ננעל — קראו למפעיל.";
         UpdateClockText();
-        if (_remaining <= TimeSpan.Zero)
-        {
-            _clock.Stop();
-            TimeoutOverlay.Visibility = Visibility.Visible;
-            AnswerBox.IsEnabled = false;
-            SubmitButton.IsEnabled = false;
-            VerifyPlayerButton.IsEnabled = false;
-        }
     }
 
     private void UpdateClockText()
     {
-        var totalSeconds = Math.Max(0, (int)Math.Ceiling(_remaining.TotalSeconds));
+        var remaining = _missionClock.Remaining;
+        var totalSeconds = Math.Max(0, (int)Math.Ceiling(remaining.TotalSeconds));
         TimerText.Text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
-        TimerText.Foreground = _remaining.TotalMinutes <= 5
+        TimerText.Foreground = remaining.TotalMinutes <= 5
             ? new SolidColorBrush(Color.FromRgb(255, 105, 117))
-            : _remaining.TotalMinutes <= 10
+            : remaining.TotalMinutes <= 10
                 ? new SolidColorBrush(Color.FromRgb(255, 190, 105))
                 : new SolidColorBrush(Color.FromRgb(255, 213, 139));
     }
@@ -407,7 +399,8 @@ public partial class PuzzleOneWindow : Window
 
     private void Window_Closed(object? sender, EventArgs e)
     {
-        _clock.Stop();
+        _missionClock.TimeChanged -= MissionClock_TimeChanged;
+        _missionClock.TimeExpired -= MissionClock_TimeExpired;
         _sound.Dispose();
     }
 }

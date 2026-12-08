@@ -1058,6 +1058,7 @@ public partial class MainWindow : Window
 
     private bool _puzzleOneCompleted;
     private bool _puzzleTwoCompleted;
+    private bool _puzzleThreeCompleted;
 
     private void OpenTeamSetupAndPuzzle()
     {
@@ -1095,32 +1096,55 @@ public partial class MainWindow : Window
             _ = _sound.PlayAsync("success", 0.72);
         }
 
-        if (_puzzleTwoCompleted)
+        if (!_puzzleTwoCompleted)
         {
-            RecoveryStatus.Text = "MIRROR-01 ו-ARCHIVE-02 הושלמו. הצוות מוכן לשלב הבא.";
-            StartButton.Content = "שתי המשימות הושלמו";
+            StartButton.IsEnabled = false;
+            StartButton.Content = "פותח את ARCHIVE-02...";
+            RecoveryStatus.Text = "חותם השמש אומת. פותח את גנזך החשמונאים ARCHIVE-02...";
+            _ = _sound.PlayAsync("riser", 0.45);
+
+            var puzzleTwo = new PuzzleTwoWindow { Owner = this };
+            if (puzzleTwo.ShowDialog() == true)
+            {
+                _puzzleTwoCompleted = true;
+                RecoveryStatus.Text = "ARCHIVE-02 הושלם. חותם הגנזך ARCHIVE-SEAL-02 חולץ. שני נרות דולקים.";
+                _ = _sound.PlayAsync("success", 0.82);
+            }
+            else
+            {
+                RecoveryStatus.Text = "הגנזך נסגר לפני חילוץ החותם. אפשר להמשיך ממנו שוב.";
+                StartButton.Content = "המשך ל-ARCHIVE-02";
+                StartButton.IsEnabled = true;
+                return;
+            }
+        }
+
+        if (_puzzleThreeCompleted)
+        {
+            RecoveryStatus.Text = "שלוש המשימות הראשונות הושלמו. שלושה נרות דולקים.";
+            StartButton.Content = "שלוש המשימות הושלמו";
             StartButton.IsEnabled = false;
             return;
         }
 
         StartButton.IsEnabled = false;
-        StartButton.Content = "פותח את ARCHIVE-02...";
-        RecoveryStatus.Text = "חותם השמש אומת. פותח את גנזך החשמונאים ARCHIVE-02...";
-        _ = _sound.PlayAsync("riser", 0.45);
+        StartButton.Content = "פותח את NEURAL MAZE...";
+        RecoveryStatus.Text = "חותם הגנזך אומת. פותח את מבוך הליבה NEURAL MAZE...";
+        _ = _sound.PlayAsync("riser", 0.52);
 
-        var puzzleTwo = new PuzzleTwoWindow { Owner = this };
-        if (puzzleTwo.ShowDialog() == true)
+        var puzzleThree = new PuzzleThreeWindow { Owner = this };
+        if (puzzleThree.ShowDialog() == true)
         {
-            _puzzleTwoCompleted = true;
-            RecoveryStatus.Text = "ARCHIVE-02 הושלם. חותם הגנזך ARCHIVE-SEAL-02 חולץ. שני נרות דולקים.";
-            StartButton.Content = "שתי המשימות הושלמו";
+            _puzzleThreeCompleted = true;
+            RecoveryStatus.Text = "NEURAL MAZE הושלם. חותם MAZE-SEAL-03 חולץ. שלושה נרות דולקים.";
+            StartButton.Content = "שלוש המשימות הושלמו";
             StartButton.IsEnabled = false;
-            _ = _sound.PlayAsync("success", 0.82);
+            _ = _sound.PlayAsync("success", 0.9);
         }
         else
         {
-            RecoveryStatus.Text = "הגנזך נסגר לפני חילוץ החותם. אפשר להמשיך ממנו שוב.";
-            StartButton.Content = "המשך ל-ARCHIVE-02";
+            RecoveryStatus.Text = "מבוך הליבה נסגר לפני חילוץ החותם. אפשר להמשיך ממנו שוב.";
+            StartButton.Content = "המשך ל-NEURAL MAZE";
             StartButton.IsEnabled = true;
         }
     }
@@ -1151,6 +1175,20 @@ public partial class MainWindow : Window
         RecoveryStatus.Text = result == true
             ? "מצב בדיקות: ARCHIVE-02 הושלם וחותם הגנזך נשמר."
             : "מצב בדיקות: ARCHIVE-02 נסגר לפני השלמה.";
+    }
+
+    private void OpenPuzzleThreeDirectForTesting()
+    {
+        _timer.Stop();
+        _running = false;
+        _voice.Cancel();
+        _sound.StopAll();
+
+        var puzzleWindow = new PuzzleThreeWindow { Owner = this };
+        var result = puzzleWindow.ShowDialog();
+        RecoveryStatus.Text = result == true
+            ? "מצב בדיקות: NEURAL MAZE הושלם וחותם MAZE-SEAL-03 נשמר."
+            : "מצב בדיקות: NEURAL MAZE נסגר לפני השלמה.";
     }
 
     private void Voice_SpeechUnavailable()
@@ -1219,10 +1257,18 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_testMode && e.Key == Key.F10)
+        {
+            // Open NEURAL MAZE directly for a focused maze mission test.
+            OpenPuzzleThreeDirectForTesting();
+            e.Handled = true;
+            return;
+        }
+
         if (_testMode && e.Key == Key.F1)
         {
             MessageBox.Show(this,
-                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF9 — פתיחת ARCHIVE-02 ישירות\nF5 — הפעלה מחדש של הפתיח",
+                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF9 — פתיחת ARCHIVE-02 ישירות\nF10 — פתיחת NEURAL MAZE ישירות\nF5 — הפעלה מחדש של הפתיח",
                 "ANTIOCHUS 2.0 — מצב בדיקות",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
