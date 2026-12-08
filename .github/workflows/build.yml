@@ -49,6 +49,39 @@ jobs:
             }
           }
           Write-Host 'Mission overlay coverage verified: all modal layers span the complete window.'
+      - name: Smoke-test player-facing clues and maze routing
+        shell: pwsh
+        run: |
+          $archivePath = 'src/Antiochus.Game/PuzzleTwoWindow.xaml'
+          $archiveText = Get-Content -LiteralPath $archivePath -Raw
+          $forbiddenPlayerText = @(
+            'תדריך למפעיל אינו מופיע לשחקנים',
+            'כללי הסידור שנמצאו במעטפה',
+            'המילה שפענחתם מצביעה על מדף הספרים',
+            'גזירות אנטיוכוס התרחשו לפני שהחל המרד',
+            'הקפידו להבדיל בין תחילת המרד'
+          )
+          foreach ($phrase in $forbiddenPlayerText) {
+            if ($archiveText.Contains($phrase)) {
+              throw "Player-facing ARCHIVE-02 UI contains an operator/solution leak: $phrase"
+            }
+          }
+
+          $mazeXaml = Get-Content -LiteralPath 'src/Antiochus.Game/PuzzleThreeWindow.xaml' -Raw
+          if ($mazeXaml.Contains('חוזרים לנקודת הביקורת')) {
+            throw 'Player-facing maze text still describes a forced rollback on trap contact.'
+          }
+
+          $mazeCode = Get-Content -LiteralPath 'src/Antiochus.Game/PuzzleThreeWindow.xaml.cs' -Raw
+          foreach ($required in @('OpenAlternatePassages', 'FindShortestPath', 'safeRouteCells')) {
+            if (-not $mazeCode.Contains($required)) {
+              throw "Maze routing regression: required safe multi-route component missing: $required"
+            }
+          }
+          if ($mazeCode.Contains('_playerCell = _checkpoint;')) {
+            throw 'Maze hazard logic still teleports the player back to the last checkpoint.'
+          }
+          Write-Host 'Player-facing puzzle text and non-rollback multi-route maze checks passed.'
       - name: Smoke-test Unicode shortcut rename
         shell: pwsh
         run: |
@@ -188,25 +221,29 @@ jobs:
           License: https://mixkit.co/license/#sfxFree
           '@
           Set-Content -LiteralPath (Join-Path $assetFolder 'LICENSE-SFX.txt') -Value $licenseNote -Encoding UTF8
-      - name: Package operator guide and ARCHIVE-02 print pack
+      - name: Package separate operator-only materials
         shell: pwsh
         run: |
-          $printFolder = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Printables'
-          New-Item -ItemType Directory -Path $printFolder -Force | Out-Null
-          $printables = @(
+          # Keep answers and operator instructions outside the player-facing game folder.
+          $materialsFolder = Join-Path (Resolve-Path 'artifacts') 'ANTIOCHUS-Operator-Materials'
+          New-Item -ItemType Directory -Path $materialsFolder -Force | Out-Null
+          $materials = @(
             'Operator-Guide-Three-Puzzles.md',
             'PuzzleTwo-PrintPack.html'
           )
-          foreach ($file in $printables) {
+          foreach ($file in $materials) {
             $source = Join-Path 'Printables' $file
-            $destination = Join-Path $printFolder $file
+            $destination = Join-Path $materialsFolder $file
             if (-not (Test-Path -LiteralPath $source)) {
               throw "Required operator material is missing: $source"
             }
             Copy-Item -LiteralPath $source -Destination $destination
             if (-not (Test-Path -LiteralPath $destination)) {
-              throw "Operator material was not copied into the build artifact: $file"
+              throw "Operator material was not copied: $file"
             }
+          }
+          if (Test-Path -LiteralPath (Join-Path 'artifacts/Antiochus-win-x64' 'Printables')) {
+            throw 'Operator-only materials must not be placed inside the player game folder.'
           }
       - name: Smoke-test first launch and shortcut launch
         shell: pwsh
@@ -266,3 +303,7 @@ jobs:
         with:
           name: ANTIOCHUS-2.0-win-x64
           path: artifacts/Antiochus-win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANTIOCHUS-Operator-Materials
+          path: artifacts/ANTIOCHUS-Operator-Materials
