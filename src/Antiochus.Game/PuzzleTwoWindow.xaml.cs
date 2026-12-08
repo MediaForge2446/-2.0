@@ -68,12 +68,12 @@ public partial class PuzzleTwoWindow : Window
 
         TeamStatus.Text = $"0 מתוך {_players.Count} אומתו";
         UpdateRemainingTime();
-        if (_missionClock.IsExpired) ShowMissionExpired();
         MissionStatusText.Text = "ממתין לאימות כל חברי הצוות";
         FaceAuthButton.IsEnabled = true;
         PlayerPinBox.IsEnabled = false;
         BackupButton.IsEnabled = false;
         ContinueAfterTeamButton.IsEnabled = false;
+        if (_missionClock.IsExpired) ShowMissionExpired();
     }
 
     private static BitmapImage CreateQrBitmap(string payload)
