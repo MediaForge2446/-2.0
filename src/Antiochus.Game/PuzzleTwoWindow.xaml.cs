@@ -114,7 +114,7 @@ public partial class PuzzleTwoWindow : Window
             PlayerPinBox.Clear();
             PlayerPinBox.IsEnabled = false;
             BackupButton.Content = "קוד גיבוי — רק אם זיהוי הפנים נכשל";
-            MarkPlayerVerified(selected, "זיהוי פנים");
+            MarkPlayerVerified(selected, authWindow.AuthenticatedViaRecoveryCode ? "קוד גיבוי" : "זיהוי פנים");
             return;
         }
 
