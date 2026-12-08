@@ -5,7 +5,7 @@
         Title="ANTIOCHUS 2.0 — מרכז הצטרפות וזיהוי צוות"
         Width="1500" Height="960" MinWidth="960" MinHeight="600"
         Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
-    WindowStartupLocation="CenterOwner" WindowState="Maximized"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized"
         ResizeMode="CanResize" Background="#F2F5FA" Foreground="#172B45"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded" Closing="Window_Closing" KeyDown="Window_KeyDown"
