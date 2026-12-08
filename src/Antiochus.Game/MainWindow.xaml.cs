@@ -1056,6 +1056,9 @@ public partial class MainWindow : Window
     private void StartButton_Click(object sender, RoutedEventArgs e) =>
         OpenTeamSetupAndPuzzle();
 
+    private bool _puzzleOneCompleted;
+    private bool _puzzleTwoCompleted;
+
     private void OpenTeamSetupAndPuzzle()
     {
         _timer.Stop();
@@ -1063,30 +1066,62 @@ public partial class MainWindow : Window
         _voice.Cancel();
         _sound.StopAll();
 
-        var teamWindow = new TeamSetupWindow { Owner = this };
-        var result = teamWindow.ShowDialog();
-
-        if (result == true)
+        if (!_puzzleOneCompleted)
         {
+            var teamWindow = new TeamSetupWindow { Owner = this };
+            var teamResult = teamWindow.ShowDialog();
+            if (teamResult != true)
+            {
+                RecoveryStatus.Text = "רישום הצוות לא הושלם. אפשר לנסות שוב.";
+                return;
+            }
+
             StartButton.IsEnabled = false;
             StartButton.Content = "הצוות מוכן";
             RecoveryStatus.Text = "הצוות הוגדר. פותח את משימת MIRROR-01...";
             _ = _sound.PlayAsync("confirm", 0.55);
 
-            var puzzleWindow = new PuzzleOneWindow { Owner = this };
-            var puzzleResult = puzzleWindow.ShowDialog();
-            if (puzzleResult == true)
+            var puzzleOne = new PuzzleOneWindow { Owner = this };
+            if (puzzleOne.ShowDialog() != true)
             {
-                RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק וחותם השמש SUN-SEAL-01 חולץ.";
-                StartButton.Content = "המשימה הראשונה הושלמה";
-                _ = _sound.PlayAsync("success", 0.72);
-            }
-            else
-            {
-                RecoveryStatus.Text = "המשימה נסגרה לפני השלמה. אפשר להפעיל אותה מחדש.";
-                StartButton.Content = "התחל שוב את המשימה";
+                RecoveryStatus.Text = "MIRROR-01 נסגר לפני השלמה. אפשר לנסות שוב.";
+                StartButton.Content = "התחל שוב את MIRROR-01";
                 StartButton.IsEnabled = true;
+                return;
             }
+
+            _puzzleOneCompleted = true;
+            RecoveryStatus.Text = "MIRROR-01 הושלם. הנר הראשון הודלק וחותם SUN-SEAL-01 חולץ.";
+            _ = _sound.PlayAsync("success", 0.72);
+        }
+
+        if (_puzzleTwoCompleted)
+        {
+            RecoveryStatus.Text = "MIRROR-01 ו-ARCHIVE-02 הושלמו. הצוות מוכן לשלב הבא.";
+            StartButton.Content = "שתי המשימות הושלמו";
+            StartButton.IsEnabled = false;
+            return;
+        }
+
+        StartButton.IsEnabled = false;
+        StartButton.Content = "פותח את ARCHIVE-02...";
+        RecoveryStatus.Text = "חותם השמש אומת. פותח את גנזך החשמונאים ARCHIVE-02...";
+        _ = _sound.PlayAsync("riser", 0.45);
+
+        var puzzleTwo = new PuzzleTwoWindow { Owner = this };
+        if (puzzleTwo.ShowDialog() == true)
+        {
+            _puzzleTwoCompleted = true;
+            RecoveryStatus.Text = "ARCHIVE-02 הושלם. חותם הגנזך ARCHIVE-SEAL-02 חולץ. שני נרות דולקים.";
+            StartButton.Content = "שתי המשימות הושלמו";
+            StartButton.IsEnabled = false;
+            _ = _sound.PlayAsync("success", 0.82);
+        }
+        else
+        {
+            RecoveryStatus.Text = "הגנזך נסגר לפני חילוץ החותם. אפשר להמשיך ממנו שוב.";
+            StartButton.Content = "המשך ל-ARCHIVE-02";
+            StartButton.IsEnabled = true;
         }
     }
 
@@ -1102,6 +1137,20 @@ public partial class MainWindow : Window
         RecoveryStatus.Text = result == true
             ? "מצב בדיקות: MIRROR-01 הושלם וחותם השמש נשמר."
             : "מצב בדיקות: המשימה נסגרה בלי השלמה.";
+    }
+
+    private void OpenPuzzleTwoDirectForTesting()
+    {
+        _timer.Stop();
+        _running = false;
+        _voice.Cancel();
+        _sound.StopAll();
+
+        var puzzleWindow = new PuzzleTwoWindow { Owner = this };
+        var result = puzzleWindow.ShowDialog();
+        RecoveryStatus.Text = result == true
+            ? "מצב בדיקות: ARCHIVE-02 הושלם וחותם הגנזך נשמר."
+            : "מצב בדיקות: ARCHIVE-02 נסגר לפני השלמה.";
     }
 
     private void Voice_SpeechUnavailable()
@@ -1162,10 +1211,18 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_testMode && e.Key == Key.F9)
+        {
+            // Open ARCHIVE-02 directly for a focused QR/logic mission test.
+            OpenPuzzleTwoDirectForTesting();
+            e.Handled = true;
+            return;
+        }
+
         if (_testMode && e.Key == Key.F1)
         {
             MessageBox.Show(this,
-                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF5 — הפעלה מחדש של הפתיח",
+                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF9 — פתיחת ARCHIVE-02 ישירות\nF5 — הפעלה מחדש של הפתיח",
                 "ANTIOCHUS 2.0 — מצב בדיקות",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
