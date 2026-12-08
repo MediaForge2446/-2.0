@@ -222,6 +222,11 @@ public partial class PuzzleOneWindow : Window
     {
         if (_solved)
             return;
+        if (_missionClock.Remaining <= TimeSpan.Zero)
+        {
+            ShowMissionExpired();
+            return;
+        }
 
         _solved = true;
         _candles[0] = new CandleViewModel { Label = "01", IsLit = true };
