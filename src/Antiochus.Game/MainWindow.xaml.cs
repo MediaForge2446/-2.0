@@ -1268,7 +1268,7 @@ public partial class MainWindow : Window
         if (_testMode && e.Key == Key.F1)
         {
             MessageBox.Show(this,
-                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF9 — פתיחת ARCHIVE-02 ישירות\nF5 — הפעלה מחדש של הפתיח",
+                "קיצורי בדיקה:\nF6 — קפיצה ישירה להרשמת/אימות הצוות\nF7 — דילוג על הפתיח והשחזור\nF8 — פתיחת MIRROR-01 ישירות\nF9 — פתיחת ARCHIVE-02 ישירות\nF10 — פתיחת NEURAL MAZE ישירות\nF5 — הפעלה מחדש של הפתיח",
                 "ANTIOCHUS 2.0 — מצב בדיקות",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
