@@ -68,6 +68,8 @@ public partial class PuzzleOneWindow : Window
             AnswerStatus.Text = "נדרש צוות רשום לפני תחילת המשימה.";
             MissionBriefingOverlay.Visibility = Visibility.Collapsed;
             MessageBox.Show("לא נמצאו משתתפים רשומים. חזרו למסך הכרת הצוות ורשמו את חברי הקבוצה.", "ANTIOCHUS 2.0", MessageBoxButton.OK, MessageBoxImage.Warning);
+            _allowClose = true;
+            DialogResult = false;
             Close();
             return;
         }
