@@ -99,6 +99,10 @@ public partial class PuzzleTwoWindow : Window
         var result = authWindow.ShowDialog();
         if (result == true && string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
         {
+            _backupMode = false;
+            PlayerPinBox.Clear();
+            PlayerPinBox.IsEnabled = false;
+            BackupButton.Content = "קוד גיבוי — רק אם זיהוי הפנים נכשל";
             MarkPlayerVerified(selected, "זיהוי פנים");
             return;
         }
@@ -341,15 +345,7 @@ public partial class PuzzleTwoWindow : Window
         }
     }
 
-    private static void ShowPanel(FrameworkElement panel)
-    {
-        TimelinePanelStaticHide();
-        panel.Visibility = Visibility.Visible;
-
-        static void TimelinePanelStaticHide() { }
-    }
-
-    private void ShowPanelInternal(FrameworkElement panel)
+    private void ShowPanel(FrameworkElement panel)
     {
         TimelinePanel.Visibility = Visibility.Collapsed;
         QrPanel.Visibility = Visibility.Collapsed;
@@ -358,10 +354,7 @@ public partial class PuzzleTwoWindow : Window
         panel.Visibility = Visibility.Visible;
     }
 
-    private void ShowPanel(FrameworkElement panel, bool _ = false)
-    {
-        ShowPanelInternal(panel);
-    }
+    private void ShowPanelInternal(FrameworkElement panel) => ShowPanel(panel);
 
     private static void AnimatePanel(UIElement panel)
     {
