@@ -78,7 +78,7 @@ public partial class PuzzleTwoWindow : Window
         PlayerPinBox.IsEnabled = false;
         BackupButton.IsEnabled = false;
         ContinueAfterTeamButton.IsEnabled = false;
-        if (_missionClock.IsExpired) ShowMissionExpired();
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero) ShowMissionExpired();
     }
 
     private static BitmapImage CreateQrBitmap(string payload)
@@ -188,7 +188,7 @@ public partial class PuzzleTwoWindow : Window
     private void BeginArchiveButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_teamComplete || _missionStarted) return;
-        if (_missionClock.IsExpired) { ShowMissionExpired(); return; }
+        if (_missionClock.IsExpired || _missionClock.Remaining <= TimeSpan.Zero) { ShowMissionExpired(); return; }
         _missionClock.StartIfNeeded();
         _missionStarted = true;
         BriefingOverlay.Visibility = Visibility.Collapsed;
