@@ -96,6 +96,15 @@ public partial class PuzzleOneWindow : Window
         FaceAuthButton.Focus();
     }
 
+    private void PlayerBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_missionStarted) return;
+        PlayerPinBox.Clear();
+        PlayerPinBox.IsEnabled = false;
+        VerifyPlayerButton.IsEnabled = false;
+        TeamStatus.Text = "נבחר משתתף. התחילו באימות פנים; קוד הגיבוי ייפתח רק אם הסריקה תיכשל.";
+    }
+
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_missionStarted || _remaining <= TimeSpan.Zero || PlayerBox.SelectedItem is not FaceProfile selected) return;
