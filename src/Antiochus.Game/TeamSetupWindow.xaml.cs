@@ -13,7 +13,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     private const int RecognitionHitCount = 7;
     private const double MatchThreshold = 0.48;
     private const double MinimumScoreMargin = 0.10;
-    private const double AmbiguousProfileThreshold = 0.52;
+    private const double AmbiguousProfileThreshold = 0.45;
     private const double SupportThreshold = 0.43;
     private const int MinimumSupportingSamples = 7;
 
@@ -316,7 +316,7 @@ public partial class TeamSetupWindow : System.Windows.Window
                 .Max(firstSample => CosineSimilarity(secondSample, firstSample)))
             .Average();
 
-        return (firstToSecond + secondToFirst) / 2.0 >= AmbiguousProfileThreshold;
+        return Math.Max(firstToSecond, secondToFirst) >= AmbiguousProfileThreshold;
     }
 
     private void CaptureEnrollmentSample(float[] vector)
@@ -434,7 +434,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             .Select(sample => existing.Samples!.Max(other => CosineSimilarity(sample, other)))
             .Average();
 
-        return (fromExisting + fromCandidate) / 2.0;
+        return Math.Max(fromExisting, fromCandidate);
     }
 
     private void EnrollButton_Click(object sender, RoutedEventArgs e)
