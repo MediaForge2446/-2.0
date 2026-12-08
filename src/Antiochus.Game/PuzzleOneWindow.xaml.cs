@@ -19,6 +19,7 @@ public sealed class CandleViewModel
 public partial class PuzzleOneWindow : Window
 {
     private readonly FaceProfileStore _store = new();
+    private readonly SoundService _sound = new();
     private readonly List<FaceProfile> _players;
     private readonly HashSet<string> _verified = new(StringComparer.OrdinalIgnoreCase);
     private readonly ObservableCollection<string> _verifiedLabels = [];
@@ -84,7 +85,7 @@ public partial class PuzzleOneWindow : Window
         AnswerStatus.Text = allVerified
             ? "כל חברי הצוות אומתו. אפשר להגיש את פתרון הצופן."
             : "האימות הושלם למשתתף זה. העבירו את המקלדת למשתתף הבא.";
-        if (allVerified) AnswerBox.Focus();
+        if (allVerified)\n        {\n            _clock.Start();\n            _ = _sound.PlayAsync("confirm", 0.62);\n            AnswerBox.Focus();\n        }
     }
 
     private void SubmitButton_Click(object sender, RoutedEventArgs e)
@@ -107,7 +108,7 @@ public partial class PuzzleOneWindow : Window
         else
         {
             _remaining = _remaining > TimeSpan.FromSeconds(30) ? _remaining - TimeSpan.FromSeconds(30) : TimeSpan.Zero;
-            AnswerStatus.Text = "הפענוח נדחה. נגרעו 30 שניות — בדקו שוב את צופן המראה.";
+            AnswerStatus.Text = "הפענוח נדחה. נגרעו 30 שניות — בדקו שוב את צופן המראה.";\n            _ = _sound.PlayAsync("glitch", 0.35);
             AnswerBox.Clear();
             UpdateClockText();
         }
@@ -130,7 +131,7 @@ public partial class PuzzleOneWindow : Window
             2 => "רמז 2: א׳ מול ת׳, ב׳ מול ש׳, ג׳ מול ר׳.",
             _ => "רמז 3: החליפו את ב׳ בש׳ ואת י׳ במ׳ — ואז קראו את התוצאה."
         };
-        HintStatus.Text = hint + $"  ·  נותרו {_hintsRemaining}";
+        HintStatus.Text = hint + $"  ·  נותרו {_hintsRemaining}";\n        HintButton.Content = _hintsRemaining > 0 ? "רמז נוסף  ·  ‎−2 דקות" : "לא נותרו רמזים";\n        HintButton.IsEnabled = _hintsRemaining > 0;\n        _ = _sound.PlayAsync("confirm", 0.42);
         AnswerStatus.Text = "רמז נפתח. הזמן עודכן בהתאם.";
         UpdateClockText();
     }
@@ -169,5 +170,5 @@ public partial class PuzzleOneWindow : Window
         Close();
     }
 
-    private void Window_Closed(object? sender, EventArgs e) => _clock.Stop();
+    private void Window_Closed(object? sender, EventArgs e)\n    {\n        _clock.Stop();\n        _sound.Dispose();\n    }
 }
