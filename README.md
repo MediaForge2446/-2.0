@@ -146,7 +146,7 @@ The six-minute NEURAL MAZE figure is the intended play duration, **not a separat
 
 After ARCHIVE-02 succeeds, the third puzzle opens. The group controls a blue marker using arrow keys or W/A/S/D, collects three energy relays (A/B/C), avoids red firewall traps and reaches the exit (E). Each collected relay becomes the next checkpoint. The exit only opens after all three relays are collected. The reward token is `MAZE-SEAL-03`.
 
-The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation. Hitting a red trap costs 12 seconds; trying to move through a wall costs 2 seconds (at most once per second). Incorrect recovery PINs cost 30 seconds.
+The maze is generated deterministically for repeatable testing. It is intended for approximately six minutes of collaborative navigation. Hitting a red trap costs 12 seconds; regular walls simply block movement. Incorrect recovery PINs cost 30 seconds.
 
 ## Operator guide and printables
 
