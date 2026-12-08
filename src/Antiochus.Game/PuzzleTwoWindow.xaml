@@ -349,7 +349,7 @@
             </DockPanel>
         </Border>
 
-        <Border x:Name="TeamGateOverlay" Panel.ZIndex="30" Background="#F0060D18" Visibility="Visible">
+        <Border x:Name="TeamGateOverlay" Panel.ZIndex="30" Background="#F0060D18" Visibility="Visible" Grid.RowSpan="4">
             <Grid>
                 <Border Width="780" MaxHeight="760" Padding="38" CornerRadius="24"
                         Background="#F014263A" BorderBrush="#668BE6D2" BorderThickness="1"
@@ -376,7 +376,7 @@
             </Grid>
         </Border>
 
-        <Border x:Name="BriefingOverlay" Panel.ZIndex="35" Background="#F0060D18" Visibility="Collapsed">
+        <Border x:Name="BriefingOverlay" Panel.ZIndex="35" Background="#F0060D18" Visibility="Collapsed" Grid.RowSpan="4">
             <Grid>
                 <Border Width="900" MaxHeight="780" Padding="42" CornerRadius="25"
                         Background="#F014263A" BorderBrush="#668BE6D2" BorderThickness="1"
@@ -409,7 +409,7 @@
             </Grid>
         </Border>
 
-        <Border x:Name="SolvedOverlay" Panel.ZIndex="50" Background="#E606101C" Visibility="Collapsed">
+        <Border x:Name="SolvedOverlay" Panel.ZIndex="50" Background="#E606101C" Visibility="Collapsed" Grid.RowSpan="4">
             <Grid>
                 <Border Width="720" Padding="44" CornerRadius="26" Background="#F0183442" BorderBrush="#8BE6D2" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <StackPanel HorizontalAlignment="Center">
@@ -425,7 +425,7 @@
             </Grid>
         </Border>
 
-        <Border x:Name="MissionExpiredOverlay" Panel.ZIndex="80" Background="#F0060D18" Visibility="Collapsed">
+        <Border x:Name="MissionExpiredOverlay" Panel.ZIndex="80" Background="#F0060D18" Visibility="Collapsed" Grid.RowSpan="4">
             <Grid>
                 <Border Width="650" Padding="40" CornerRadius="24" Background="#F02A1B28"
                         BorderBrush="#E77E8B" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -443,6 +443,6 @@
                 </Border>
             </Grid>
         </Border>
-        <Border x:Name="ScreenFlash" Panel.ZIndex="100" IsHitTestVisible="False" Opacity="0" Background="#9B8BE6D2"/>
+        <Border x:Name="ScreenFlash" Panel.ZIndex="100" IsHitTestVisible="False" Opacity="0" Background="#9B8BE6D2" Grid.RowSpan="4"/>
     </Grid>
 </Window>
