@@ -18,7 +18,7 @@ jobs:
       - name: Restore
         run: dotnet restore ANTIOCHUS-2.0.sln
       - name: Build
-        run: dotnet build ANTIOCHUS-2.0.sln -c Release --no-restore
+        run: dotnet build ANTIOCHUS-2.0.sln -c Release --no-restore -warnaserror
       - name: Smoke-test Unicode shortcut rename
         shell: pwsh
         run: |
