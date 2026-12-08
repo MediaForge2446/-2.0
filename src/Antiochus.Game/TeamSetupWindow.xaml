@@ -455,6 +455,10 @@
         <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E1E8F0"
                 BorderThickness="0,1,0,0" Padding="24,12">
             <Grid FlowDirection="LeftToRight">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="7" Height="7" Fill="#21A67A" Margin="0,0,8,0"/>
                     <TextBlock Text="פרופילים מוצפנים ונשמרים במחשב הזה בלבד"
