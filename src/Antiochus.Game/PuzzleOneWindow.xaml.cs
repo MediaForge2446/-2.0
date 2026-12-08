@@ -29,7 +29,6 @@ public partial class PuzzleOneWindow : Window
     private int _hintsRemaining = 3;
     private int _hintsUsed;
     private bool _solved;
-    private bool _closingAfterSolve;
 
     public PuzzleOneWindow()
     {
@@ -62,7 +61,7 @@ public partial class PuzzleOneWindow : Window
             AnswerStatus.Text = "נדרש צוות רשום לפני תחילת המשימה.";
             return;
         }
-        _clock.Start();
+        UpdateClockText();
     }
 
     private void VerifyPlayerButton_Click(object sender, RoutedEventArgs e)
@@ -175,7 +174,6 @@ public partial class PuzzleOneWindow : Window
 
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
-        _closingAfterSolve = true;
         DialogResult = _solved;
         Close();
     }
