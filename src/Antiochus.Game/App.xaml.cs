@@ -87,21 +87,21 @@ public partial class App : Application
     {
         try
         {
-            var teamWindow = new TeamSetupWindow();
+            var teamWindow = new TeamSetupWindow { ShowInTaskbar = true };
             MainWindow = teamWindow;
             var teamResult = teamWindow.ShowDialog();
 
             if (teamResult == true)
             {
-                var puzzleOne = new PuzzleOneWindow();
+                var puzzleOne = new PuzzleOneWindow { ShowInTaskbar = true };
                 MainWindow = puzzleOne;
                 if (puzzleOne.ShowDialog() == true || puzzleOne.WasSolved)
                 {
-                    var puzzleTwo = new PuzzleTwoWindow();
+                    var puzzleTwo = new PuzzleTwoWindow { ShowInTaskbar = true };
                     MainWindow = puzzleTwo;
                     if (puzzleTwo.ShowDialog() == true || puzzleTwo.WasSolved)
                     {
-                        var puzzleThree = new PuzzleThreeWindow();
+                        var puzzleThree = new PuzzleThreeWindow { ShowInTaskbar = true };
                         MainWindow = puzzleThree;
                         puzzleThree.ShowDialog();
                     }
