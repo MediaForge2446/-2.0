@@ -26,6 +26,11 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="22"/>
             <Setter Property="Padding" Value="26"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" BlurRadius="30" ShadowDepth="7" Opacity="0.30"/>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="ActionButton" TargetType="Button">
             <Setter Property="Foreground" Value="#06111C"/>
