@@ -214,6 +214,9 @@ jobs:
               throw "Face-auth safety regression: required camera recovery/teardown code missing: $required"
             }
           }
+          if ($cameraCode.IndexOf('TryOpenCamera(VideoCaptureAPIs.MSMF)') -gt $cameraCode.IndexOf('TryOpenCamera(VideoCaptureAPIs.DSHOW)')) {
+            throw 'Media Foundation must be preferred before the DirectShow compatibility fallback.'
+          }
           if (-not $cameraCode.Contains('Dispatcher.BeginInvoke(new Action(Close))')) {
             throw 'Face-auth teardown must wait for the active native frame worker before closing.'
           }
