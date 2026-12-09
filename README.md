@@ -182,3 +182,18 @@ NEURAL MAZE keeps the 20 cross-passages and now uses a longer junction-to-juncti
 ARCHIVE-02 no longer displays the chronology answer hints, the exact shelf/envelope location, the operator-only prep note or the physical ledger's ordering rules. Incorrect-answer feedback no longer explains the solution method or chronology. Those details remain in the separate operator-materials artifact.
 
 
+
+
+## Face authentication recovery and diagnostics
+
+The face-auth window now attempts the Sunplus camera through DirectShow and then Media Foundation. If camera startup, the YuNet/SFace models, or frame processing fails, the game stops the failing camera pipeline, opens the already-enrolled player's recovery-code path, and records the exception locally. Native camera handles are released before the next player's authentication window can open, preventing overlapping camera sessions.
+
+The diagnostic log is stored at:
+
+`%LOCALAPPDATA%\\Antiochus20\\logs\\game-diagnostics.log`
+
+The log contains exception details and camera backend information only. It does **not** store camera frames, face images, face embeddings, or recovery PIN values.
+
+The Windows CI pipeline runs `Antiochus.Game.exe --face-engine-smoke` after packaging the ONNX files. This verifies that the native OpenCV runtime and both YuNet/SFace models load on Windows; it does not replace a physical test of the Sunplus RGB/IR cameras.
+
+The enrollment/authentication window now uses the same dark navy, cyan and gold visual system as the three mission windows instead of switching to a bright light theme.
