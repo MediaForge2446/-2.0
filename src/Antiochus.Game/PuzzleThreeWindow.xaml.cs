@@ -109,10 +109,20 @@ public partial class PuzzleThreeWindow : Window
             _verified.Contains(selected.Nickname))
             return;
 
-        var authWindow = new TeamSetupWindow(authenticationOnly: true) { Owner = this };
-        var result = authWindow.ShowDialog();
+        TeamSetupWindow? authWindow = null;
+        bool? result = null;
+        try
+        {
+            authWindow = new TeamSetupWindow(authenticationOnly: true) { Owner = this };
+            result = authWindow.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            CrashDiagnostics.Write("NEURAL MAZE face-auth dialog", ex);
+            try { authWindow?.Close(); } catch { }
+        }
 
-        if (result == true &&
+        if (result == true && authWindow is not null &&
             string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
         {
             _backupMode = false;
@@ -128,9 +138,9 @@ public partial class PuzzleThreeWindow : Window
         PlayerPinBox.IsEnabled = true;
         BackupButton.IsEnabled = true;
         BackupButton.Content = "אימות באמצעות קוד גיבוי";
-        TeamStatus.Text = result == true
+        TeamStatus.Text = result == true && authWindow is not null
             ? $"זוהו פנים של {authWindow.AuthenticatedNickname}, אך נבחר {selected.Nickname}. קוד הגיבוי נפתח."
-            : "זיהוי הפנים נכשל או אינו חד־משמעי. כעת אפשר להשתמש בקוד הגיבוי.";
+            : $"אימות הפנים לא הושלם. קוד הגיבוי נפתח. לוג תקלה: {CrashDiagnostics.LogFilePath}";
         _ = _sound.PlayAsync("glitch", 0.38);
     }
 
