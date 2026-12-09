@@ -4,21 +4,21 @@
         Title="ANTIOCHUS 2.0 — NEURAL MAZE"
         Width="1450" Height="920" MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
-        Background="#050914" Foreground="#F4F7FB"
+        Background="{StaticResource GamePageBrush}" Foreground="{StaticResource GameTextBrush}"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
         Closed="Window_Closed" Closing="Window_Closing">
     <Window.Resources>
         <Style x:Key="PanelCard" TargetType="{x:Type Border}">
-            <Setter Property="Background" Value="#111F31"/>
-            <Setter Property="BorderBrush" Value="#29445F"/>
+            <Setter Property="Background" Value="{StaticResource GamePanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GameLineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="Padding" Value="18"/>
             <Setter Property="Margin" Value="0,0,0,12"/>
         </Style>
-        <Style x:Key="ActionButton" TargetType="{x:Type Button}">
+        <Style x:Key="ActionButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#72E6D2"/>
             <Setter Property="Foreground" Value="#071722"/>
             <Setter Property="FontSize" Value="16"/>
@@ -28,7 +28,7 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="MinHeight" Value="46"/>
         </Style>
-        <Style x:Key="SecondaryButton" TargetType="{x:Type Button}">
+        <Style x:Key="SecondaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#21364C"/>
             <Setter Property="Foreground" Value="#E6EEF7"/>
             <Setter Property="FontSize" Value="14"/>
@@ -39,7 +39,7 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="MinHeight" Value="42"/>
         </Style>
-        <Style x:Key="DarkInput" TargetType="{x:Type TextBox}">
+        <Style x:Key="DarkInput" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="Background" Value="#081321"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#46627E"/>
