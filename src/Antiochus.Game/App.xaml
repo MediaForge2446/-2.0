@@ -11,17 +11,84 @@
         <Style TargetType="{x:Type Button}">
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="#172B40"/>
+            <Setter Property="Foreground" Value="#EAF2FA"/>
+            <Setter Property="BorderBrush" Value="#3B5871"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#72E6D2"/>
+                                <Setter TargetName="Chrome" Property="Background" Value="#203A50"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.78"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style TargetType="{x:Type TextBox}">
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="Background" Value="#0B1726"/>
+            <Setter Property="Foreground" Value="#F4F7FB"/>
+            <Setter Property="BorderBrush" Value="#3B5871"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CaretBrush" Value="#72E6D2"/>
+            <Setter Property="SelectionBrush" Value="#3472E6D2"/>
         </Style>
         <Style TargetType="{x:Type PasswordBox}">
             <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Background" Value="#0B1726"/>
+            <Setter Property="Foreground" Value="#F4F7FB"/>
+            <Setter Property="BorderBrush" Value="#3B5871"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
         </Style>
         <Style TargetType="{x:Type ComboBox}">
             <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Background" Value="#14253A"/>
+            <Setter Property="Foreground" Value="#F4F7FB"/>
+            <Setter Property="BorderBrush" Value="#3B5871"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,7"/>
         </Style>
+        <!-- Shared ANTIOCHUS visual language: obsidian navy, signal cyan, Hanukkah gold and controlled threat red. -->
+        <LinearGradientBrush x:Key="GamePageBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#071523" Offset="0"/>
+            <GradientStop Color="#09111F" Offset="0.56"/>
+            <GradientStop Color="#050914" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="GamePanelBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#14243A" Offset="0"/>
+            <GradientStop Color="#0D192A" Offset="1"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="GamePanelRaisedBrush" Color="#192D45"/>
+        <SolidColorBrush x:Key="GameLineBrush" Color="#344D68"/>
+        <SolidColorBrush x:Key="GameTextBrush" Color="#F4F7FB"/>
+        <SolidColorBrush x:Key="GameMutedBrush" Color="#AFC1D2"/>
+        <SolidColorBrush x:Key="GameAccentBrush" Color="#72E6D2"/>
+        <SolidColorBrush x:Key="GameGoldBrush" Color="#F2C77F"/>
+        <SolidColorBrush x:Key="GameDangerBrush" Color="#FF728B"/>
+        <DropShadowEffect x:Key="GamePanelShadow" Color="#000000" BlurRadius="28" ShadowDepth="5" Opacity="0.32"/>
         <SolidColorBrush x:Key="DangerBrush" Color="#FF3658"/>
         <SolidColorBrush x:Key="CyanBrush" Color="#55E5F2"/>
 
