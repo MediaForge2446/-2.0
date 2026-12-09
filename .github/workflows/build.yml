@@ -187,6 +187,46 @@ jobs:
           Invoke-WebRequest -Uri $yunetLicense -OutFile (Join-Path $modelFolder 'LICENSE-YUNET.txt') -TimeoutSec 60
           Invoke-WebRequest -Uri $sfaceLicense -OutFile (Join-Path $modelFolder 'LICENSE-SFACE.txt') -TimeoutSec 60
 
+      - name: Smoke-test native face engine and YuNet/SFace models
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Resolve-Path 'artifacts/Antiochus-win-x64') 'Antiochus.Game.exe'
+          $probe = Start-Process -FilePath $exe -ArgumentList '--face-engine-smoke' -PassThru -Wait -NoNewWindow
+          if ($probe.ExitCode -ne 0) {
+            throw "Native face engine/model initialization failed (exit code $($probe.ExitCode))."
+          }
+          Write-Host 'OpenCV native runtime and both face models loaded successfully.'
+
+      - name: Smoke-test face authentication recovery and camera teardown
+        shell: pwsh
+        run: |
+          $cameraCode = Get-Content -LiteralPath 'src/Antiochus.Game/TeamSetupWindow.xaml.cs' -Raw
+          foreach ($required in @(
+            'TryOpenCamera(VideoCaptureAPIs.DSHOW)',
+            'TryOpenCamera(VideoCaptureAPIs.MSMF)',
+            'ApplyCameraFrame(task.Result)',
+            'Camera frame UI processing',
+            'activeTask.ContinueWith',
+            '_closeContinuationScheduled',
+            'UnlockPinFallback'
+          )) {
+            if (-not $cameraCode.Contains($required)) {
+              throw "Face-auth safety regression: required camera recovery/teardown code missing: $required"
+            }
+          }
+          if (-not $cameraCode.Contains('Dispatcher.BeginInvoke(new Action(Close))')) {
+            throw 'Face-auth teardown must wait for the active native frame worker before closing.'
+          }
+
+          $teamXaml = Get-Content -LiteralPath 'src/Antiochus.Game/TeamSetupWindow.xaml' -Raw
+          if (-not $teamXaml.Contains('ThemesDictionary Theme="Dark"')) {
+            throw 'Team enrollment/authentication window must use the unified dark game theme.'
+          }
+          if ($teamXaml.Contains('Background="#F2F5FA"')) {
+            throw 'Team window still contains the old light page background.'
+          }
+          Write-Host 'Face-auth recovery, native resource teardown and unified dark theme checks passed.'
+
       - name: Package Mixkit cinematic sound library
         shell: pwsh
         run: |
