@@ -35,14 +35,14 @@
                 <Setter Property="Effect">
                     <Setter.Value>
                         <DropShadowEffect Color="#000000" BlurRadius="30"
-                                          ShadowDepth="3" Opacity="0.07"/>
+                                          ShadowDepth="7" Opacity="0.30"/>
                     </Setter.Value>
                 </Setter>
             </Style>
 
             <Style x:Key="PrimaryButton" TargetType="{x:Type Button}">
-                <Setter Property="Background" Value="#16786F"/>
-                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="Background" Value="#72E6D2"/>
+                <Setter Property="Foreground" Value="#06111C"/>
                 <Setter Property="BorderBrush" Value="#72E6D2"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Padding" Value="18,12"/>
@@ -62,11 +62,11 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Surface" Property="Background" Value="#218D83"/>
+                                    <Setter TargetName="Surface" Property="Background" Value="#B2F4E7"/>
                                     <Setter TargetName="Surface" Property="BorderBrush" Value="#218D83"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Surface" Property="Background" Value="#145F5B"/>
+                                    <Setter TargetName="Surface" Property="Background" Value="#5CCDB7"/>
                                     <Setter TargetName="Surface" Property="BorderBrush" Value="#145F5B"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
