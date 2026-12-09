@@ -108,9 +108,21 @@ public partial class PuzzleTwoWindow : Window
     private void FaceAuthButton_Click(object sender, RoutedEventArgs e)
     {
         if (_missionClock.Remaining <= TimeSpan.Zero || PlayerBox.SelectedItem is not FaceProfile selected) return;
-        var authWindow = new TeamSetupWindow(authenticationOnly: true) { Owner = this };
-        var result = authWindow.ShowDialog();
-        if (result == true && string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
+        TeamSetupWindow? authWindow = null;
+        bool? result = null;
+        try
+        {
+            authWindow = new TeamSetupWindow(authenticationOnly: true) { Owner = this };
+            result = authWindow.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            CrashDiagnostics.Write("ARCHIVE-02 face-auth dialog", ex);
+            try { authWindow?.Close(); } catch { }
+        }
+
+        if (result == true && authWindow is not null &&
+            string.Equals(authWindow.AuthenticatedNickname, selected.Nickname, StringComparison.OrdinalIgnoreCase))
         {
             _backupMode = false;
             PlayerPinBox.Clear();
@@ -125,9 +137,9 @@ public partial class PuzzleTwoWindow : Window
         BackupButton.IsEnabled = true;
         PlayerPinBox.Clear();
         PlayerPinBox.Focus();
-        TeamStatus.Text = result == true
+        TeamStatus.Text = result == true && authWindow is not null
             ? $"הפנים זוהו כ־{authWindow.AuthenticatedNickname}, אך נבחר {selected.Nickname}. קוד גיבוי זמין למשתתף שנבחר."
-            : "זיהוי הפנים לא הצליח או אינו חד־משמעי. רק עכשיו נפתח קוד הגיבוי.";
+            : $"אימות הפנים לא הושלם. קוד הגיבוי נפתח. לוג תקלה: {CrashDiagnostics.LogFilePath}";
         BackupButton.Content = "אימות באמצעות קוד גיבוי";
         _ = _sound.PlayAsync("glitch", 0.38);
     }
