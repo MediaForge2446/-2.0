@@ -115,8 +115,10 @@ public partial class TeamSetupWindow : System.Windows.Window
             _recognizer = FaceRecognizerSF.Create(recognizerPath, "");
             _frame = new Mat();
 
-            _camera = TryOpenCamera(VideoCaptureAPIs.DSHOW)
-                ?? TryOpenCamera(VideoCaptureAPIs.MSMF);
+            // Prefer Media Foundation for newer Windows 11 integrated cameras.
+            // DirectShow remains a compatibility fallback for older drivers.
+            _camera = TryOpenCamera(VideoCaptureAPIs.MSMF)
+                ?? TryOpenCamera(VideoCaptureAPIs.DSHOW);
 
             if (_camera is null)
                 throw new InvalidOperationException(
