@@ -6,23 +6,23 @@
         Width="1500" Height="960" MinWidth="960" MinHeight="600"
         Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
     WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized"
-        ResizeMode="CanResize" Background="#F2F5FA" Foreground="#172B45"
+        ResizeMode="CanResize" Background="#050914" Foreground="#F4F7FB"
         FlowDirection="RightToLeft"
         Loaded="Window_Loaded" Closing="Window_Closing" KeyDown="Window_KeyDown"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ui:ThemesDictionary Theme="Light"/>
+                <ui:ThemesDictionary Theme="Dark"/>
                 <ui:ControlsDictionary/>
             </ResourceDictionary.MergedDictionaries>
 
-            <SolidColorBrush x:Key="PageBrush" Color="#F2F5FA"/>
-            <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="CardBorderBrush" Color="#E1E8F1"/>
-            <SolidColorBrush x:Key="HeadingBrush" Color="#142A43"/>
-            <SolidColorBrush x:Key="MutedBrush" Color="#71849A"/>
-            <SolidColorBrush x:Key="AccentBrush" Color="#3567E8"/>
+            <LinearGradientBrush x:Key="PageBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#071523" Offset="0"/><GradientStop Color="#09111F" Offset="0.55"/><GradientStop Color="#050914" Offset="1"/></LinearGradientBrush>
+            <LinearGradientBrush x:Key="CardBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#14243A" Offset="0"/><GradientStop Color="#0D192A" Offset="1"/></LinearGradientBrush>
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#29445F"/>
+            <SolidColorBrush x:Key="HeadingBrush" Color="#F4F7FB"/>
+            <SolidColorBrush x:Key="MutedBrush" Color="#9FB2C9"/>
+            <SolidColorBrush x:Key="AccentBrush" Color="#72E6D2"/>
 
             <Style x:Key="PanelCard" TargetType="{x:Type ui:Card}">
                 <Setter Property="Background" Value="{StaticResource CardBrush}"/>
@@ -34,16 +34,16 @@
                 <Setter Property="VerticalAlignment" Value="Stretch"/>
                 <Setter Property="Effect">
                     <Setter.Value>
-                        <DropShadowEffect Color="#243B5A" BlurRadius="22"
-                                          ShadowDepth="3" Opacity="0.07"/>
+                        <DropShadowEffect Color="#000000" BlurRadius="30"
+                                          ShadowDepth="7" Opacity="0.30"/>
                     </Setter.Value>
                 </Setter>
             </Style>
 
             <Style x:Key="PrimaryButton" TargetType="{x:Type Button}">
-                <Setter Property="Background" Value="#3567E8"/>
-                <Setter Property="Foreground" Value="#FFFFFF"/>
-                <Setter Property="BorderBrush" Value="#3567E8"/>
+                <Setter Property="Background" Value="#72E6D2"/>
+                <Setter Property="Foreground" Value="#06111C"/>
+                <Setter Property="BorderBrush" Value="#72E6D2"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Padding" Value="18,12"/>
                 <Setter Property="FontSize" Value="14"/>
@@ -62,12 +62,12 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Surface" Property="Background" Value="#2857D2"/>
-                                    <Setter TargetName="Surface" Property="BorderBrush" Value="#2857D2"/>
+                                    <Setter TargetName="Surface" Property="Background" Value="#B2F4E7"/>
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="#218D83"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Surface" Property="Background" Value="#2048B4"/>
-                                    <Setter TargetName="Surface" Property="BorderBrush" Value="#2048B4"/>
+                                    <Setter TargetName="Surface" Property="Background" Value="#5CCDB7"/>
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="#145F5B"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="Surface" Property="Opacity" Value="0.38"/>
@@ -79,9 +79,9 @@
             </Style>
 
             <Style x:Key="SecondaryButton" TargetType="{x:Type Button}">
-                <Setter Property="Background" Value="#F8FAFD"/>
-                <Setter Property="Foreground" Value="#344D68"/>
-                <Setter Property="BorderBrush" Value="#DCE5EF"/>
+                <Setter Property="Background" Value="#14253A"/>
+                <Setter Property="Foreground" Value="#DCE8F5"/>
+                <Setter Property="BorderBrush" Value="#3A536D"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Padding" Value="14,10"/>
                 <Setter Property="FontSize" Value="12"/>
@@ -99,8 +99,8 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Surface" Property="Background" Value="#EDF3FB"/>
-                                    <Setter TargetName="Surface" Property="BorderBrush" Value="#C6D5E6"/>
+                                    <Setter TargetName="Surface" Property="Background" Value="#1B314A"/>
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="#385671"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="Surface" Property="Opacity" Value="0.4"/>
@@ -112,27 +112,27 @@
             </Style>
 
             <Style x:Key="DangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource SecondaryButton}">
-                <Setter Property="Foreground" Value="#B94F62"/>
-                <Setter Property="Background" Value="#FFF9FA"/>
-                <Setter Property="BorderBrush" Value="#F0DCE0"/>
+                <Setter Property="Foreground" Value="#FF9BAB"/>
+                <Setter Property="Background" Value="#321E2A"/>
+                <Setter Property="BorderBrush" Value="#6C3D4D"/>
             </Style>
 
             <Style x:Key="Eyebrow" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="Consolas"/>
                 <Setter Property="FontSize" Value="10"/>
-                <Setter Property="Foreground" Value="#8296AC"/>
+                <Setter Property="Foreground" Value="#8FA6C0"/>
             </Style>
 
             <Style x:Key="SectionTitle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="21"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="#172E49"/>
+                <Setter Property="Foreground" Value="#F4F7FB"/>
             </Style>
 
             <Style x:Key="FieldLabel" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="12"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="#405873"/>
+                <Setter Property="Foreground" Value="#B8C8D8"/>
                 <Setter Property="Margin" Value="0,0,0,7"/>
                 <Setter Property="TextAlignment" Value="Right"/>
             </Style>
@@ -145,6 +145,25 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+
+        <Canvas Grid.RowSpan="3" IsHitTestVisible="False" Opacity="0.55">
+            <Ellipse Width="780" Height="780" Canvas.Left="-250" Canvas.Top="-360">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#182C7A76" Offset="0"/>
+                        <GradientStop Color="#002C7A76" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="620" Height="620" Canvas.Right="-220" Canvas.Bottom="-260">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#164D6C9B" Offset="0"/>
+                        <GradientStop Color="#004D6C9B" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Canvas>
 
         <!-- Rich branded header -->
         <Border Grid.Row="0" Padding="30,21" ClipToBounds="True">
@@ -172,9 +191,9 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <Border Width="34" Height="34" CornerRadius="10"
-                                    Background="#FFFFFF" Margin="0,0,11,0">
+                                    Background="#162941" Margin="0,0,11,0">
                                 <TextBlock Text="A" FontSize="19" FontWeight="Bold"
-                                           Foreground="#285ACD" HorizontalAlignment="Center"
+                                           Foreground="#72E6D2" HorizontalAlignment="Center"
                                            VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
@@ -200,7 +219,7 @@
                                 BorderThickness="1" CornerRadius="18" Padding="14,9">
                             <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
                                 <Ellipse Width="8" Height="8" Fill="#69E5BB" Margin="0,0,8,0"/>
-                                <TextBlock Text="עיבוד מקומי ומוצפן" Foreground="#F0FFF9"
+                                <TextBlock Text="עיבוד מקומי ומוצפן" Foreground="#D7FFF3"
                                            FontWeight="SemiBold" FontSize="11"/>
                             </StackPanel>
                         </Border>
@@ -253,14 +272,14 @@
                             <TextBlock Text="עמדת סריקה וזיהוי" Style="{StaticResource SectionTitle}"
                                        FlowDirection="RightToLeft" Margin="0,4,0,0"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Background="#ECF8F3" BorderBrush="#CDEBDD"
+                        <Border Grid.Column="1" Background="#12392F" BorderBrush="#2B6C58"
                                 BorderThickness="1" CornerRadius="18" Padding="12,7"
                                 VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                                <Ellipse Width="8" Height="8" Fill="#20A477" Margin="0,0,8,0"/>
+                                <Ellipse Width="8" Height="8" Fill="#69E5BB" Margin="0,0,8,0"/>
                                 <TextBlock x:Name="CameraState" Text="מאתחל מצלמה"
                                            FontSize="10" FontWeight="SemiBold"
-                                           Foreground="#24795E"/>
+                                           Foreground="#D4FFF2"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -374,11 +393,11 @@
                         </Grid.RowDefinitions>
                         <TextBlock x:Name="ScanStatus"
                                    Text="המצלמה מופעלת לצורך זיהוי הצוות."
-                                   Foreground="#536B84" FontSize="12"
+                                   Foreground="#AFC0D1" FontSize="12"
                                    FlowDirection="RightToLeft" TextWrapping="Wrap"/>
                         <ProgressBar x:Name="ScanProgress" Grid.Row="1" Height="6"
                                      Margin="0,11,0,0" Minimum="0" Maximum="12" Value="0"
-                                     Background="#E6EDF5" Foreground="#3970E9"
+                                     Background="#1D3349" Foreground="#72E6D2"
                                      BorderThickness="0"/>
                     </Grid>
                 </Grid>
@@ -400,13 +419,13 @@
                                                Style="{StaticResource SectionTitle}"
                                                FlowDirection="RightToLeft" Margin="0,5,0,3"/>
                                     <TextBlock Text="כל אדם נרשם בנפרד. בחרו כינוי אישי והגדירו קוד שרק הוא יודע."
-                                               FontSize="12" Foreground="#71849A"
+                                               FontSize="12" Foreground="#9FB2C9"
                                                FlowDirection="RightToLeft" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Border Width="42" Height="42" CornerRadius="13"
-                                        Background="#EDF3FF" HorizontalAlignment="Right"
+                                        Background="#1A2C44" HorizontalAlignment="Right"
                                         VerticalAlignment="Top">
-                                    <TextBlock Text="✦" FontSize="22" Foreground="#4773D8"
+                                    <TextBlock Text="✦" FontSize="22" Foreground="#9BEFE0"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
@@ -416,31 +435,31 @@
                             <ui:TextBox x:Name="NicknameBox" Height="44" MaxLength="20"
                                         PlaceholderText="לדוגמה: נר ראשון, המכבי, אליה"
                                         FontSize="14" FlowDirection="RightToLeft"
-                                        Padding="11,8" Background="#F8FAFD"
-                                        Foreground="#17283C" BorderBrush="#D5E0EB"
+                                        Padding="11,8" Background="#14253A"
+                                        Foreground="#E7EEF8" BorderBrush="#354E68"
                                         BorderThickness="1"/>
 
                             <TextBlock Text="קוד גיבוי נוצר אוטומטית לאחר סריקת הפנים. אין צורך להגדיר אותו בהרשמה."
-                                       FontSize="11" Foreground="#71849A" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                                       FontSize="11" Foreground="#9FB2C9" TextWrapping="Wrap" Margin="0,14,0,0"/>
 
                             <Button x:Name="EnrollButton"
                                     Content="התחל סריקת פנים ורשום משתתף  ›"
                                     Style="{StaticResource PrimaryButton}" Height="48"
                                     Margin="0,16,0,0" Click="EnrollButton_Click"/>
 
-                            <Border Background="#F1F7FF" BorderBrush="#DAE8FB"
+                            <Border Background="#14273D" BorderBrush="#34536D"
                                     BorderThickness="1" CornerRadius="11" Padding="13"
                                     Margin="0,14,0,0">
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="27" Height="27" CornerRadius="8"
-                                            Background="#E1EDFF" Margin="0,0,10,0">
-                                        <TextBlock Text="✓" Foreground="#3970D8"
+                                            Background="#1D4153" Margin="0,0,10,0">
+                                        <TextBlock Text="✓" Foreground="#72E6D2"
                                                    FontSize="13" FontWeight="Bold"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="תבניות הפנים נשמרות מוצפנות במחשב הזה בלבד. תמונות וסרטוני מצלמה אינם נשמרים."
-                                               FontSize="11" Foreground="#496A8A"
+                                               FontSize="11" Foreground="#AFC0D1"
                                                TextWrapping="Wrap" VerticalAlignment="Center"
                                                FlowDirection="RightToLeft"/>
                                 </StackPanel>
@@ -466,16 +485,16 @@
                                                FlowDirection="RightToLeft" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <Border HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Background="#EEF3FA" CornerRadius="13" Padding="11,6">
+                                        Background="#1C334C" CornerRadius="13" Padding="11,6">
                                     <TextBlock Text="{Binding ElementName=TeamList, Path=Items.Count}"
                                                FontSize="12" FontWeight="Bold"
-                                               Foreground="#496681"/>
+                                               Foreground="#AFC0D1"/>
                                 </Border>
                             </Grid>
 
                             <ListBox x:Name="TeamList" Grid.Row="1"
-                                     Background="#FAFCFE" Foreground="#17283C"
-                                     BorderBrush="#E0E8F0" BorderThickness="1"
+                                     Background="#111F32" Foreground="#E7EEF8"
+                                     BorderBrush="#344B65" BorderThickness="1"
                                      Padding="6" ScrollViewer.VerticalScrollBarVisibility="Auto">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
@@ -494,11 +513,11 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="ItemSurface" Property="Background" Value="#EFF4FB"/>
+                                                            <Setter TargetName="ItemSurface" Property="Background" Value="#1E354E"/>
                                                         </Trigger>
                                                         <Trigger Property="IsSelected" Value="True">
-                                                            <Setter TargetName="ItemSurface" Property="Background" Value="#E8F0FF"/>
-                                                            <Setter TargetName="ItemSurface" Property="BorderBrush" Value="#BFD2F7"/>
+                                                            <Setter TargetName="ItemSurface" Property="Background" Value="#273E58"/>
+                                                            <Setter TargetName="ItemSurface" Property="BorderBrush" Value="#476780"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -515,18 +534,18 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <Border Width="29" Height="29" CornerRadius="10"
-                                                    Background="#EAF5EF">
-                                                <TextBlock Text="✓" Foreground="#21936C"
+                                                    Background="#17382F">
+                                                <TextBlock Text="✓" Foreground="#69E5BB"
                                                            FontSize="13" FontWeight="Bold"
                                                            HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"/>
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Nickname}" FontSize="13"
-                                                           Foreground="#1A3047" FontWeight="SemiBold"
+                                                           Foreground="#E4EDF7" FontWeight="SemiBold"
                                                            FlowDirection="RightToLeft"/>
                                                 <TextBlock Text="{Binding ProfileStatus}" FontSize="10"
-                                                           Foreground="#73879A"
+                                                           Foreground="#A4B8CC"
                                                            FlowDirection="RightToLeft"/>
                                             </StackPanel>
                                         </Grid>
@@ -536,7 +555,7 @@
 
                             <TextBlock x:Name="RecognitionStatus" Grid.Row="2"
                                        Text="המצלמה תבדוק התאמה ותבקש אישור במקרה הצורך."
-                                       Foreground="#627A92" FontSize="11"
+                                       Foreground="#A8BBCD" FontSize="11"
                                        TextWrapping="Wrap" Margin="2,12,2,0"
                                        FlowDirection="RightToLeft"/>
 
@@ -555,7 +574,7 @@
                             <TextBlock Text="לא בטוחים מי זוהה?" Style="{StaticResource SectionTitle}"
                                        FlowDirection="RightToLeft" Margin="0,5,0,4"/>
                             <TextBlock Text="כאשר שני פרופילים דומים, לא מנחשים. בוחרים שם מהרשימה ומאמתים בקוד האישי."
-                                       FontSize="11" Foreground="#71849A"
+                                       FontSize="11" Foreground="#9FB2C9"
                                        FlowDirection="RightToLeft" TextWrapping="Wrap"
                                        Margin="0,0,0,12"/>
                             <TextBlock Text="קוד הגיבוי של המשתתף שנבחר"
@@ -564,8 +583,8 @@
                                          MaxLength="6" FontSize="15"
                                          FlowDirection="LeftToRight"
                                          HorizontalContentAlignment="Center"
-                                         Padding="10,8" Background="#F8FAFD"
-                                         Foreground="#17283C" BorderBrush="#D5E0EB"
+                                         Padding="10,8" Background="#14253A"
+                                         Foreground="#E7EEF8" BorderBrush="#354E68"
                                          BorderThickness="1"/>
                             <Button x:Name="VerifySelectedButton"
                                     Content="קוד גיבוי — רק אם זיהוי הפנים נכשל"
@@ -584,7 +603,7 @@
         </Grid>
 
         <!-- Fixed footer: always visible, never overlaps the scrollable controls -->
-        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#DFE7F0"
+        <Border Grid.Row="2" Background="#0C1929" BorderBrush="#2D455F"
                 BorderThickness="0,1,0,0" Padding="26,13">
             <Grid FlowDirection="LeftToRight">
                 <Grid.ColumnDefinitions>
@@ -592,13 +611,13 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="8" Height="8" Fill="#25A57C" Margin="0,0,9,0"/>
+                    <Ellipse Width="8" Height="8" Fill="#69E5BB" Margin="0,0,9,0"/>
                     <StackPanel>
                         <TextBlock Text="מוכנים לצאת למשימה?"
-                                   FontSize="11" FontWeight="SemiBold" Foreground="#36516D"/>
+                                   FontSize="11" FontWeight="SemiBold" Foreground="#AFC0D1"/>
                         <TextBlock x:Name="FooterInstruction"
                                    Text="רשמו את כל חברי הקבוצה. אפשר להוסיף משתתפים לפני סיום הרישום."
-                                   FontSize="10" Foreground="#8394A6"
+                                   FontSize="10" Foreground="#AFC0D1"
                                    TextWrapping="Wrap"/>
                     </StackPanel>
                 </StackPanel>

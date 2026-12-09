@@ -5,7 +5,7 @@
         Width="1440" Height="900" MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowState="Maximized" Language="he-IL" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display"
         WindowStyle="None" ResizeMode="NoResize"
-        Background="#050914" Foreground="#F5F7FF"
+        Background="{StaticResource GamePageBrush}" Foreground="{StaticResource GameTextBrush}"
         FlowDirection="RightToLeft" Loaded="Window_Loaded" Closed="Window_Closed"
         PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
     <Window.Resources>
@@ -18,7 +18,7 @@
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#73E6D0"/>
+            <Setter Property="Foreground" Value="{StaticResource GameAccentBrush}"/>
         </Style>
         <Style x:Key="Panel" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
@@ -26,10 +26,15 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="22"/>
             <Setter Property="Padding" Value="26"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" BlurRadius="30" ShadowDepth="7" Opacity="0.30"/>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="ActionButton" TargetType="Button">
             <Setter Property="Foreground" Value="#06111C"/>
-            <Setter Property="Background" Value="#8AF0D2"/>
+            <Setter Property="Background" Value="{StaticResource GameAccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="17"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -60,9 +65,9 @@
     <Grid ClipToBounds="True">
         <Grid.Background>
             <RadialGradientBrush Center="0.5,0.15" GradientOrigin="0.5,0.15" RadiusX="0.95" RadiusY="0.95">
-                <GradientStop Color="#1C3150" Offset="0"/>
-                <GradientStop Color="#0A1324" Offset="0.48"/>
-                <GradientStop Color="#030711" Offset="1"/>
+                <GradientStop Color="#10243A" Offset="0"/>
+                <GradientStop Color="#09111F" Offset="0.48"/>
+                <GradientStop Color="#050914" Offset="1"/>
             </RadialGradientBrush>
         </Grid.Background>
         <Canvas IsHitTestVisible="False" Opacity="0.22">
@@ -93,7 +98,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="42" Height="42" CornerRadius="12" Background="#193F4C" BorderBrush="#4F9F9B" BorderThickness="1">
-                            <TextBlock Text="✦" FontSize="25" Foreground="#8AF0D2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Text="✦" FontSize="25" Foreground="{StaticResource GameAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="ANTIOCHUS 2.0  /  RESISTANCE PROTOCOL" Style="{StaticResource Eyebrow}"/>

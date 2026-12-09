@@ -97,19 +97,17 @@ public sealed class FaceProfileStore
             var json = ProtectedData.Unprotect(
                 protectedBytes, null, DataProtectionScope.CurrentUser);
 
-            return JsonSerializer.Deserialize<List<FaceProfile>>(json) ?? [];
+            var loaded = JsonSerializer.Deserialize<List<FaceProfile>>(json);
+            return loaded?.Where(profile => profile is not null).ToList() ?? [];
         }
-        catch (CryptographicException)
+        catch (Exception ex) when (
+            ex is CryptographicException or IOException or JsonException or
+            UnauthorizedAccessException or System.Security.SecurityException)
         {
             // A profile file protected for another Windows account is never imported.
-            return [];
-        }
-        catch (IOException)
-        {
-            return [];
-        }
-        catch (JsonException)
-        {
+            // Log the actual reason instead of allowing the authentication window
+            // to fail while loading the saved team.
+            CrashDiagnostics.Write("Face profile store load", ex);
             return [];
         }
     }
