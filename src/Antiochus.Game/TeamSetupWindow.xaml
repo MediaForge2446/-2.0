@@ -140,6 +140,12 @@
     </Window.Resources>
 
     <Grid Background="{StaticResource PageBrush}" FlowDirection="LeftToRight">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
         <Canvas Grid.RowSpan="3" IsHitTestVisible="False" Opacity="0.55">
             <Ellipse Width="780" Height="780" Canvas.Left="-250" Canvas.Top="-360">
                 <Ellipse.Fill>
@@ -158,11 +164,6 @@
                 </Ellipse.Fill>
             </Ellipse>
         </Canvas>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
 
         <!-- Rich branded header -->
         <Border Grid.Row="0" Padding="30,21" ClipToBounds="True">
