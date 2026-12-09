@@ -44,6 +44,7 @@ public partial class TeamSetupWindow : System.Windows.Window
     private int _cameraResourcesDisposed;
     private bool _isClosing;
     private Task<CameraFrameResult>? _cameraFrameTask;
+    private int _closeContinuationScheduled;
 
     private sealed record CameraFrameResult(int FaceCount, float[]? Feature, byte[]? ImageBytes, string? Error);
 
@@ -107,23 +108,20 @@ public partial class TeamSetupWindow : System.Windows.Window
             if (!File.Exists(detectorPath) || !File.Exists(recognizerPath))
                 throw new FileNotFoundException("מודלי זיהוי הפנים חסרים בחבילת המשחק.");
 
+            // Load both networks before opening the physical camera. This keeps
+            // model/runtime failures separate from camera-driver failures.
             _detector = FaceDetectorYN.Create(
                 detectorPath, "", new OpenCvSharp.Size(640, 480), 0.82f, 0.3f, 5000);
             _recognizer = FaceRecognizerSF.Create(recognizerPath, "");
             _frame = new Mat();
 
-            _camera = new VideoCapture(0, VideoCaptureAPIs.DSHOW);
-            if (!_camera.IsOpened())
-            {
-                _camera.Dispose();
-                _camera = new VideoCapture(0, VideoCaptureAPIs.MSMF);
-            }
+            _camera = TryOpenCamera(VideoCaptureAPIs.DSHOW)
+                ?? TryOpenCamera(VideoCaptureAPIs.MSMF);
 
-            if (!_camera.IsOpened())
-                throw new InvalidOperationException("Windows לא הצליח לפתוח מצלמה. בדקו חיבור והרשאות מצלמה.");
+            if (_camera is null)
+                throw new InvalidOperationException(
+                    "Windows לא הצליח לפתוח את Sunplus RGB Camera דרך DirectShow או Media Foundation. בדקו שהמצלמה אינה תפוסה באפליקציה אחרת.");
 
-            _camera.Set(VideoCaptureProperties.FrameWidth, 640);
-            _camera.Set(VideoCaptureProperties.FrameHeight, 480);
             _cameraReady = true;
             CameraUnavailable.Visibility = Visibility.Collapsed;
             StartCameraScanAnimation();
@@ -132,17 +130,48 @@ public partial class TeamSetupWindow : System.Windows.Window
             MatchOverlay.Text = "WAITING FOR ONE FACE";
             ScanStatus.Text = "המצלמה פעילה. התאמה לא חד־משמעית תעבור לאימות אישי בקוד.";
             _cameraTimer.Start();
+            CrashDiagnostics.WriteMessage("Face camera initialization", "YuNet, SFace and camera initialized successfully.");
         }
         catch (Exception ex)
         {
+            CrashDiagnostics.Write("Face camera/model initialization", ex);
+            _cameraReady = false;
+            _cameraTimer.Stop();
+            DisposeCameraResources();
             CameraUnavailable.Visibility = Visibility.Visible;
             CameraState.Text = "CAMERA OFFLINE";
             CameraOverlay.Text = "אין חיבור למצלמה";
-            ScanStatus.Text = ex.Message;
-            RecognitionStatus.Text = "המצלמה או מודלי זיהוי הפנים אינם זמינים. אפשר להמשיך באמצעות קוד הגיבוי של המשתתף שנבחר.";
+            ScanStatus.Text = $"לא ניתן לאתחל את מערכת הפנים. פרטי התקלה נשמרו.";
+            RecognitionStatus.Text = "זיהוי הפנים אינו זמין כרגע. קוד הגיבוי האישי נפתח; המשחק עצמו נשאר פעיל.";
             EnrollButton.IsEnabled = false;
-            UnlockPinFallback("המצלמה לא זמינה. קוד הגיבוי נפתח.");
+            UnlockPinFallback("המצלמה או מנוע הפנים לא זמינים. קוד הגיבוי נפתח.");
         }
+    }
+
+    private static VideoCapture? TryOpenCamera(VideoCaptureAPIs api)
+    {
+        VideoCapture? capture = null;
+        try
+        {
+            capture = new VideoCapture(0, api);
+            if (capture.IsOpened())
+            {
+                capture.Set(VideoCaptureProperties.FrameWidth, 640);
+                capture.Set(VideoCaptureProperties.FrameHeight, 480);
+                CrashDiagnostics.WriteMessage("Camera backend", $"{api} opened successfully.");
+                return capture;
+            }
+
+            CrashDiagnostics.WriteMessage("Camera backend", $"{api} did not open device index 0.");
+        }
+        catch (Exception ex)
+        {
+            CrashDiagnostics.Write("Camera backend initialization: " + api, ex);
+        }
+
+        try { capture?.Release(); } catch { }
+        try { capture?.Dispose(); } catch { }
+        return null;
     }
 
     private void StartCameraScanAnimation()
@@ -192,13 +221,30 @@ public partial class TeamSetupWindow : System.Windows.Window
                 if (_isClosing || !IsLoaded)
                     return;
 
-                if (task.IsFaulted)
+                if (task.IsCanceled)
                 {
-                    ApplyCameraError(task.Exception?.GetBaseException().Message ?? "שגיאה לא ידועה");
+                    ApplyCameraError("עיבוד תמונת המצלמה בוטל באופן לא צפוי.");
                     return;
                 }
 
-                ApplyCameraFrame(task.Result);
+                if (task.IsFaulted)
+                {
+                    var error = task.Exception?.GetBaseException() ??
+                        new InvalidOperationException("Camera frame processing failed.");
+                    CrashDiagnostics.Write("Camera frame background task", error);
+                    ApplyCameraError(error.Message);
+                    return;
+                }
+
+                try
+                {
+                    ApplyCameraFrame(task.Result);
+                }
+                catch (Exception ex)
+                {
+                    CrashDiagnostics.Write("Camera frame UI processing", ex);
+                    ApplyCameraError("אירעה שגיאה בעדכון תצוגת המצלמה. קוד הגיבוי נפתח.");
+                }
             }));
         }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
@@ -316,10 +362,17 @@ public partial class TeamSetupWindow : System.Windows.Window
 
     private void ApplyCameraError(string message)
     {
+        _cameraReady = false;
+        _cameraTimer.Stop();
         StopEnrollment();
         ClearPendingMatch();
+        CrashDiagnostics.WriteMessage("Face camera fallback", message);
         UnlockPinFallback("אירעה שגיאה בעיבוד זיהוי הפנים. קוד הגיבוי נפתח.");
-        ScanStatus.Text = "שגיאה בקריאת המצלמה: " + message;
+        CameraState.Text = "CAMERA OFFLINE";
+        CameraOverlay.Text = "MANUAL IDENTITY CHECK";
+        ScanStatus.Text = "שגיאה בקריאת המצלמה. קוד הגיבוי נפתח; פרטי התקלה נשמרו.";
+        CameraUnavailable.Visibility = Visibility.Visible;
+        DisposeCameraResources();
     }
 
     private void DisposeCameraResources()
@@ -327,14 +380,22 @@ public partial class TeamSetupWindow : System.Windows.Window
         if (Interlocked.Exchange(ref _cameraResourcesDisposed, 1) != 0)
             return;
 
-        try { _camera?.Release(); } catch { }
-        _camera?.Dispose();
+        try { _camera?.Release(); }
+        catch (Exception ex) { CrashDiagnostics.Write("Camera release", ex); }
+        try { _camera?.Dispose(); }
+        catch (Exception ex) { CrashDiagnostics.Write("Camera dispose", ex); }
         _camera = null;
-        _frame?.Dispose();
+
+        try { _frame?.Dispose(); }
+        catch (Exception ex) { CrashDiagnostics.Write("Camera frame dispose", ex); }
         _frame = null;
-        _detector?.Dispose();
+
+        try { _detector?.Dispose(); }
+        catch (Exception ex) { CrashDiagnostics.Write("YuNet detector dispose", ex); }
         _detector = null;
-        _recognizer?.Dispose();
+
+        try { _recognizer?.Dispose(); }
+        catch (Exception ex) { CrashDiagnostics.Write("SFace recognizer dispose", ex); }
         _recognizer = null;
     }
 
@@ -850,15 +911,27 @@ public partial class TeamSetupWindow : System.Windows.Window
 
         if (_cameraFrameTask is { IsCompleted: false } activeTask)
         {
-            _ = activeTask.ContinueWith(
-                _ => DisposeCameraResources(),
-                CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
+            // Do not return from ShowDialog until the native camera worker has
+            // released its Mat/VideoCapture handles. The next player's auth
+            // window must never overlap the previous camera session.
+            e.Cancel = true;
+            if (Interlocked.CompareExchange(ref _closeContinuationScheduled, 1, 0) == 0)
+            {
+                _ = activeTask.ContinueWith(
+                    _ =>
+                    {
+                        if (!Dispatcher.HasShutdownStarted)
+                            Dispatcher.BeginInvoke(new Action(Close));
+                        else
+                            DisposeCameraResources();
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
+            }
+            return;
         }
-        else
-        {
-            DisposeCameraResources();
-        }
+
+        DisposeCameraResources();
     }
 }
