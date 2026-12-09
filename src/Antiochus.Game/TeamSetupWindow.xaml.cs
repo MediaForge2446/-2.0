@@ -141,7 +141,7 @@ public partial class TeamSetupWindow : System.Windows.Window
             CameraUnavailable.Visibility = Visibility.Visible;
             CameraState.Text = "CAMERA OFFLINE";
             CameraOverlay.Text = "אין חיבור למצלמה";
-            ScanStatus.Text = $"לא ניתן לאתחל את מערכת הפנים. פרטי התקלה נשמרו.";
+            ScanStatus.Text = $"מנוע הפנים לא אותחל. לוג: {CrashDiagnostics.LogFilePath}";
             RecognitionStatus.Text = "זיהוי הפנים אינו זמין כרגע. קוד הגיבוי האישי נפתח; המשחק עצמו נשאר פעיל.";
             EnrollButton.IsEnabled = false;
             UnlockPinFallback("המצלמה או מנוע הפנים לא זמינים. קוד הגיבוי נפתח.");
@@ -370,7 +370,7 @@ public partial class TeamSetupWindow : System.Windows.Window
         UnlockPinFallback("אירעה שגיאה בעיבוד זיהוי הפנים. קוד הגיבוי נפתח.");
         CameraState.Text = "CAMERA OFFLINE";
         CameraOverlay.Text = "MANUAL IDENTITY CHECK";
-        ScanStatus.Text = "שגיאה בקריאת המצלמה. קוד הגיבוי נפתח; פרטי התקלה נשמרו.";
+        ScanStatus.Text = $"המצלמה נכשלה. קוד הגיבוי נפתח. לוג: {CrashDiagnostics.LogFilePath}";
         CameraUnavailable.Visibility = Visibility.Visible;
         DisposeCameraResources();
     }
