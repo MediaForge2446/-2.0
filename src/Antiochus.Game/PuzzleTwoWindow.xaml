@@ -30,11 +30,16 @@
             <Setter Property="CornerRadius" Value="18"/>
             <Setter Property="Padding" Value="22"/>
             <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="6" Opacity="0.28"/>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Foreground" Value="#06121D"/>
             <Setter Property="Background" Value="{StaticResource GameAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="#C0FFF0"/>
+            <Setter Property="BorderBrush" Value="#B8FFF0"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="25,13"/>
             <Setter Property="FontSize" Value="16"/>
@@ -108,7 +113,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,11"/>
             <Setter Property="FontSize" Value="17"/>
-            <Setter Property="CaretBrush" Value="#8BE6D2"/>
+            <Setter Property="CaretBrush" Value="#72E6D2"/>
             <Setter Property="SelectionBrush" Value="#4A8B9A"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
